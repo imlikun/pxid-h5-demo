@@ -1998,14 +1998,20 @@ window.PXID_DATA = {
     const dots = all('.hero__dot', hero);
     const slides = all('.hero__slide', hero);
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    const states = [
-      ['冬季骑行装备','通勤和林道都用得上的装备','winter'],
-      ['品向骑行生活','通勤路上随手用的装备','lifestyle'],
-      ['车辆配件','日常保养和更换配件','everyday'],
-      ['本周上新','看看刚到的骑行好物','new'],
-      ['Mantis P6 配件','了解胖胎、电器和坐垫','p6-parts'],
-      ['预约试骑','选个时间，试骑体验','services'],
-    ];
+    // 文案随封面匹配，兼容更新期间仍在打开的旧版页面。
+    const slidesByCover = {
+      'hero-r8.webp': ['冬季骑行装备','通勤和林道都用得上的装备','winter'],
+      'hero-02.jpg': ['品向骑行生活','通勤路上随手用的装备','lifestyle'],
+      'hero-04.jpg': ['车辆配件','日常保养和更换配件','everyday'],
+      'hero-05.jpg': ['本周上新','看看刚到的骑行好物','new'],
+      'hero-08.jpg': ['Mantis P6 配件','了解胖胎、电器和坐垫','p6-parts'],
+      'hero-r4.webp': ['预约试骑','选个时间，试骑体验','services'],
+    };
+    const states = slides.map(slide => {
+      const cover = slide.matches('img') ? slide : one('img', slide);
+      const source = cover.dataset.src || cover.getAttribute('src');
+      return slidesByCover[source.split('/').pop()];
+    });
     let current = 0;
     let timer;
     let selection = 0;
