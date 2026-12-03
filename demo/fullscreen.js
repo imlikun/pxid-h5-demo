@@ -27,9 +27,8 @@
     return null;
   }
 
-  // ⛔ 总开关：Flutter 侧还没确认能打开 demo 的路径时，必须保持 false。
-  // 打开后会拦住点击交给原生，若原生打不开就是「整站点了没反应」，2026-12-03 踩过一次。
-  var ENABLED = false;
+  // 保留开关，便于在 Flutter 全屏通道回归时恢复普通跳转。
+  var ENABLED = true;
 
   function channel() {
     if (!ENABLED) return null;

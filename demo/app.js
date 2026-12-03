@@ -1175,7 +1175,7 @@ window.PXID_DATA = {
   }
 
   function recommend() {
-    activate(all('.nav__tab').slice(1), (node, i) => go(['community.html', 'activity.html'][i]));
+    activate(all('.nav__tab').slice(1), (node, i) => location.assign(['community.html', 'activity.html'][i]));
     activate('.topics__head', () => go('topics.html'));
     activate('.topics__row', node => go(topicURL(node.dataset.topic)));
     activate('.quick4__item', (node, i) => {
