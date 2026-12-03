@@ -364,3 +364,36 @@ curl https://appin.site/demo-api/health
 | 商品卡 | 图 179.9 见方、列距 13.6、行距 19 |
 | 轮播间隔 | 4.5 秒 |
 | 字体 | PXID Sans（思源黑体子集）+ 等线 Bold（英文数字） |
+
+---
+
+## 12. 代码仓库
+
+| 远端 | 地址 | 说明 |
+|---|---|---|
+| GitHub | `git@github.com:imlikun/pxid-h5-demo.git` | 当前**公开**仓库，如需私有在 Settings → Danger Zone 改 |
+| GitLab（公司） | `git@47.100.82.63:likun/pxid-h5-demo.git` | 自建 GitLab，网页 `http://47.100.82.63:8099/likun/pxid-h5-demo` |
+
+```bash
+# 本地仓库位置
+cd D:/WorkBuddy/2026-09-03-13-55-54/_demo_live
+
+# 推送（两个远端都要推）
+git push origin main   # GitHub
+git push gitlab main   # 公司 GitLab
+```
+
+**注意**：
+- GitLab 开了 push-to-create，项目不存在时 `git push` 会自动创建
+- 仓库里已包含 `server/server.js`（后端源码）和 `HANDOVER.md`（本文件副本）
+- **线上目录不是 git 仓库**，从线上改了文件要手动同步回本地仓库再提交
+- 推送前确认没有把密钥、`.bak` 备份、临时文件提交进去（`.gitignore` 已挡）
+
+### 提交历史
+
+| commit | 内容 |
+|---|---|
+| `9fc9edf` | 首次提交：21 个页面 + 全部素材 + 后端源码 |
+| `7c2b8eb` | 补 README、交接文档、server 目录 |
+
+---
