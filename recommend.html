@@ -71,7 +71,7 @@ body{
   font-size:var(--fs-hero-title);font-weight:600;line-height:1.2;color:var(--text-on-image)}
 .hero__sub{position:absolute;left:137.7px;top:369px;width:145px;
   font-size:var(--fs-hero-sub);font-weight:400;color:var(--text-on-image);text-align:center}
-.hero__btn{position:absolute;left:var(--page-pad);top:421px;
+.hero__btn{position:absolute;left:var(--page-pad);top:421px;z-index:3;
   right:var(--page-pad);height:42px;border:none;border-radius:6px;  /* 原固定 373.3 在 360dp 会右侧被裁 */
   background:#FFFFFF;color:var(--text-button);font-size:var(--fs-btn);font-weight:500;
   font-family:inherit;cursor:pointer}
@@ -689,7 +689,7 @@ body{
 
 <script src="./demo/fullscreen.js?v=2" defer></script>
 <script src="./demo/api.js?v=3" defer></script>
-<script src="./demo/app.js?v=12" defer></script>
+<script src="./demo/app.js?v=15" defer></script>
 <script>/* carousel-count */
 (function(){
   document.querySelectorAll('[data-carousel]').forEach(function(g){

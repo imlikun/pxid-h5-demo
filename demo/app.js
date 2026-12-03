@@ -1026,12 +1026,15 @@ window.PXID_DATA = {
     const dots = all('.hero__dot', hero);
     let picture = one('.hero__img--on', hero);
     let buffer = one('.hero__img--buffer', hero);
+    const cta = one('.hero__btn', hero);
     // 首帧是视频时不走这套「img 预加载缓冲」逻辑（video 没有 src 替换那回事），
     // 交给 demo/hero-swipe.js 用 opacity 切换
-    if (picture?.matches('video, .hero-video')) return;
+    if (picture?.matches('video, .hero-video')) {
+      cta.onclick = slides[0][4];
+      return;
+    }
     const title = one('.hero__title', hero);
     const subtitle = one('.hero__sub', hero);
-    const cta = one('.hero__btn', hero);
     const pause = one('.hero__pause', hero);
     if (!buffer) return;
     const copy = [title, subtitle, cta];
