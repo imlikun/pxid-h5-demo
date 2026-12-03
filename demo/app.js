@@ -915,28 +915,24 @@ window.PXID_DATA = {
     const viewport = one('textarea', content) && window.visualViewport;
     if (viewport) {
       dialog.classList.add('demo-dialog--editor');
-      let frame = null;
       let inset = 0;
       let contentHeight = 0;
       let limitedHeight = null;
       const followKeyboard = () => {
-        if (frame !== null) return;
-        frame = requestAnimationFrame(() => {
-          frame = null;
-          if (!dialog.open) return;
-          const visibleHeight = viewport.height;
-          const covered = Math.round(Math.max(0, window.innerHeight - visibleHeight - viewport.offsetTop));
-          if (covered !== inset) {
-            inset = covered;
-            dialog.style.transform = inset ? 'translateY(' + -inset + 'px)' : '';
-          }
-          const available = Math.max(0, Math.floor(visibleHeight) - 12);
-          const limit = contentHeight > available ? available : null;
-          if (limit !== limitedHeight) {
-            limitedHeight = limit;
-            dialog.style.maxHeight = limit === null ? '' : limit + 'px';
-          }
-        });
+        if (!dialog.open) return;
+        const visibleHeight = viewport.height;
+        const covered = Math.round(Math.max(0, window.innerHeight - visibleHeight - viewport.offsetTop));
+        const available = Math.max(0, Math.floor(visibleHeight) - 12);
+        const limit = contentHeight > available ? available : null;
+        // 直接跟随当前可见视口，避免将键盘偏移推迟到下一帧。
+        if (covered !== inset) {
+          inset = covered;
+          dialog.style.transform = inset ? 'translateY(' + -inset + 'px)' : '';
+        }
+        if (limit !== limitedHeight) {
+          limitedHeight = limit;
+          dialog.style.maxHeight = limit === null ? '' : limit + 'px';
+        }
       };
       const sizes = new ResizeObserver(([entry]) => {
         contentHeight = entry.borderBoxSize?.[0]?.blockSize ?? panel.offsetHeight;
@@ -946,12 +942,10 @@ window.PXID_DATA = {
       viewport.addEventListener('resize', followKeyboard);
       viewport.addEventListener('scroll', followKeyboard);
       dialog.addEventListener('close', () => {
-        if (frame !== null) cancelAnimationFrame(frame);
         sizes.disconnect();
         viewport.removeEventListener('resize', followKeyboard);
         viewport.removeEventListener('scroll', followKeyboard);
       }, { once: true });
-      followKeyboard();
     }
     dialog.addEventListener('close', () => dialog.remove(), { once: true });
     document.body.append(dialog);
