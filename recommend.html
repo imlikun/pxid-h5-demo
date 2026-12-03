@@ -106,15 +106,17 @@ body{
 /* 标题行盒底(740.7) → 首条话题 766：留 25.3（标注写"标题底→首条 32.3"，其基准是文字视觉底而非行盒底） */
 .topics__list{list-style:none;margin-top:12px}
 .topics__row{
-  display:flex;align-items:center;justify-content:space-between;
-  height:34px;padding-left:23.7px;padding-right:24.7px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  min-height:34px;padding-left:23.7px;padding-right:24.7px;
 }
 .topics__name{font-size:15px;font-weight:400;color:var(--text-primary);display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+.topics__text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .topics__join{font-size:14px;font-weight:400;color:var(--link-blue);flex:none}
 .tag-hot{
-  display:inline-block;width:22px;height:11.3px;border-radius:2px;
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+  min-width:22px;min-height:11.3px;border-radius:2px;white-space:nowrap;
   background:var(--tag-hot-bg);color:var(--tag-hot-fg);
-  font-size:11px;line-height:11.3px;text-align:center;
+  font-size:11px;line-height:1.05;
   transform:translateY(-1px);
 }
 .feed{
@@ -300,27 +302,27 @@ body{
     </div>
     <ul class="topics__list">
       <li class="topics__row" data-topic="trail-guide">
-        <span class="topics__name">#山野穿越指南</span>
+        <span class="topics__name"><span class="topics__text">#山野穿越指南</span></span>
         <span class="topics__join">参与</span>
       </li>
       <li class="topics__row" data-topic="my-build">
-        <span class="topics__name">#我的改装实录<span class="tag-hot">热门</span></span>
+        <span class="topics__name"><span class="topics__text">#我的改装实录</span><span class="tag-hot">热门</span></span>
         <span class="topics__join">参与</span>
       </li>
       <li class="topics__row" data-topic="first-offroad">
-        <span class="topics__name">#新手第一次越野</span>
+        <span class="topics__name"><span class="topics__text">#新手第一次越野</span></span>
         <span class="topics__join">参与</span>
       </li>
       <li class="topics__row" data-topic="ride-festival">
-        <span class="topics__name">#2026 品向骑行节<span class="tag-hot">热门</span></span>
+        <span class="topics__name"><span class="topics__text">#2026 品向骑行节</span><span class="tag-hot">热门</span></span>
         <span class="topics__join">参与</span>
       </li>
       <li class="topics__row" data-topic="first-bike">
-        <span class="topics__name">#提车仪式</span>
+        <span class="topics__name"><span class="topics__text">#提车仪式</span></span>
         <span class="topics__join">参与</span>
       </li>
       <li class="topics__row" data-topic="very-pxid">
-        <span class="topics__name">#这很品向</span>
+        <span class="topics__name"><span class="topics__text">#这很品向</span></span>
         <span class="topics__join">参与</span>
       </li>
     </ul>
