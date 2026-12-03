@@ -437,6 +437,15 @@ window.PXID_DATA = {
         "starter-loop",
         "fire-road"
       ]
+    ],
+    "winter-kit": [
+      "冬季装备",
+      1,
+      "post/post19",
+      "交流冬天骑行时用得上的装备。",
+      [
+        "gear-unbox"
+      ]
     ]
   },
   "imageSizes": {
@@ -1018,26 +1027,72 @@ window.PXID_DATA = {
     });
   }
 
+  function paintCardImages(card, images) {
+    const single = one('.pc__single img', card);
+    if (single) {
+      single.parentElement.hidden = !images.length;
+      if (images.length) single.src = images[0];
+      return;
+    }
+    const grid = one('.pc__grid', card);
+    if (!grid) return;
+    const more = one('.pc__more', grid);
+    const preview = images.slice(0, more ? 1 : 9);
+    const count = preview.length;
+    const layout = count === 6 && grid.classList.contains('pc__grid--6b') ? '6b' : count;
+    grid.className = count ? 'pc__grid pc__grid--' + layout : 'pc__grid';
+    grid.hidden = !count;
+    const current = all('.pc__tile img', grid);
+    if (current.length !== count || preview.some((src, index) => current[index].getAttribute('src') !== src)) {
+      grid.replaceChildren(...preview.map((src, index) => {
+        const tile = element('div', 'pc__tile');
+        const image = postImage(src, index);
+        image.loading = 'lazy';
+        image.decoding = 'async';
+        image.fetchPriority = 'low';
+        tile.append(image);
+        return tile;
+      }));
+    }
+    if (more && count) {
+      more.textContent = '+' + (images.length - count);
+      more.hidden = images.length <= count;
+      one('.pc__tile', grid).append(more);
+    }
+  }
+
   function wireCards(root = document, topic) {
     all('[data-post]:not([data-remote])', root).forEach(card => {
       const id = card.dataset.post;
       const post = findPost(id);
       if (!post) return;
+      const avatar = one('.pc__avatar', card);
+      if (avatar.getAttribute('src') !== post.avatar) avatar.src = post.avatar;
+      one('.pc__name', card).textContent = post.author;
+      const badge = one('.pc__badge, .pc__official', card);
+      if (badge) badge.hidden = !post.official;
+      one('.pc__text', card).textContent = post.text;
+      paintCardImages(card, post.images);
       activate(card, (node, index, event) => {
         if (event.target.closest('a, button')) return;
         go(postURL(id, topic));
       });
       card.setAttribute('aria-label', post.title);
       const tag = one('.pc__topic', card);
-      if (tag && post.topic) {
-        const link = element('a', '', tag.textContent);
-        link.href = topicURL(post.topic);
-        link.style.color = 'inherit';
-        link.style.textDecoration = 'none';
-        tag.replaceChildren(link);
+      if (tag) {
+        const label = topics[post.topic]?.[0];
+        tag.hidden = !label;
+        if (label) {
+          const link = element('a', '', '#' + label);
+          link.href = topicURL(post.topic);
+          link.style.color = 'inherit';
+          link.style.textDecoration = 'none';
+          tag.replaceChildren(link);
+        }
       }
       const actions = all('.pc__act', card);
       ['分享', '浏览量', '评论', '点赞'].forEach((label, index) => actions[index].setAttribute('aria-label', label));
+      one('span', actions[1]).textContent = post.views;
       actions[0].onclick = () => share(postURL(id), post.title);
       actions[1].onclick = () => go(postURL(id, topic));
       actions[2].onclick = () => go(postURL(id, topic, true));
@@ -1228,26 +1283,9 @@ window.PXID_DATA = {
   function community() {
     const host = one('.feed');
     const original = one('article', host);
-    Object.entries(localPosts()).reverse().forEach(([id, post]) => {
+    Object.keys(localPosts()).reverse().forEach(id => {
       const card = original.cloneNode(true);
       card.dataset.post = id;
-      one('.pc__name', card).textContent = post.author;
-      one('.pc__avatar', card).src = post.avatar;
-      one('.pc__badge', card).hidden = true;
-      one('.pc__topic', card).textContent = post.topic ? '#' + topics[post.topic][0] : '';
-      one('.pc__topic', card).hidden = !post.topic;
-      one('.pc__text', card).textContent = post.text;
-      const grid = one('.pc__grid', card);
-      // 推荐与社区共用同一套按图片张数选择的布局。
-      const nImg = post.images.length;
-      grid.className = 'pc__grid' + (nImg ? ' pc__grid--' + Math.min(9, nImg) : '');
-      grid.replaceChildren(...post.images.map((src, index) => {
-        const cell = element('div', 'pc__tile');
-        cell.append(postImage(src, index));
-        return cell;
-      }));
-      grid.hidden = !post.images.length;
-      one('.pc__act--eye span', card).textContent = '0';
       original.before(card);
     });
     wireCards();
@@ -1308,18 +1346,9 @@ window.PXID_DATA = {
     host.dataset.topicCount = String(total + memberPosts.length);
     const template = one('#topic-card');
     [...memberPosts, ...postIds].forEach(postId => {
-      const post = findPost(postId);
       const card = template.content.firstElementChild.cloneNode(true);
       card.dataset.post = postId;
-      one('.pc__name', card).textContent = post.author;
-      one('.pc__avatar', card).src = post.avatar;
-      one('.pc__official', card).hidden = !post.official;
-      one('.pc__text', card).textContent = post.text;
-      const photo = one('.pc__single', card);
-      photo.hidden = !post.images.length;
-      if (post.images.length) one('img', photo).src = post.images[0];
       one('.pc__act span', card).textContent = '分享';
-      one('.pc__act--eye span', card).textContent = post.views;
       host.append(card);
     });
     wireCards(host, id);
@@ -1357,10 +1386,11 @@ window.PXID_DATA = {
   }
 
   async function renderPost(isArticle) {
-    let id = params.get('id') || (isArticle ? 'mountain-packing' : 'fire-road');
+    const id = params.get('id') || (isArticle ? 'mountain-packing' : 'fire-road');
     const readyRoute = isArticle ? location.pathname : '/feed/' + encodeURIComponent(id);
-    const remote = !isArticle && (params.get('remote') === '1' || /^p[0-9a-f]{16}$/i.test(id));
     let post = findPost(id);
+    // App 的 /feed/:id 只传帖子 ID。已知的本地样例直接读取，其余 ID 按线上动态查询。
+    const remote = !isArticle && (params.get('remote') === '1' || !post);
     if (remote) {
       bindBack('community.html');
       const content = one('.body-text');
@@ -1376,7 +1406,7 @@ window.PXID_DATA = {
           author:record.author + (record.mine ? '（我）' : ''),
           avatar:record.avatar || './assets/v2/p01.png',
           body:record.place ? '发布地点 · ' + record.place : '',
-          topicLabel:record.topic,
+          topicLabel:record.topic || '骑行日常',
           comments:[],
         };
       } catch (error) {
@@ -1384,19 +1414,20 @@ window.PXID_DATA = {
         notifyPageReady(readyRoute);
         return;
       }
-      previousDetails.forEach(node => { node.hidden = false; });
     } else if (!post) {
-      id = 'fire-road';
-      post = findPost(id);
+      bindBack('recommend.html');
+      all('.cover > img, .who, .meta, .body, .bar').forEach(node => { node.hidden = true; });
+      one('.art-title').textContent = '这篇文章已不存在';
+      return;
     }
 
     const inputTopic = params.get('topic');
-    const relatedTopic = remote ? Object.keys(topics).find(key => topics[key][0] === post.topicLabel) : post.topic;
-    const topicId = Object.hasOwn(topics, inputTopic) ? inputTopic : relatedTopic;
+    const topicId = remote ? Object.keys(topics).find(key => topics[key][0] === post.topicLabel) : post.topic;
+    const backTopic = Object.hasOwn(topics, inputTopic) ? inputTopic : topicId;
     document.title = '品向智行 · ' + post.title;
-    if (!remote) bindBack(topicId ? topicURL(topicId) : 'community.html');
+    if (!remote) bindBack(backTopic ? topicURL(backTopic) : 'community.html');
     const tagClass = 'tag demo-article-tag';
-    const tag = topicId ? button('#' + topics[topicId][0], () => go(topicURL(topicId)), tagClass)
+    const tag = topics[topicId] ? button('#' + topics[topicId][0], () => go(topicURL(topicId)), tagClass)
       : post.topicLabel ? element('span', tagClass, '#' + post.topicLabel) : null;
 
     if (isArticle) {
@@ -1404,7 +1435,9 @@ window.PXID_DATA = {
       one('.who__name').textContent = post.author;
       one('.who__ava').src = post.avatar;
       one('.meta').textContent = '昨天 · ' + post.views + ' 浏览量';
-      if (post.images[0]) one('.cover img').src = post.images[0];
+      const cover = one('.cover img');
+      cover.hidden = !post.images.length;
+      if (post.images[0]) cover.src = post.images[0];
       const body = one('.body');
       const figures = all('.fig', body);
       const opening = all(':scope > p', body);
@@ -1425,10 +1458,11 @@ window.PXID_DATA = {
       const sharing = button('↗', () => share(postURL(id), post.title), 'demo-article-share');
       sharing.setAttribute('aria-label', '分享');
       one('.cover').append(sharing);
+      all('.who, .meta, .body, .bar').forEach(node => { node.hidden = false; });
     } else {
       one('.author__avatar').src = post.avatar;
-      const author = one('.author__name');
-      author.firstChild.textContent = post.author;
+      const author = one('.author__label') || one('.author__name').firstChild;
+      author.textContent = post.author;
       one('.author__badge').hidden = !post.official;
       one('.author__time').textContent = remote ? api.timeText(post.createdAt) : '昨天 · ' + post.views + ' 浏览量';
       const text = one('.body-text');
@@ -1440,6 +1474,7 @@ window.PXID_DATA = {
       images.replaceChildren(...post.images.map(postImage));
       images.hidden = post.images.length === 0;
       activate(all('img', images), (node, i) => gallery(post.images, i));
+      all('.author, .actions, .nav [aria-label="分享"]').forEach(node => { node.hidden = false; });
       activate('.nav [aria-label="分享"]', () => share(postURL(id, null, false, remote), post.title));
     }
 
