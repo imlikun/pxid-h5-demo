@@ -952,14 +952,29 @@ window.PXID_DATA = {
   }
 
   setupScrollRestore();
-  window.PX = { one, all, element, button, read, write, page, params, url, go, setQuery, back, activate, bindBack, toast, dialog, share, gallery, choose };
+  function bookRide() {
+    const body = element('div', 'demo-options');
+    const model = element('select', 'demo-field');
+    model.setAttribute('aria-label', '试骑车型');
+    ['Mantis P6 · 山野路线', '城市通勤试骑'].forEach(text => model.append(element('option', '', text)));
+    const slot = element('select', 'demo-field');
+    slot.setAttribute('aria-label', '试骑时段');
+    ['上午 10:00', '下午 14:00', '下午 16:00'].forEach(text => slot.append(element('option', '', text)));
+    body.append(model, slot, button('确认演示预约', () => {
+      sheet.close();
+      toast('已记录 ' + model.value + ' · ' + slot.value);
+    }));
+    const sheet = dialog('预约试骑', body);
+  }
+
+  window.PX = { one, all, element, button, read, write, page, params, url, go, setQuery, back, activate, bindBack, toast, dialog, share, gallery, choose, bookRide };
 })();
 
 (() => {
   'use strict';
 
   const px = window.PX;
-  const { one, all, element, button, read, write, page, params, url, go, activate, bindBack, toast, dialog, share, gallery, choose } = px;
+  const { one, all, element, button, read, write, page, params, url, go, activate, bindBack, toast, dialog, share, gallery, choose, bookRide } = px;
   const { posts, topics, imageSizes } = window.PXID_DATA;
   const api = window.PXID_API;
   document.body.dataset.demoPage = page;
@@ -1184,21 +1199,6 @@ window.PXID_DATA = {
     }, {threshold:.35}).observe(hero);
     paint(0);
     updatePause();
-  }
-
-  function bookRide() {
-    const body = element('div', 'demo-options');
-    const model = element('select', 'demo-field');
-    model.setAttribute('aria-label', '试骑车型');
-    ['Mantis P6 · 山野路线', '城市通勤试骑'].forEach(text => model.append(element('option', '', text)));
-    const slot = element('select', 'demo-field');
-    slot.setAttribute('aria-label', '试骑时段');
-    ['上午 10:00', '下午 14:00', '下午 16:00'].forEach(text => slot.append(element('option', '', text)));
-    body.append(model, slot, button('确认演示预约', () => {
-      sheet.close();
-      toast('已记录 ' + model.value + ' · ' + slot.value);
-    }));
-    const sheet = dialog('预约试骑', body);
   }
 
   function recommend() {
@@ -1888,6 +1888,7 @@ window.PXID_DATA = {
     recommend, community, topics:topicIndex, 'topic-detail':topicDetail,
     'post-detail':() => renderPost(false), 'article-detail':() => renderPost(true),
     'post-templates':templates, 'post-compose':composer,
+    'route-detail':() => activate('[aria-label="分享"]', () => share(location.href, document.title)),
   };
   initializers[page]?.();
   if (page === 'post-templates' || page === 'post-compose') notifyPageReady(location.pathname);
@@ -1911,7 +1912,7 @@ window.PXID_DATA = {
   'use strict';
 
   const px = window.PX;
-  const { one, all, element, button, read, write, page, params, url, go, setQuery, bindBack, activate, toast, dialog, share, gallery, choose } = px;
+  const { one, all, element, button, read, write, page, params, url, go, setQuery, bindBack, activate, toast, dialog, share, gallery, choose, bookRide } = px;
   document.body.dataset.demoPage = page;
 
   const catalog = [
@@ -2044,6 +2045,7 @@ window.PXID_DATA = {
     }
     dots.forEach((dot, i) => {
       dot.setAttribute('aria-label', '第 ' + (i + 1) + ' 张');
+      dot.setAttribute('aria-label', '第 ' + (i + 1) + ' 张轮播');
       activate(dot, () => show(i));
     });
     let x;
@@ -2068,7 +2070,10 @@ window.PXID_DATA = {
     activate('.hero__search', () => go('search.html'));
     activate(all('.hero__tab').slice(1), () => go('shop-category.html'));
     activate('.quad', (node, i) => go(listURL(['everyday','lifestyle','p6-parts'][i])));
-    activate('.entry', (node, i) => go(listURL(['new','popular','services'][i])));
+    activate('.entry', (node, i) => {
+      if (i === 2) bookRide();
+      else go(listURL(['new','popular'][i]));
+    });
     const card = one('#featured-product')?.content.firstElementChild;
     if (card) {
       all('[data-featured-products]').forEach(grid => {
@@ -2325,60 +2330,20 @@ window.PXID_DATA = {
   }
 
   function detail() {
-    const item = products.get(params.get('id')) || products.get('front-wheel');
-    const original = item.id === 'front-wheel';
-    bindBack(listURL(original ? 'all' : item.category));
+    const item = products.get(params.get('id')) || products.get('model-p6');
+    bindBack(listURL(item.category));
     activate('.nav__search', () => go('search.html'));
-    document.title = '品向智行 · ' + item.name;
-    one('.info__title').textContent = item.name;
-    one('.info__price').textContent = price(item.price);
-    const main = one('.hero img');
-    const dots = all('.hero__dot');
-    const items = original ? ['p6-bike','p6-wheel','p6-ride','p6-city'] : [item.photo];
-    const pictures = items.map(image);
-    let current = original ? 1 : 0;
-    function show(index) {
-      current = (index + pictures.length) % pictures.length;
-      main.src = pictures[current];
-      dots.forEach((dot,i) => {
-        dot.hidden = i >= pictures.length;
-        dot.classList.toggle('hero__dot--on', i === current);
-        dot.setAttribute('aria-current', String(i === current));
-      });
-    }
-    dots.forEach((node,i) => {
-      node.setAttribute('aria-label', '商品图 ' + (i + 1));
-      activate(node, () => show(i));
+    const track = one('#heroTrack');
+    const productImages = all('img', track);
+    const pictures = productImages.map(img => img.getAttribute('src'));
+    productImages.forEach((node, index) => {
+      node.setAttribute('aria-label', '查看商品图片 ' + (index + 1));
+      activate(node, () => gallery(pictures, index));
     });
-    activate(main, () => gallery(pictures, current));
-    show(current);
-
-    if (!original) {
-      const tags = all('.info .tag');
-      tags[0].textContent = categoryMap[item.category];
-      tags[1].textContent = '品向精选';
-      one('.brand-block h3').textContent = item.name;
-      one('.brand-block p').textContent = '浏览图片与商品信息，选择数量后可体验加入购物车和模拟下单。';
-      all('.desc-img').forEach(node => { node.src = image(item.photo); });
-      const fits = all('.feat span');
-      [categoryMap[item.category], '品向精选', '选购演示'].forEach((label,i) => { fits[i].textContent = label; });
-      const specs = one('.spec-table');
-      const match = all('tr', specs);
-      all('td', match[1])[1].textContent = item.name;
-      match[2].hidden = true;
-      match[3].hidden = true;
-      one('.det-imgs img').src = image(item.photo);
-      all('.det-imgs img')[1].hidden = true;
-      one('.wash').parentElement.hidden = true;
-    }
-
-    const recommended = products.get(item.id === 'rear-shock' ? 'front-wheel' : 'rear-shock');
-    const related = one('#pane-more article');
-    one('img', related).src = image(recommended.photo);
-    one('.prod__name', related).textContent = recommended.name;
-    one('.prod__price', related).textContent = price(recommended.price);
-    activate(related, () => go(productURL(recommended.id)));
-    activate('#pane-more button', () => go(listURL('popular')));
+    all('.hero__dot').forEach((node, index) => {
+      node.setAttribute('aria-label', '商品图 ' + (index + 1));
+      activate(node, () => track.scrollTo({ left:index * track.clientWidth }));
+    });
 
     let count = 1;
     const rows = all('.panel .row');
@@ -2410,14 +2375,18 @@ window.PXID_DATA = {
     const [shareButton, service, favorite] = all('.bar__icon');
     shareButton.onclick = () => share(productURL(item.id), item.name);
     service.onclick = serviceDialog;
+    let wasFavorite = false;
+    try { wasFavorite = JSON.parse(localStorage.getItem('pxid_fav') || '[]').includes(item.id); } catch {}
+    const isFavorite = () => read('saved-product.' + item.id, wasFavorite);
     function paintFavorite() {
-      const enabled = read('saved-product.' + item.id, false);
+      const enabled = isFavorite();
       favorite.classList.toggle('demo-active', enabled);
+      favorite.classList.toggle('is-on', enabled);
       favorite.setAttribute('aria-pressed', String(enabled));
       one('span', favorite).textContent = enabled ? '已收藏' : '收藏';
     }
     favorite.onclick = () => {
-      write('saved-product.' + item.id, !read('saved-product.' + item.id, false));
+      write('saved-product.' + item.id, !isFavorite());
       paintFavorite();
     };
     paintFavorite();
@@ -2433,29 +2402,6 @@ window.PXID_DATA = {
     };
     one('.bar__btn--buy').onclick = () => orderDialog([[item, count]]);
 
-    const tabs = one('.tabs');
-    const tabButtons = all('.tab');
-    let tab = 'goods';
-    function paintTabs() {
-      const shown = tab !== 'goods' || scrollY > 60;
-      tabs.classList.toggle('demo-tabs-visible', shown);
-      tabButtons.forEach(node => { node.tabIndex = shown ? 0 : -1; });
-    }
-    tabButtons.forEach(node => {
-      node.onclick = () => {
-        tab = node.dataset.pane;
-        tabButtons.forEach(other => {
-          const active = other === node;
-          other.classList.toggle('tab--on', active);
-          other.setAttribute('aria-pressed', String(active));
-        });
-        all('.pane').forEach(pane => pane.classList.toggle('pane--on', pane.id === 'pane-' + tab));
-        scrollTo(0, tab === 'goods' ? 0 : 62);
-        paintTabs();
-      };
-    });
-    window.addEventListener('scroll', paintTabs, { passive:true });
-    paintTabs();
   }
 
   const pages = { featured, 'shop-category':category, 'shop-list':listing, 'shop-detail':detail, search };

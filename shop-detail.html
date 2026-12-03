@@ -210,27 +210,6 @@ body{
 .relmore{width:100%;height:44px;margin-top:20px;border:1px solid var(--text-primary);border-radius:6px;
   background:none;font-size:15px;font-weight:500;font-family:inherit;cursor:pointer}
 
-/* 轻量反馈 */
-#__toast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom,0px));
-  transform:translate(-50%,8px);z-index:200;padding:10px 18px;border-radius:8px;
-  background:rgba(20,20,20,.9);color:#fff;font-size:13.5px;line-height:19px;
-  opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;max-width:80%;text-align:center}
-#__toast.on{opacity:1;transform:translate(-50%,0)}
-#__sheet{position:fixed;inset:0;z-index:190;display:none}
-#__sheet.on{display:block}
-#__sheet .mask{position:absolute;inset:0;background:rgba(0,0,0,.42)}
-#__sheet .panel{position:absolute;left:0;right:0;bottom:0;background:#fff;
-  border-radius:14px 14px 0 0;padding:18px var(--page-pad) calc(18px + env(safe-area-inset-bottom,0px));
-  max-width:min(420px,100%);margin:0 auto}
-#__sheet h4{font-size:16px;font-weight:600;margin-bottom:14px}
-#__sheet .qty{display:flex;align-items:center;justify-content:space-between;
-  padding:10px 0;border-top:1px solid #F0F1F3}
-#__sheet .stepper{display:flex;align-items:center;gap:16px}
-#__sheet .stepper button{width:32px;height:32px;border:1px solid #E2E4E8;border-radius:6px;
-  background:#fff;font-size:18px;line-height:1;cursor:pointer;font-family:inherit}
-#__sheet .stepper span{min-width:22px;text-align:center;font-size:15px}
-#__sheet .ok{width:100%;height:44px;margin-top:16px;border:0;border-radius:6px;
-  background:var(--brand-red);color:#fff;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer}
 </style>
 <link rel="stylesheet" href="./demo/base.css?v=4">
 <link rel="stylesheet" href="./demo/fonts.css?v=1">
@@ -451,7 +430,10 @@ body{
     ticking = true;
     requestAnimationFrame(function(){
       var i = Math.round(track.scrollLeft / track.clientWidth);
-      dotEls.forEach(function(d, k){ d.classList.toggle('hero__dot--on', k === i); });
+      dotEls.forEach(function(d, k){
+        d.classList.toggle('hero__dot--on', k === i);
+        d.setAttribute('aria-current', String(k === i));
+      });
       ticking = false;
     });
   }, { passive: true });
@@ -517,7 +499,10 @@ body{
   function setActive(i){
     if (i === cur) return;
     cur = i;
-    tabs.forEach(function(t, k){ t.classList.toggle('tab--on', k === i); });
+    tabs.forEach(function(t, k){
+      t.classList.toggle('tab--on', k === i);
+      t.setAttribute('aria-pressed', String(k === i));
+    });
   }
 
   tabs.forEach(function(t, i){
@@ -550,80 +535,7 @@ body{
 })();
 </script>
 <script src="./demo/cart.js?v=1"></script>
-<script>/* 商品详情交互：toast / 数量 / 加购 / 收藏（不依赖登录） */
-(function(){
-  var KEY_FAV = 'pxid_fav';
-  var requestedId = new URLSearchParams(location.search).get('id');
-  var id = Object.hasOwn(window.PRODUCTS || {}, requestedId) ? requestedId : 'model-p6';
-
-  function read(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e){ return d; } }
-  function write(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
-
-  function toast(msg){
-    var t = document.getElementById('__toast');
-    if (!t) { t = document.createElement('div'); t.id = '__toast'; document.body.appendChild(t); }
-    t.textContent = msg;
-    t.classList.add('on');
-    clearTimeout(t._h);
-    t._h = setTimeout(function(){ t.classList.remove('on'); }, 1800);
-  }
-
-  var qty = 1;
-  var sheet = document.createElement('div');
-  sheet.id = '__sheet';
-  sheet.innerHTML = '<div class="mask"></div><div class="panel"><h4>选择数量</h4>'
-    + '<div class="qty"><span>购买数量</span><span class="stepper">'
-    + '<button data-m>−</button><span data-n>1</span><button data-p>+</button></span></div>'
-    + '<button class="ok">确定</button></div>';
-  document.body.appendChild(sheet);
-
-  function openSheet(){ sheet.classList.add('on'); }
-  function closeSheet(){ sheet.classList.remove('on'); }
-  sheet.querySelector('.mask').addEventListener('click', closeSheet);
-  sheet.querySelector('.ok').addEventListener('click', function(){
-    closeSheet();
-    toast('已选择 ' + qty + ' 件');
-    var n = document.querySelector('.row:nth-child(2) .row__right');
-    if (n) n.innerHTML = '数量 ' + qty + ' <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M9 18l6-6-6-6"/></svg>';
-  });
-  sheet.querySelector('[data-m]').addEventListener('click', function(){
-    qty = Math.max(1, qty - 1); sheet.querySelector('[data-n]').textContent = qty;
-  });
-  sheet.querySelector('[data-p]').addEventListener('click', function(){
-    qty = Math.min(9, qty + 1); sheet.querySelector('[data-n]').textContent = qty;
-  });
-
-  // 底部按钮
-  var bar = document.querySelector('.bar');
-  var btns = bar ? bar.querySelectorAll('.bar__icon, .bar__btn') : [];
-  if (btns[0]) btns[0].addEventListener('click', function(){ toast('链接已复制，可分享给车友'); });
-  if (btns[1]) btns[1].addEventListener('click', function(){ toast('客服已接入，稍后回复（演示）'); });
-  if (btns[2]) {
-    var fav = read(KEY_FAV, []);
-    if (fav.indexOf(id) > -1) btns[2].classList.add('is-on');
-    btns[2].addEventListener('click', function(){
-      var list = read(KEY_FAV, []);
-      var i = list.indexOf(id);
-      if (i > -1) { list.splice(i, 1); btns[2].classList.remove('is-on'); toast('已取消收藏'); }
-      else { list.push(id); btns[2].classList.add('is-on'); toast('已加入收藏'); }
-      write(KEY_FAV, list);
-    });
-  }
-  if (btns[3]) btns[3].addEventListener('click', function(){
-    var cart = window.PXIDCart.read();
-    cart[id] = (cart[id] || 0) + qty;
-    window.PXIDCart.write(cart);
-    var total = Object.keys(cart).reduce(function(a, k){ return a + cart[k]; }, 0);
-    toast('已加入购物车，共 ' + total + ' 件');
-  });
-  if (btns[4]) btns[4].addEventListener('click', function(){ toast('已进入结算（演示，无需登录）'); });
-
-  // 权益行 / 数量行
-  var rows = document.querySelectorAll('.panel .row');
-  if (rows[0]) rows[0].addEventListener('click', function(){ toast('演示券：满 1000 减 100，已放入账户'); });
-  if (rows[1]) rows[1].addEventListener('click', openSheet);
-})();
-</script>
 <script src="./demo/fullscreen.js?v=2" defer></script>
+<script src="./demo/app.js?v=12" defer></script>
 </body>
 </html>

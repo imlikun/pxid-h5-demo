@@ -66,7 +66,6 @@ body[data-demo-page="post-detail"] .demo-interaction-bar .demo-label-count{margi
 body[data-demo-page="shop-detail"] .app,
 body[data-demo-page="shop-list"] .app,
 body[data-demo-page="post-detail"] .app{overflow-x:clip}
-body[data-demo-page="shop-detail"] .tabs.demo-tabs-visible{opacity:1;pointer-events:auto}
 body[data-demo-page="shop-detail"] .hero img{cursor:zoom-in}
 body[data-demo-page="featured"] .hero__dot,body[data-demo-page="recommend"] .hero__dot{cursor:pointer}
 :is(body[data-demo-page="recommend"],body[data-demo-page="community"]) .demo-nav-on-paper{background:#fff}

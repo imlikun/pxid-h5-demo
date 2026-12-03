@@ -15,7 +15,10 @@
   var reduced = matchMedia('(prefers-reduced-motion: reduce)');
   var media = window.PXIDHeroMedia(hero, slides, 'hero__img--on', function (index) {
     i = index;
-    dots.forEach(function (dot, k) { dot.classList.toggle('hero__dot--on', k === index); });
+    dots.forEach(function (dot, k) {
+      dot.classList.toggle('hero__dot--on', k === index);
+      dot.setAttribute('aria-current', String(k === index));
+    });
   });
 
   function show(n) {
@@ -38,7 +41,15 @@
 
   dots.forEach(function (dot, k) {
     dot.style.cursor = 'pointer';
+    dot.tabIndex = 0;
+    dot.setAttribute('role', 'button');
+    dot.setAttribute('aria-label', '第 ' + (k + 1) + ' 张轮播');
     dot.addEventListener('click', function () { show(k); });
+    dot.addEventListener('keydown', function (event) {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      show(k);
+    });
   });
 
   hero.addEventListener('touchstart', function (e) {
