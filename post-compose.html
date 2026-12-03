@@ -69,9 +69,9 @@ body{
   font-size:13px;color:var(--text-tertiary);
 }
 
-/* 占位图区（模拟已选图） */
+/* 已选图片 */
 .picked{
-  display:flex;gap:8px;margin-top:16px;
+  display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;
 }
 .picked__item{
   width:96px;height:96px;border-radius:6px;overflow:hidden;
@@ -89,7 +89,7 @@ body{
 .tools{
   flex:none;
   display:flex;justify-content:space-around;
-  padding:14px 0 calc(14px + env(safe-area-inset-bottom,0px));
+  padding:14px 0 calc(14px + 59px + env(safe-area-inset-bottom,0px));
   border-top:1px solid var(--line-border);
   margin-top:auto;
 }
@@ -101,7 +101,7 @@ body{
 .tool svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .tool span{font-size:12px;line-height:1}
 </style>
-<link rel="stylesheet" href="./demo/base.css?v=3">
+<link rel="stylesheet" href="./demo/base.css?v=4">
 <link rel="stylesheet" href="./demo/fonts.css?v=1">
 </head>
 <body>
@@ -117,19 +117,10 @@ body{
 
   <div class="editor">
     <textarea id="txt" maxlength="180" placeholder="分享美好时刻…"></textarea>
-    <div class="editor__hint">点击下方上传图片！<br>还有官方图库可选哦～</div>
+    <div class="editor__hint">可添加最多 6 张图片</div>
     <div class="counter"><span id="count">0</span>/180</div>
 
-    <div class="picked">
-      <div class="picked__item">
-        <img src="./assets/v2/g18.jpg" alt="">
-        <button class="picked__del" aria-label="删除">×</button>
-      </div>
-      <div class="picked__item">
-        <img src="./assets/v2/g19.jpg" alt="">
-        <button class="picked__del" aria-label="删除">×</button>
-      </div>
-    </div>
+    <div class="picked"></div>
   </div>
 
   <div class="tools">
@@ -153,21 +144,8 @@ body{
 
 </div>
 
-<script>
-(function(){
-  var t = document.getElementById('txt');
-  var c = document.getElementById('count');
-  var btn = document.getElementById('publish');
-  t.addEventListener('input', function(){
-    c.textContent = t.value.length;
-    var on = t.value.trim().length > 0;
-    btn.disabled = !on;
-    btn.classList.toggle('nav__publish--on', on);
-  });
-})();
-</script>
 <script src="./demo/fullscreen.js?v=2" defer></script>
-<script src="./demo/app.js?v=7" defer></script>
-<script src="./demo/api.js?v=1" defer></script>
+<script src="./demo/api.js?v=2" defer></script>
+<script src="./demo/app.js?v=12" defer></script>
 </body>
 </html>

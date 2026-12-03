@@ -934,6 +934,7 @@ window.PXID_DATA = {
   const px = window.PX;
   const { one, all, element, button, read, write, page, params, url, go, activate, bindBack, toast, dialog, share, gallery, choose } = px;
   const { posts, topics, imageSizes } = window.PXID_DATA;
+  const api = window.PXID_API;
   document.body.dataset.demoPage = page;
 
   const localPosts = () => read('published', {});
@@ -942,9 +943,9 @@ window.PXID_DATA = {
     const stored = localPosts();
     return Object.hasOwn(stored, id) ? stored[id] : null;
   }
-  const postURL = (id, topic, comments = false) => url(
+  const postURL = (id, topic, comments = false, remote = false) => url(
     id === 'mountain-packing' ? 'article-detail.html' : 'post-detail.html',
-    { id, topic }, comments ? 'comments' : ''
+    { id, topic, remote:remote ? '1' : '' }, comments ? 'comments' : ''
   );
   const topicURL = id => url('topic-detail.html', { id });
   const moneyPage = 'featured.html';
@@ -961,9 +962,10 @@ window.PXID_DATA = {
   }
 
   function syncCards() {
-    all('[data-post]').forEach(card => {
+    all('[data-post]:not([data-remote])').forEach(card => {
       const id = card.dataset.post;
       const post = findPost(id);
+      if (!post) return;
       const actions = all('.pc__act', card);
       const current = state(id);
       const count = allComments(post, id).length;
@@ -975,9 +977,10 @@ window.PXID_DATA = {
   }
 
   function wireCards(root = document, topic) {
-    all('[data-post]', root).forEach(card => {
+    all('[data-post]:not([data-remote])', root).forEach(card => {
       const id = card.dataset.post;
       const post = findPost(id);
+      if (!post) return;
       activate(card, (node, index, event) => {
         if (event.target.closest('a, button')) return;
         go(postURL(id, topic));
@@ -1306,16 +1309,46 @@ window.PXID_DATA = {
     return replacement;
   }
 
-  function renderPost(isArticle) {
+  async function renderPost(isArticle) {
     let id = params.get('id') || (isArticle ? 'mountain-packing' : 'fire-road');
-    if (!findPost(id)) id = 'fire-road';
-    const post = findPost(id);
+    const remote = !isArticle && (params.get('remote') === '1' || /^p[0-9a-f]{16}$/i.test(id));
+    let post = findPost(id);
+    if (remote) {
+      bindBack('community.html');
+      const content = one('.body-text');
+      const previousDetails = all('.author, .gallery, .comments, .empty, .actions, .nav [aria-label="分享"]');
+      previousDetails.forEach(node => { node.hidden = true; });
+      content.textContent = '正在加载动态…';
+      try {
+        const result = await api.post(id);
+        const record = result.post;
+        post = {
+          ...record,
+          title:record.text.split('\n')[0].slice(0, 30) || '动态',
+          author:record.author + (record.mine ? '（我）' : ''),
+          avatar:record.avatar || './assets/v2/p01.png',
+          body:record.place ? '发布地点 · ' + record.place : '',
+          topicLabel:record.topic,
+          comments:[],
+        };
+      } catch (error) {
+        content.textContent = error.status === 404 ? '这条动态已不存在' : '动态加载失败，请刷新重试';
+        return;
+      }
+      previousDetails.forEach(node => { node.hidden = false; });
+    } else if (!post) {
+      id = 'fire-road';
+      post = findPost(id);
+    }
+
     const inputTopic = params.get('topic');
-    const topicId = Object.hasOwn(topics, inputTopic) ? inputTopic : post.topic;
+    const relatedTopic = remote ? Object.keys(topics).find(key => topics[key][0] === post.topicLabel) : post.topic;
+    const topicId = Object.hasOwn(topics, inputTopic) ? inputTopic : relatedTopic;
     document.title = '品向智行 · ' + post.title;
-    bindBack(topicId ? topicURL(topicId) : 'community.html');
-    const tagName = topicId ? '#' + topics[topicId][0] : '';
-    const tag = topicId && button(tagName, () => go(topicURL(topicId)), 'tag demo-article-tag');
+    if (!remote) bindBack(topicId ? topicURL(topicId) : 'community.html');
+    const tagClass = 'tag demo-article-tag';
+    const tag = topicId ? button('#' + topics[topicId][0], () => go(topicURL(topicId)), tagClass)
+      : post.topicLabel ? element('span', tagClass, '#' + post.topicLabel) : null;
 
     if (isArticle) {
       one('.art-title').textContent = post.title;
@@ -1348,7 +1381,7 @@ window.PXID_DATA = {
       const author = one('.author__name');
       author.firstChild.textContent = post.author;
       one('.author__badge').hidden = !post.official;
-      one('.author__time').textContent = '昨天 · ' + post.views + ' 浏览量';
+      one('.author__time').textContent = remote ? api.timeText(post.createdAt) : '昨天 · ' + post.views + ' 浏览量';
       const text = one('.body-text');
       text.style.whiteSpace = 'pre-line';
       text.replaceChildren(document.createTextNode(post.text + (post.body ? '\n\n' + post.body : '')));
@@ -1356,8 +1389,9 @@ window.PXID_DATA = {
       const images = one('.gallery');
       images.classList.add('demo-tap-images');
       images.replaceChildren(...post.images.map(postImage));
+      images.hidden = post.images.length === 0;
       activate(all('img', images), (node, i) => gallery(post.images, i));
-      activate('.nav [aria-label="分享"]', () => share(postURL(id), post.title));
+      activate('.nav [aria-label="分享"]', () => share(postURL(id, null, false, remote), post.title));
     }
 
     const commentSection = element('section', 'demo-detail-comments');
@@ -1366,6 +1400,8 @@ window.PXID_DATA = {
     const list = element('ul', 'demo-comment-list');
     const originalEmpty = one('.empty');
     const empty = originalEmpty || element('p', 'demo-empty', '暂无评论');
+    const onlineComments = api && (remote || Object.hasOwn(posts, id));
+    let onlineEntries = [];
     if (originalEmpty) one('.comments').replaceWith(commentSection);
     else one('.tail').before(commentSection);
     commentSection.append(heading, empty, list);
@@ -1403,15 +1439,38 @@ window.PXID_DATA = {
       send.disabled = true;
       row.append(element('span', '', '以访客身份发送'), send);
       form.append(field, row);
-      field.addEventListener('input', () => { send.disabled = !field.value.trim(); });
-      form.addEventListener('submit', event => {
+      let sending = false;
+      field.addEventListener('input', () => { send.disabled = sending || !field.value.trim(); });
+      form.addEventListener('submit', async event => {
         event.preventDefault();
         const text = field.value.trim();
-        if (!text) return;
-        const value = state(id);
-        const commentId = typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2);
-        value.comments.push({ id:commentId, author:'访客', text, parent:parent?.id ?? null, time:'刚刚' });
-        write('post.' + id, value);
+        if (!text || sending) return;
+        const parentId = parent?.id ?? null;
+        let commentId;
+        if (onlineComments) {
+          sending = true;
+          send.disabled = true;
+          field.readOnly = true;
+          try {
+            const result = await api.addComment(id, text, parentId);
+            commentId = result.id;
+            onlineEntries.push({
+              id:commentId, author:api.nick() + '（我）', avatar:api.avatar(),
+              text, parent:parentId, time:'刚刚', likes:0,
+            });
+          } catch {
+            sending = false;
+            send.disabled = false;
+            field.readOnly = false;
+            toast('发送失败，稍后再试');
+            return;
+          }
+        } else {
+          const value = state(id);
+          commentId = typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2);
+          value.comments.push({ id:commentId, author:'访客', text, parent:parentId, time:'刚刚' });
+          write('post.' + id, value);
+        }
         sheet.close();
         renderComments();
         const item = all('.demo-comment', list).find(node => node.dataset.comment === commentId);
@@ -1423,7 +1482,7 @@ window.PXID_DATA = {
     }
 
     function renderComments() {
-      const comments = allComments(post, id);
+      const comments = [...allComments(post, id), ...onlineEntries];
       heading.textContent = '全部评论（' + comments.length + '）';
       empty.hidden = comments.length > 0;
       const index = new Map(comments.map(entry => [entry.id, entry]));
@@ -1439,11 +1498,35 @@ window.PXID_DATA = {
         const isReply = index.has(entry.parent);
         const item = element('li', 'demo-comment' + (isReply ? ' demo-comment--reply' : ''));
         item.dataset.comment = entry.id;
-        const avatar = element('div', 'demo-comment__avatar', entry.author.slice(0, 1));
+        const avatar = element('div', 'demo-comment__avatar', entry.avatar ? null : entry.author.slice(0, 1));
+        if (entry.avatar) {
+          const picture = element('img');
+          picture.src = entry.avatar;
+          picture.alt = '';
+          picture.style.cssText = 'width:100%;height:100%;border-radius:50%;object-fit:cover';
+          avatar.append(picture);
+        }
         const content = element('div');
         const title = element('p', 'demo-comment__name', entry.author + (isReply ? ' 回复 ' + index.get(entry.parent).author : ''));
         const foot = element('div', 'demo-comment__meta');
         foot.append(element('span', '', entry.time), button('回复', () => compose(entry), ''));
+        if (Number.isInteger(entry.likes)) {
+          const label = () => (entry.liked ? '已赞 ' : '赞 ') + entry.likes;
+          const likeComment = button(label(), async () => {
+            if (likeComment.disabled) return;
+            likeComment.disabled = true;
+            try {
+              const result = await api.like('comment', entry.id);
+              entry.likes = result.count;
+              entry.liked = result.liked;
+              likeComment.textContent = label();
+              likeComment.setAttribute('aria-pressed', String(entry.liked));
+            } catch { toast('点赞失败，请重试'); }
+            finally { likeComment.disabled = false; }
+          }, '');
+          likeComment.setAttribute('aria-pressed', String(Boolean(entry.liked)));
+          foot.append(likeComment);
+        }
         content.append(title, element('p', 'demo-comment__text', entry.text), foot);
         item.append(avatar, content);
         return item;
@@ -1455,16 +1538,29 @@ window.PXID_DATA = {
 
     function refreshButtons() {
       const current = state(id);
-      like.classList.toggle('demo-active', current.liked);
+      const liked = Boolean(remote ? post.liked : current.liked);
+      like.classList.toggle('demo-active', liked);
       save.classList.toggle('demo-active', current.saved);
-      like.setAttribute('aria-pressed', String(current.liked));
+      like.setAttribute('aria-pressed', String(liked));
       save.setAttribute('aria-pressed', String(current.saved));
-      one('span', like).textContent = post.likes + Number(current.liked);
+      one('span', like).textContent = remote ? post.likes : post.likes + Number(liked);
       const label = one('span', save);
       if (label) label.textContent = current.saved ? '已收藏' : '收藏';
     }
 
-    like.onclick = () => {
+    like.onclick = async () => {
+      if (remote) {
+        if (like.disabled) return;
+        like.disabled = true;
+        try {
+          const result = await api.like('post', id);
+          post.likes = result.count;
+          post.liked = result.liked;
+          refreshButtons();
+        } catch { toast('点赞失败，请重试'); }
+        finally { like.disabled = false; }
+        return;
+      }
       const value = state(id);
       write('post.' + id, { ...value, liked: !value.liked });
       refreshButtons();
@@ -1478,6 +1574,18 @@ window.PXID_DATA = {
     jump.onclick = jumpToComments;
     input.onclick = () => compose(null);
     renderComments();
+    if (onlineComments) {
+      api.comments(id).then(result => {
+        const loaded = new Set(result.comments.map(entry => entry.id));
+        onlineEntries = [
+          ...result.comments.map(entry => ({
+            ...entry, author:entry.author + (entry.mine ? '（我）' : ''), time:api.timeText(entry.createdAt),
+          })),
+          ...onlineEntries.filter(entry => !loaded.has(entry.id)),
+        ];
+        renderComments();
+      }).catch(() => {});
+    }
     if (location.hash === '#comments') {
       requestAnimationFrame(jumpToComments);
       window.addEventListener('load', jumpToComments, { once:true });
@@ -1492,42 +1600,73 @@ window.PXID_DATA = {
   function composer() {
     bindBack('community.html');
     const input = one('#txt');
+    const publish = one('#publish');
+    const count = one('#count');
     const title = params.get('title')?.slice(0, 80);
     const initialTopic = params.get('topic');
     let topic = Object.hasOwn(topics, initialTopic) ? initialTopic : '';
     const set = one('.picked');
     let place = '';
+    let loadingImages = false;
+    let publishing = false;
+
+    function updatePublish() {
+      count.textContent = input.value.length;
+      const enabled = Boolean(input.value.trim()) && !loadingImages && !publishing;
+      publish.disabled = !enabled;
+      publish.classList.toggle('nav__publish--on', enabled);
+    }
+    input.addEventListener('input', updatePublish);
 
     if (title && title !== '普通帖') {
       one('.nav__title').textContent = '文章';
       input.value = title + '\n';
-      input.dispatchEvent(new Event('input'));
     }
+    updatePublish();
+
     function remove(node) {
       one('.picked__del', node).onclick = () => node.remove();
     }
-    all('.picked__item', set).forEach(remove);
     const picker = element('input');
     picker.type = 'file';
     picker.accept = 'image/*';
     picker.multiple = true;
     picker.hidden = true;
     set.after(picker);
+
+    function compactImage(image) {
+      const canvas = element('canvas');
+      const context = canvas.getContext('2d', { alpha:false });
+      const settings = [[900, .74], [800, .66], [640, .62], [480, .58], [320, .55]];
+      // 分配单张图片的体积预算，六张图片和请求元数据都能放进接口的 2 MiB。
+      for (const [size, quality] of settings) {
+        const ratio = Math.min(1, size / Math.max(image.naturalWidth, image.naturalHeight));
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * ratio));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * ratio));
+        context.fillStyle = '#fff';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        const encoded = canvas.toDataURL('image/jpeg', quality);
+        if (encoded.length <= 145_000) return encoded;
+      }
+      throw new Error('图片超过上传体积');
+    }
+
     picker.addEventListener('change', async () => {
-      for (const file of [...picker.files].slice(0, Math.max(0, 6 - set.children.length))) {
+      const files = [...picker.files].slice(0, Math.max(0, 6 - set.children.length));
+      if (files.length < picker.files.length) toast('每条动态最多添加 6 张图片');
+      loadingImages = true;
+      updatePublish();
+      for (const file of files) {
         const source = URL.createObjectURL(file);
         try {
           const image = new Image();
           image.src = source;
           await image.decode();
-          const ratio = Math.min(1, 900 / Math.max(image.width, image.height));
-          const canvas = element('canvas');
-          canvas.width = Math.max(1, Math.round(image.width * ratio));
-          canvas.height = Math.max(1, Math.round(image.height * ratio));
-          canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
           const picked = element('div', 'picked__item');
           const thumb = element('img');
-          thumb.src = canvas.toDataURL('image/jpeg', .74);
+          thumb.src = compactImage(image);
+          thumb.alt = '';
           const del = element('button', 'picked__del', '×');
           del.setAttribute('aria-label', '删除');
           picked.append(thumb, del);
@@ -1537,10 +1676,21 @@ window.PXID_DATA = {
         finally { URL.revokeObjectURL(source); }
       }
       picker.value = '';
+      loadingImages = false;
+      updatePublish();
     });
     const tools = all('.tool');
-    tools[0].onclick = () => { picker.removeAttribute('capture'); picker.click(); };
-    tools[1].onclick = () => { picker.setAttribute('capture', 'environment'); picker.click(); };
+    tools[0].onclick = () => {
+      if (loadingImages || publishing) return;
+      picker.removeAttribute('capture');
+      picker.click();
+    };
+    tools[1].onclick = () => {
+      if (loadingImages || publishing) return;
+      picker.setAttribute('capture', 'environment');
+      picker.click();
+    };
+    if (topic) one('span', tools[2]).textContent = '#' + topics[topic][0];
     tools[2].onclick = () => choose('选择话题', Object.entries(topics).map(([id, value]) => [id, '#' + value[0]]), (id, name) => {
       topic = id;
       one('span', tools[2]).textContent = name;
@@ -1549,13 +1699,28 @@ window.PXID_DATA = {
       place = key;
       one('span', tools[3]).textContent = place || '位置';
     });
-    one('#publish').onclick = () => {
+    publish.onclick = async () => {
       const text = input.value.trim();
-      if (!text) return;
+      if (!text || publishing || loadingImages) return;
+      const images = all('.picked__item img', set).map(node => node.getAttribute('src'));
+      if (api) {
+        publishing = true;
+        updatePublish();
+        try {
+          await api.addPost({ text, images, topic:topic ? topics[topic][0] : '骑行日常', place });
+          toast('发布成功');
+          setTimeout(() => location.replace('community.html'), 300);
+        } catch (error) {
+          publishing = false;
+          updatePublish();
+          toast(error.status === 413 ? '图片总大小超限，请减少图片后重试' : '发布失败，内容已保留，请重试');
+        }
+        return;
+      }
       const id = 'guest-' + Date.now().toString(36);
       const record = {
         title:text.split('\n')[0].slice(0, 30), author:'访客', avatar:'./assets/05-post-card/头像-示例.png',
-        text, body:place ? '发布地点 · ' + place : '', topic, images:all('.picked__item img', set).map(node => node.getAttribute('src')),
+        text, body:place ? '发布地点 · ' + place : '', topic, images,
         views:'0', likes:0, comments:[],
       };
       write('published', { ...localPosts(), [id]:record });
@@ -1948,8 +2113,8 @@ window.PXID_DATA = {
   function cartDialog() {
     const body = element('div', 'demo-cart-list');
     const sheet = dialog('购物车', body);
-    const contents = read('cart', {});
-    function save() { write('cart', contents); }
+    const contents = window.PXIDCart.read();
+    function save() { window.PXIDCart.write(contents); }
     function draw() {
       const active = Object.entries(contents).filter(([id, count]) => products.has(id) && count > 0);
       body.replaceChildren();
@@ -1986,7 +2151,7 @@ window.PXID_DATA = {
       });
       body.append(summary, button('去结算', () => {
         sheet.close();
-        orderDialog(Object.entries(contents).filter(([id]) => products.has(id)).map(([id,count]) => [products.get(id),count]), () => write('cart', {}));
+        orderDialog(Object.entries(contents).filter(([id]) => products.has(id)).map(([id,count]) => [products.get(id),count]), () => window.PXIDCart.write({}));
       }));
       total();
     }
@@ -2091,9 +2256,9 @@ window.PXID_DATA = {
     };
     paintFavorite();
     one('.bar__btn--cart').onclick = () => {
-      const cart = read('cart', {});
+      const cart = window.PXIDCart.read();
       cart[item.id] = Math.min(20, (cart[item.id] || 0) + count);
-      write('cart', cart);
+      window.PXIDCart.write(cart);
       const body = element('div','demo-options');
       body.append(element('p','demo-muted', item.name + ' · 购物车共 ' + cart[item.id] + ' 件'),
         button('查看购物车', () => { sheet.close(); cartDialog(); }),

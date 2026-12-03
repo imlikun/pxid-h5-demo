@@ -357,65 +357,10 @@ body{
 .pc__act svg{width:17px;height:17px;flex:none;fill:none;stroke:#535458;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .pc__act--eye svg{width:19px;height:15px}
 
-/* ============ 7. 发帖：FAB + 底部弹层 ============ */
-.fab{
-  position:fixed;
-  right:16px;
-  bottom:calc(24px + 59px + env(safe-area-inset-bottom,0px));  /* 24 气泡距 + 59 原生 tab */
-  width:52px;height:52px;
-  border-radius:50%;
-  border:none;
-  background:var(--text-primary, #010206);
-  color:#fff;
-  display:grid;place-items:center;
-  box-shadow:0 4px 16px rgba(0,0,0,.18);
-  cursor:pointer;
-  z-index:40;
-  max-width:calc(min(420px,100vw) - 32px);
-}
-.fab svg{width:24px;height:24px;stroke:#fff;stroke-width:2;fill:none;stroke-linecap:round}
-.fab:active{transform:scale(.96)}
-
-.sheet-mask{
-  position:fixed;inset:0;z-index:50;
-  background:rgba(0,0,0,.4);
-  opacity:0;pointer-events:none;
-  transition:opacity .2s;
-}
-.sheet-mask--on{opacity:1;pointer-events:auto}
-
-.post-sheet{
-  position:fixed;
-  left:0;right:0;bottom:0;z-index:51;
-  max-width:min(420px,100%);
-  margin:0 auto;
-  background:#fff;
-  border-radius:16px 16px 0 0;
-  padding:8px 0 calc(16px + env(safe-area-inset-bottom,0px));
-  transform:translateY(100%);
-  transition:transform .24s cubic-bezier(.32,.72,0,1);
-}
-.post-sheet--on{transform:translateY(0)}
-.post-sheet__bar{
-  width:36px;height:4px;border-radius:2px;
-  background:#E0E2E7;margin:0 auto 16px;
-}
-.post-sheet__row{
-  display:flex;align-items:center;
-}
-.post-sheet__item{
-  flex:1;
-  display:flex;flex-direction:column;align-items:center;gap:12px;
-  background:none;border:none;padding:14px 0;
-  cursor:pointer;font-family:inherit;
-}
-.post-sheet__item svg{width:30px;height:30px;fill:none;stroke:#010206;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.post-sheet__item span{font-size:14px;color:#010206}
-.post-sheet__divider{width:1px;height:64px;background:#EDEEF1;flex:none}
-
 </style>
-<link rel="stylesheet" href="./demo/base.css?v=3">
+<link rel="stylesheet" href="./demo/base.css?v=4">
 <link rel="stylesheet" href="./demo/fonts.css?v=1">
+<link rel="stylesheet" href="./demo/post-entry.css?v=1">
 </head>
 <body>
 
@@ -848,43 +793,14 @@ body{
   </div>
 
 
-  <!-- 发帖：FAB -->
-  <button class="fab" id="fab" aria-label="发布">
-    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-  </button>
-
-  <!-- 发帖：底部弹层 -->
-  <div class="sheet-mask" id="sheetMask"></div>
-  <div class="post-sheet" id="postSheet">
-    <div class="post-sheet__bar"></div>
-    <div class="post-sheet__row">
-      <button class="post-sheet__item" data-go="post-compose.html">
-        <svg viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>
-        <span>发动态</span>
-      </button>
-      <div class="post-sheet__divider"></div>
-      <button class="post-sheet__item" data-go="post-templates.html">
-        <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
-        <span>发文章</span>
-      </button>
-    </div>
-  </div>
+  <a class="post-entry" href="./post-compose.html" aria-label="发布">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+  </a>
 
 </div>
 
 <script>
 (function(){
-  var fab = document.getElementById('fab');
-  var mask = document.getElementById('sheetMask');
-  var sheet = document.getElementById('postSheet');
-  if (!fab || !sheet) return;
-  function open(){ mask.classList.add('sheet-mask--on'); sheet.classList.add('post-sheet--on'); }
-  function close(){ mask.classList.remove('sheet-mask--on'); sheet.classList.remove('post-sheet--on'); }
-  fab.addEventListener('click', open);
-  mask.addEventListener('click', close);
-  sheet.querySelectorAll('[data-go]').forEach(function(b){
-    b.addEventListener('click', function(){ location.href = b.getAttribute('data-go'); });
-  });
   var t=document.querySelectorAll('.nav__tab');
   if(t[0]) t[0].onclick=function(){location.href='recommend.html'};
   if(t[1]) t[1].onclick=function(){location.href='community.html'};
@@ -892,8 +808,8 @@ body{
 })();
 </script>
 <script src="./demo/fullscreen.js?v=2" defer></script>
-<script src="./demo/app.js?v=11" defer></script>
-<script src="./demo/api.js?v=1" defer></script>
+<script src="./demo/api.js?v=2" defer></script>
+<script src="./demo/app.js?v=12" defer></script>
 <script>/* nav-solid */
 (function(){
   var nav=document.querySelector('.nav'); if(!nav) return;
@@ -902,5 +818,6 @@ body{
 })();
 </script>
 <script src="./demo/hero-swipe.js?v=1" defer></script>
+<script src="./demo/post-entry.js?v=1" defer></script>
 </body>
 </html>

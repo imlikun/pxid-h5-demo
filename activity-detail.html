@@ -10,6 +10,7 @@
   --native-tab:59px;  /* 原生底部 tab 高度：全屏页的固定底栏要抬到它上面 */
 --page-pad:22px;--bar-h:62px}
 *{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{
   font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','HarmonyOS Sans SC','Noto Sans CJK SC',sans-serif;
@@ -89,6 +90,13 @@ body{
 }
 .p-recruit p{font-size:15px;letter-spacing:.10em;line-height:2;text-shadow:0 2px 12px rgba(0,0,0,.55)}
 .p-recruit p:last-child{opacity:.92;font-size:14px}
+.event-info{
+  position:absolute;left:var(--page-pad);right:var(--page-pad);bottom:32px;
+  color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.7);
+}
+.event-info h1{font-size:26px;line-height:1.35;margin:10px 0 14px}
+.event-info p{font-size:15px;line-height:1.65}
+.event-info__status{display:inline-block;padding:4px 8px;background:rgba(0,0,0,.55);border-radius:4px}
 
 /* 返回键（浮在海报上） */
 .back{
@@ -115,6 +123,7 @@ body{
   font-size:16px;font-weight:500;font-family:inherit;cursor:pointer;
 }
 .bar__btn:active{background:#F3F3F1}
+.bar__btn:disabled{border-color:#c6c6c6;color:#666;background:#f3f3f3;cursor:default}
 </style>
 <link rel="stylesheet" href="./demo/fonts.css?v=1">
 </head>
@@ -125,7 +134,7 @@ body{
     <img class="poster__bg" src="./assets/v2/poster-bg.jpg" alt="">
     <div class="poster__scrim"></div>
 
-    <button class="back" onclick="history.back()" aria-label="返回">
+    <button class="back" aria-label="返回">
       <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
     </button>
 
@@ -152,6 +161,12 @@ body{
       <p>川西环线溯源之旅</p>
       <p>正式开启全国车主招募</p>
     </div>
+    <section class="event-info" hidden>
+      <p class="event-info__status"></p>
+      <h1></h1>
+      <p class="event-info__dates"></p>
+      <p class="event-info__venue"></p>
+    </section>
   </div>
 
 </div>
@@ -160,19 +175,55 @@ body{
   <button class="bar__btn" id="signup">立即报名</button>
 </div>
 
+<script src="./demo/activities.js?v=1"></script>
 <script>
-document.getElementById('signup').addEventListener('click', function(){
-  this.textContent = '已提交，等待审核';
-  this.style.background = '#111';
-  this.style.color = '#fff';
-  this.disabled = true;
-});
-</script>
-<script>/* nav-patch */
-(function(){
+(() => {
+  const activities = window.PXIDActivities;
+  const id = new URLSearchParams(location.search).get('id');
+  const event = activities.list.find(item => item.id === id);
+  const signup = document.getElementById('signup');
+  const returnedFrom = document.referrer ? new URL(document.referrer) : null;
+  const sameDemo = returnedFrom?.origin === location.origin
+    && returnedFrom.pathname.startsWith(location.pathname.slice(0, location.pathname.lastIndexOf('/') + 1))
+    && /\/(activity|calendar)\.html$/.test(returnedFrom.pathname);
+  document.querySelector('.back').onclick = () => {
+    if (sameDemo) history.back();
+    else location.href = './activity.html';
+  };
 
-  var go = function(sel, url){ document.querySelectorAll(sel).forEach(function(e){ e.style.cursor='pointer'; e.addEventListener('click', function(ev){ ev.stopPropagation(); location.href=url; }); }); };
-  go('.back', 'activity.html');
+  if (id) {
+    document.querySelectorAll('.p-brand, .p-title, .p-ribbon, .p-recruit').forEach(node => { node.hidden = true; });
+    const info = document.querySelector('.event-info');
+    info.hidden = false;
+    if (!event) {
+      info.querySelector('h1').textContent = '活动暂不可查看';
+      info.querySelector('.event-info__status').hidden = true;
+      signup.closest('.bar').hidden = true;
+      return;
+    }
+    document.querySelector('.poster__bg').src = activities.image(event);
+    document.title = '品向智行 · ' + event.name;
+    info.querySelector('h1').textContent = event.name;
+    info.querySelector('.event-info__status').textContent = event.status;
+    info.querySelector('.event-info__dates').textContent = activities.datesText(event);
+    info.querySelector('.event-info__venue').textContent = event.venue;
+    if (event.status === '已结束') {
+      signup.textContent = '活动已结束';
+      signup.disabled = true;
+      return;
+    }
+  }
+
+  const key = 'pxid-demo.activity.signup.' + (id || 'anniversary');
+  function showSignedUp() {
+    signup.textContent = '已报名（演示）';
+    signup.disabled = true;
+  }
+  try { if (localStorage.getItem(key) === '1') showSignedUp(); } catch {}
+  signup.onclick = () => {
+    try { localStorage.setItem(key, '1'); } catch {}
+    showSignedUp();
+  };
 })();
 </script>
 <script src="./demo/fullscreen.js?v=2" defer></script>

@@ -233,7 +233,7 @@ body{
 #__sheet .ok{width:100%;height:44px;margin-top:16px;border:0;border-radius:6px;
   background:var(--brand-red);color:#fff;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer}
 </style>
-<link rel="stylesheet" href="./demo/base.css?v=3">
+<link rel="stylesheet" href="./demo/base.css?v=4">
 <link rel="stylesheet" href="./demo/fonts.css?v=1">
 </head>
 <body>
@@ -322,6 +322,10 @@ body{
   <!-- ========== 须知 ========== -->
   <div class="pane" id="pane-notice">
     <div class="notice">
+      <div id="product-notices" hidden>
+        <h3>本商品特别说明</h3>
+        <ul></ul>
+      </div>
       <h3>车型适配</h3>
       <ul><li>选购配件前请确认车型、车架版本及配件规格。</li></ul>
 
@@ -387,9 +391,9 @@ body{
 <script src="./demo/products.js?v=1"></script>
 <script>/* 商品详情：按 id 渲染多图、卖点、介绍、参数、相关推荐 */
 (function(){
-  var id = (location.search.match(/[?&]id=([^&]+)/) || [])[1] || 'model-p6';
+  var id = new URLSearchParams(location.search).get('id');
   var P = window.PRODUCTS || {};
-  var p = P[id] || P['model-p6'];
+  var p = Object.hasOwn(P, id) ? P[id] : P['model-p6'];
   if (!p) return;
 
   var ICON = {
@@ -478,6 +482,17 @@ body{
     return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>';
   }).join('');
 
+  if (p.notices && p.notices.length) {
+    var notices = document.getElementById('product-notices');
+    var noticeList = notices.querySelector('ul');
+    p.notices.forEach(function(text){
+      var item = document.createElement('li');
+      item.textContent = text;
+      noticeList.appendChild(item);
+    });
+    notices.hidden = false;
+  }
+
   // ---- 相关推荐 ----
   document.getElementById('relgrid').innerHTML = p.related.map(function(rid){
     var r = P[rid];
@@ -534,11 +549,12 @@ body{
   onScroll();
 })();
 </script>
+<script src="./demo/cart.js?v=1"></script>
 <script>/* 商品详情交互：toast / 数量 / 加购 / 收藏（不依赖登录） */
 (function(){
-  var KEY_CART = 'pxid_cart';
   var KEY_FAV = 'pxid_fav';
-  var id = (location.search.match(/[?&]id=([^&]+)/) || [])[1] || 'model-p6';
+  var requestedId = new URLSearchParams(location.search).get('id');
+  var id = Object.hasOwn(window.PRODUCTS || {}, requestedId) ? requestedId : 'model-p6';
 
   function read(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e){ return d; } }
   function write(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
@@ -594,9 +610,9 @@ body{
     });
   }
   if (btns[3]) btns[3].addEventListener('click', function(){
-    var cart = read(KEY_CART, {});
+    var cart = window.PXIDCart.read();
     cart[id] = (cart[id] || 0) + qty;
-    write(KEY_CART, cart);
+    window.PXIDCart.write(cart);
     var total = Object.keys(cart).reduce(function(a, k){ return a + cart[k]; }, 0);
     toast('已加入购物车，共 ' + total + ' 件');
   });

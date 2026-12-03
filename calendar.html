@@ -10,6 +10,7 @@
   --text-primary:#1A1A1A;
   --text-sub:#8A8A8A;
   --line:#EEEEEE;
+  --page-pad:23.3px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
@@ -66,6 +67,7 @@ body{
   font-size:16px;font-weight:600;
 }
 .cal-cell--out{color:#C9C9C9;font-weight:400}
+.cal-cell--event{border:0;background:none;font-family:inherit;color:inherit;cursor:pointer}
 /* 今日：黑色实心圆 36 */
 .cal-cell--today::before{
   content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
@@ -101,7 +103,8 @@ body{
 /* 本月活动列表 */
 .mlist{padding:8px var(--page-pad) calc(40px + 59px + env(safe-area-inset-bottom,0px))}
 .mlist__title{font-size:17px;font-weight:600;margin:22px 0 12px}
-.mev{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #F2F3F5;align-items:center;cursor:pointer}
+.mev{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #F2F3F5;align-items:center;color:inherit;text-decoration:none}
+.mlist__empty{font-size:14px;color:var(--text-sub)}
 .mev:last-child{border-bottom:0}
 .mev__date{flex:none;width:44px;text-align:center}
 .mev__d{font-size:19px;font-weight:600;line-height:22px}
@@ -121,7 +124,7 @@ body{
   transform:translateY(102%);transition:transform .24s cubic-bezier(.32,.72,0,1)}
 #evsheet.on{transform:translateY(0)}
 #evsheet h3{font-size:16px;font-weight:600;margin-bottom:12px}
-#evsheet .ev{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #F2F3F5;cursor:pointer;align-items:center}
+#evsheet .ev{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #F2F3F5;align-items:center;color:inherit;text-decoration:none}
 #evsheet .ev:last-of-type{border-bottom:0}
 #evsheet .ev img{width:64px;height:48px;border-radius:5px;object-fit:cover;flex:none;background:#F2F3F5}
 #evsheet .ev__t{font-size:14px;font-weight:600;line-height:19px}
@@ -151,7 +154,6 @@ body{
     <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
   </div>
 
-  <!-- 2026年12月：1 日为周二 -->
   <div class="cal-grid" id="grid"></div>
 
   <div class="cal-legend">
@@ -159,116 +161,109 @@ body{
     <span class="cal-legend__item"><span class="cal-legend__dot"></span>报名中</span>
     <span class="cal-legend__item"><span class="cal-legend__bar"></span>已参加</span>
   </div>
-
+  <div class="mlist"></div>
 </div>
 
+<div id="evmask" aria-hidden="true"></div>
+<div id="evsheet" inert></div>
+<script src="./demo/activities.js?v=1"></script>
 <script>
-(function(){
-  var grid = document.getElementById('grid');
-  var TODAY = 2;                 // 2026-12-02
-  var MONTH = 12;
+(() => {
+  const activities = window.PXIDActivities;
+  const entries = activities.list.flatMap(event => event.dates.map(day => ({ ...event, day })))
+    .sort((left, right) => left.day.localeCompare(right.day));
+  const grid = document.getElementById('grid');
+  const list = document.querySelector('.mlist');
+  const label = document.querySelector('.cal-month__label');
+  const mask = document.getElementById('evmask');
+  const sheet = document.getElementById('evsheet');
+  const params = new URLSearchParams(location.search);
+  const requested = params.get('month') || '';
+  const [year, startMonth] = (/^\d{4}-(0[1-9]|1[0-2])$/.test(requested) ? requested : '2026-12').split('-').map(Number);
+  let visible = new Date(year, startMonth - 1, 1);
+  let activeDay = null;
+  const pad = value => String(value).padStart(2, '0');
+  const monthKey = date => date.getFullYear() + '-' + pad(date.getMonth() + 1);
+  const status = event => event.status === '待开始' ? '报名中' : event.status;
 
-  // 活动数据（与 activity.html 一致）
-  var EVENTS = [
-    { d:14, name:'冬季山地训练营', city:'江苏 · 淮安', st:'报名中', img:'./assets/v2/act1.jpg' },
-    { d:15, name:'冬季山地训练营 · 第二天', city:'江苏 · 淮安', st:'报名中', img:'./assets/v2/act1.jpg' },
-    { d:20, name:'夜骑巡游 · 点亮城市', city:'南京 · 玄武湖', st:'报名中', img:'./assets/v2/act2.jpg' },
-    { d:21, name:'城市通勤挑战赛', city:'上海 · 滨江', st:'报名中', img:'./assets/v2/post/post13.jpg' },
-    { d:22, name:'亲子骑行日', city:'淮安 · 里运河', st:'报名中', img:'./assets/v2/post/post14.jpg' },
-    { d:28, name:'冬季装备试用会', city:'南京 · 新街口', st:'进行中', img:'./assets/v2/post/post15.jpg' },
-    { d:31, name:'跨年环湖骑行', city:'苏州 · 太湖', st:'报名中', img:'./assets/v2/post/post16.jpg' },
-    { d:5,  name:'林道技巧公开课', city:'浙江 · 莫干山', st:'下月', img:'./assets/v2/post/post17.jpg', next:true },
-    { d:12, name:'春季新车发布会', city:'深圳 · 大鹏', st:'下月', img:'./assets/v2/post/post18.jpg', next:true },
-  ];
-  function eventsOf(day){
-    return EVENTS.filter(function(e){ return !e.next && e.d === day; });
+  function closeSheet() {
+    mask.classList.remove('on');
+    sheet.classList.remove('on');
+    sheet.inert = true;
+    activeDay?.focus({ preventScroll:true });
+    activeDay = null;
   }
-  var EVENT_DAYS = EVENTS.filter(function(e){ return !e.next; }).map(function(e){ return e.d; });
 
-  // ---- 月历 ----
-  var html = '';
-  for (var i = 0; i < 2; i++) html += '<div class="cal-cell cal-cell--out"></div>';
-  for (var d = 1; d <= 31; d++) {
-    var cls = 'cal-cell';
-    if (d === TODAY) cls += ' cal-cell--today';
-    var has = EVENT_DAYS.indexOf(d) > -1;
-    if (has) cls += ' cal-cell--event';
-    var mark = '';
-    if (has) {
-      var live = eventsOf(d).some(function(e){ return e.st === '进行中'; });
-      mark = '<span class="cal-dot' + (live ? ' cal-dot--live' : '') + '"></span>';
+  function renderRow(event) {
+    const [, month, day] = event.day.split('-').map(Number);
+    const modifier = event.status === '已结束' ? ' mev__st--done' : event.status === '进行中' ? ' mev__st--live' : '';
+    return `
+      <a class="mev" href="${activities.href(event.id)}">
+        <div class="mev__date"><div class="mev__d">${day}</div><div class="mev__m">${month}月</div></div>
+        <div class="mev__body"><div class="mev__name">${event.name}</div><div class="mev__sub">${event.venue}</div></div>
+        <span class="mev__st${modifier}">${status(event)}</span>
+      </a>`;
+  }
+
+  function draw() {
+    const key = monthKey(visible);
+    const month = visible.getMonth();
+    const current = entries.filter(event => event.day.startsWith(key));
+    const next = monthKey(new Date(visible.getFullYear(), month + 1, 1));
+    const upcoming = entries.filter(event => event.day.startsWith(next) && event.status !== '已结束');
+    const start = visible.getDay();
+    const days = new Date(visible.getFullYear(), month + 1, 0).getDate();
+    const today = new Date();
+    label.textContent = visible.getFullYear() + '年' + (month + 1) + '月';
+    const blank = '<div class="cal-cell cal-cell--out"></div>';
+    let cells = blank.repeat(start);
+    for (let day = 1; day <= days; day++) {
+      const isToday = key === monthKey(today) && day === today.getDate();
+      const count = current.filter(event => event.day === key + '-' + pad(day)).length;
+      const tag = count ? 'button' : 'div';
+      const cls = 'cal-cell' + (isToday ? ' cal-cell--today' : '') + (count ? ' cal-cell--event' : '');
+      const mark = count ? (isToday ? '' : '<span class="cal-ring"></span>') + '<span class="cal-dot"></span>' : '';
+      cells += '<' + tag + ' class="' + cls + '" data-day="' + day + '"><span>' + day + '</span>' + mark + '</' + tag + '>';
     }
-    html += '<div class="' + cls + '" data-day="' + d + '"><span>' + d + '</span>' + mark + '</div>';
+    grid.innerHTML = cells + blank.repeat(42 - start - days);
+    list.innerHTML = '<div class="mlist__title">' + (month + 1) + ' 月活动</div>'
+      + (current.map(renderRow).join('') || '<p class="mlist__empty">本月暂无活动</p>')
+      + (upcoming.length ? '<div class="mlist__title">即将开始</div>' + upcoming.map(renderRow).join('') : '');
   }
-  var used = 2 + 31;
-  for (var k = used; k < 42; k++) html += '<div class="cal-cell cal-cell--out"></div>';
-  grid.innerHTML = html;
 
-  // 有活动的日期加圆环（沿用原样式）
-  grid.querySelectorAll('.cal-cell--event').forEach(function(cell){
-    var day = +cell.getAttribute('data-day');
-    if (day !== TODAY) cell.insertAdjacentHTML('afterbegin', '<span class="cal-ring"></span>');
+  grid.addEventListener('click', event => {
+    const button = event.target.closest('button[data-day]');
+    if (!button) return;
+    const day = monthKey(visible) + '-' + pad(button.dataset.day);
+    const matches = entries.filter(activity => activity.day === day);
+    activeDay = button;
+    sheet.innerHTML = '<h3>' + activities.dateText(day) + ' · ' + matches.length + ' 个活动</h3>'
+      + matches.map(activity => `
+        <a class="ev" href="${activities.href(activity.id)}">
+          <img src="${activities.image(activity)}" alt="">
+          <div><div class="ev__t">${activity.name}</div><div class="ev__s">${activity.venue} · ${status(activity)}</div></div>
+        </a>`).join('');
+    mask.classList.add('on');
+    sheet.classList.add('on');
+    sheet.inert = false;
   });
 
-  // ---- 底部「本月活动」 ----
-  var app = document.querySelector('.app');
-  var list = document.createElement('div');
-  list.className = 'mlist';
-  var inMonth = EVENTS.filter(function(e){ return !e.next; }).sort(function(a,b){ return a.d - b.d; });
-  var nextMonth = EVENTS.filter(function(e){ return e.next; });
-  function row(e, monthLabel){
-    var stCls = e.st === '进行中' ? ' mev__st--live' : (e.st === '已结束' ? ' mev__st--done' : '');
-    return '<div class="mev" data-name="' + e.name + '">'
-      + '<div class="mev__date"><div class="mev__d">' + e.d + '</div><div class="mev__m">' + monthLabel + '</div></div>'
-      + '<div class="mev__body"><div class="mev__name">' + e.name + '</div>'
-      + '<div class="mev__sub">' + e.city + '</div></div>'
-      + '<span class="mev__st' + stCls + '">' + e.st + '</span></div>';
+  function shift(delta) {
+    closeSheet();
+    visible = new Date(visible.getFullYear(), visible.getMonth() + delta, 1);
+    params.set('month', monthKey(visible));
+    history.replaceState(null, '', location.pathname + '?' + params);
+    draw();
   }
-  list.innerHTML = '<div class="mlist__title">12 月活动</div>'
-    + inMonth.map(function(e){ return row(e, '12月'); }).join('')
-    + '<div class="mlist__title">即将开始</div>'
-    + nextMonth.map(function(e){ return row(e, '1月'); }).join('');
-  app.appendChild(list);
 
-  // ---- 弹层 ----
-  var mask = document.createElement('div'); mask.id = 'evmask';
-  var sheet = document.createElement('div'); sheet.id = 'evsheet';
-  document.body.appendChild(mask); document.body.appendChild(sheet);
-  function closeSheet(){ mask.classList.remove('on'); sheet.classList.remove('on'); }
+  const [previous, next] = document.querySelectorAll('.cal-month__nav button');
+  previous.onclick = () => shift(-1);
+  next.onclick = () => shift(1);
   mask.addEventListener('click', closeSheet);
-
-  function openDay(day){
-    var evs = eventsOf(day);
-    if (!evs.length) return;
-    sheet.innerHTML = '<h3>12 月 ' + day + ' 日 · ' + evs.length + ' 个活动</h3>'
-      + evs.map(function(e){
-          return '<div class="ev" data-go="1"><img src="' + e.img + '" alt="">'
-            + '<div><div class="ev__t">' + e.name + '</div>'
-            + '<div class="ev__s">' + e.city + ' · ' + e.st + '</div></div></div>';
-        }).join('');
-    sheet.querySelectorAll('.ev').forEach(function(el){
-      el.addEventListener('click', function(){ location.href = 'activity-detail.html'; });
-    });
-    mask.classList.add('on'); sheet.classList.add('on');
-  }
-
-  grid.querySelectorAll('.cal-cell[data-day]').forEach(function(cell){
-    cell.addEventListener('click', function(){
-      var day = +cell.getAttribute('data-day');
-      if (eventsOf(day).length) openDay(day);
-    });
-  });
-
-  list.querySelectorAll('.mev').forEach(function(el){
-    el.addEventListener('click', function(){ location.href = 'activity-detail.html'; });
-  });
-})();
-</script>
-<script>/* nav-patch */
-(function(){
-
-  var go = function(sel, url){ document.querySelectorAll(sel).forEach(function(e){ e.style.cursor='pointer'; e.addEventListener('click', function(ev){ ev.stopPropagation(); location.href=url; }); }); };
-  go('.cal-nav__back, .nav__back, .back', 'activity.html');
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') closeSheet(); });
+  window.addEventListener('pageshow', closeSheet);
+  document.querySelector('.cal-nav__back').onclick = () => { location.href = 'activity.html'; };
+  draw();
 })();
 </script>
 <script src="./demo/fullscreen.js?v=2" defer></script>
