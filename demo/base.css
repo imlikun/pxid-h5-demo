@@ -9,6 +9,7 @@
 .demo-button:disabled{opacity:.45;cursor:default}
 .demo-dialog{max-width:min(420px,100vw);width:100%;max-height:calc(100vh - 12px);max-height:min(88dvh,calc(100dvh - 12px));margin:auto auto 0;padding:0;border:0;border-radius:15px 15px 0 0;background:#fff;color:#16171a;overflow:auto;z-index:80}
 .demo-dialog--editor{will-change:transform}
+.demo-dialog--editor[data-awaiting-keyboard]{opacity:0}
 .demo-dialog::backdrop{background:rgba(0,0,0,.48)}
 .demo-dialog__panel{padding:18px 23.3px calc(18px + env(safe-area-inset-bottom,0px))}
 .demo-dialog__head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}

@@ -899,7 +899,7 @@ window.PXID_DATA = {
     note.hidden = false;
   }
 
-  function dialog(title, content, extraClass = '') {
+  function dialog(title, content, extraClass = '', { waitForKeyboard = false } = {}) {
     const dialog = element('dialog', 'demo-dialog ' + extraClass);
     const panel = element('div', 'demo-dialog__panel');
     const head = element('div', 'demo-dialog__head');
@@ -912,16 +912,33 @@ window.PXID_DATA = {
     dialog.addEventListener('click', event => {
       if (event.target === dialog) dialog.close();
     });
-    const viewport = one('textarea', content) && window.visualViewport;
-    if (viewport) {
+    const editor = one('textarea', content);
+    if (editor) {
+      const viewport = window.visualViewport;
+      const initialHeight = Math.min(window.innerHeight, viewport?.height ?? window.innerHeight);
       dialog.classList.add('demo-dialog--editor');
+      dialog.autofocus = true;
       let inset = 0;
       let contentHeight = 0;
       let limitedHeight = null;
+      let lastHeight = Math.round(initialHeight);
+      let revealAfterResize;
+      let revealWithoutResize;
+      const revealEditor = () => {
+        clearTimeout(revealAfterResize);
+        clearTimeout(revealWithoutResize);
+        dialog.removeAttribute('data-awaiting-keyboard');
+      };
+      if (waitForKeyboard && window.innerHeight - initialHeight < 32) {
+        // 保持输入焦点可用，等原生键盘让出空间后再呈现编辑面板。
+        dialog.setAttribute('data-awaiting-keyboard', '');
+        revealWithoutResize = setTimeout(revealEditor, 520);
+      }
       const followKeyboard = () => {
         if (!dialog.open) return;
-        const visibleHeight = viewport.height;
-        const covered = Math.round(Math.max(0, window.innerHeight - visibleHeight - viewport.offsetTop));
+        const layoutHeight = window.innerHeight;
+        const visibleHeight = Math.min(layoutHeight, viewport?.height ?? layoutHeight);
+        const covered = Math.round(Math.max(0, layoutHeight - visibleHeight - (viewport?.offsetTop ?? 0)));
         const available = Math.max(0, Math.floor(visibleHeight) - 12);
         const limit = contentHeight > available ? available : null;
         // 直接跟随当前可见视口，避免将键盘偏移推迟到下一帧。
@@ -933,23 +950,35 @@ window.PXID_DATA = {
           limitedHeight = limit;
           dialog.style.maxHeight = limit === null ? '' : limit + 'px';
         }
+        const height = Math.round(visibleHeight);
+        if (dialog.hasAttribute('data-awaiting-keyboard') && height !== lastHeight) {
+          clearTimeout(revealAfterResize);
+          if (initialHeight - height >= 32) {
+            revealAfterResize = setTimeout(revealEditor, 85);
+          }
+        }
+        lastHeight = height;
       };
       const sizes = new ResizeObserver(([entry]) => {
         contentHeight = entry.borderBoxSize?.[0]?.blockSize ?? panel.offsetHeight;
         followKeyboard();
       });
       sizes.observe(panel);
-      viewport.addEventListener('resize', followKeyboard);
-      viewport.addEventListener('scroll', followKeyboard);
+      window.addEventListener('resize', followKeyboard);
+      viewport?.addEventListener('resize', followKeyboard);
+      viewport?.addEventListener('scroll', followKeyboard);
       dialog.addEventListener('close', () => {
+        revealEditor();
         sizes.disconnect();
-        viewport.removeEventListener('resize', followKeyboard);
-        viewport.removeEventListener('scroll', followKeyboard);
+        window.removeEventListener('resize', followKeyboard);
+        viewport?.removeEventListener('resize', followKeyboard);
+        viewport?.removeEventListener('scroll', followKeyboard);
       }, { once: true });
     }
     dialog.addEventListener('close', () => dialog.remove(), { once: true });
     document.body.append(dialog);
     dialog.showModal();
+    editor?.focus({ preventScroll:true });
     return dialog;
   }
 
@@ -1624,13 +1653,12 @@ window.PXID_DATA = {
       commentSection.scrollIntoView({ block: 'start', behavior: 'instant' });
     }
 
-    function compose(parent) {
+    function compose(parent, event) {
       const form = element('form');
       const field = element('textarea', 'demo-field');
       field.placeholder = parent ? '写下你的回复…' : '说点什么…';
       field.setAttribute('aria-label', parent ? '回复内容' : '评论内容');
       field.maxLength = 240;
-      field.autofocus = true;
       field.required = true;
       const row = element('div', 'demo-submit-row');
       const send = element('button', 'demo-button', '发送');
@@ -1676,8 +1704,9 @@ window.PXID_DATA = {
         item?.scrollIntoView({ block: 'center', behavior: 'instant' });
         toast(parent ? '回复已发送' : '评论已发送');
       });
-      const sheet = dialog(parent ? '回复 ' + parent.author : '发表评论', form);
-      if (document.activeElement !== field) field.focus({ preventScroll:true });
+      const waitForKeyboard = event?.pointerType === 'touch'
+        || (!event?.pointerType && event?.detail > 0 && matchMedia('(pointer: coarse)').matches);
+      const sheet = dialog(parent ? '回复 ' + parent.author : '发表评论', form, '', { waitForKeyboard });
     }
 
     function renderComments() {
@@ -1708,7 +1737,7 @@ window.PXID_DATA = {
         const content = element('div');
         const title = element('p', 'demo-comment__name', entry.author + (isReply ? ' 回复 ' + index.get(entry.parent).author : ''));
         const foot = element('div', 'demo-comment__meta');
-        foot.append(element('span', '', entry.time), button('回复', () => compose(entry), ''));
+        foot.append(element('span', '', entry.time), button('回复', event => compose(entry, event), ''));
         if (Number.isInteger(entry.likes)) {
           const label = () => (entry.liked ? '已赞 ' : '赞 ') + entry.likes;
           const likeComment = button(label(), async () => {
@@ -1771,7 +1800,7 @@ window.PXID_DATA = {
       toast(value.saved ? '已取消收藏' : '已收藏');
     };
     jump.onclick = jumpToComments;
-    input.onclick = () => compose(null);
+    input.onclick = event => compose(null, event);
     renderComments();
     notifyPageReady(readyRoute);
     if (onlineComments) {
