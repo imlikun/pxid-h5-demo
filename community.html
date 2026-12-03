@@ -162,21 +162,26 @@ body{
   border-radius:var(--radius-bar);
   background:var(--surface-sub);
   display:flex;align-items:center;justify-content:space-between;
+  gap:8px;
   padding-left:15px;
   padding-right:14px;
 }
 .subbar__text{font-size:var(--fs-caption);font-weight:400;color:var(--text-primary)}
 .subbar__btn{
-  width:98px;height:32.7px;
+  flex:none;height:32.7px;
   border:none;border-radius:var(--radius-pill);
   background:#FFFFFF;
-  display:flex;align-items:center;
-  padding-left:13.7px;
-  gap:0;
+  display:inline-flex;align-items:center;
+  padding:0 8px;
+  gap:4.3px;
+  white-space:nowrap;
   font-family:inherit;cursor:pointer;
 }
-.subbar__btn svg{width:16px;height:16px;flex:none;margin-right:4.3px}
+.subbar__btn svg{width:16px;height:16px;flex:none}
 .subbar__btn span{font-size:13px;font-weight:500;color:var(--text-primary)}
+@media(max-width:375px){
+  .subbar{gap:4px;padding-right:8px}
+}
 
 /* ============ 4. 三入口卡（y=642.7） ============ */
 .entries{
