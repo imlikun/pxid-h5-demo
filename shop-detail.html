@@ -7,7 +7,6 @@
 <title>品向智行 · 商品详情</title>
 <style>
 :root{
-  --native-tab:59px;  /* 原生底部 tab 高度：全屏页的固定底栏要抬到它上面 */
 
   --bg-page:#FFFFFF;
   --bg-sub:#F6F6F8;
@@ -27,7 +26,7 @@ body{
   font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','HarmonyOS Sans SC','Noto Sans CJK SC',sans-serif;
   background:#E9EBEF;color:var(--text-primary);-webkit-font-smoothing:antialiased;
 }
-.app{position:relative;width:min(420px,100%);margin:0 auto;min-height:100vh;background:var(--bg-page);overflow-x:hidden;padding-bottom:calc(72px + var(--native-tab) + env(safe-area-inset-bottom,0px))}
+.app{position:relative;width:min(420px,100%);margin:0 auto;min-height:100vh;background:var(--bg-page);overflow-x:hidden;padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 
 /* 顶部导航 */
 .nav{
@@ -171,7 +170,7 @@ body{
 
 /* 底部操作栏 */
 .bar{
-  position:fixed;bottom:var(--native-tab);left:0;right:0;z-index:30;
+  position:fixed;bottom:0;left:0;right:0;z-index:30;
   max-width:min(420px,100%);margin:0 auto;
   display:flex;align-items:center;gap:10px;
   padding:8px var(--page-pad) calc(8px + env(safe-area-inset-bottom,0px));
@@ -212,7 +211,7 @@ body{
   background:none;font-size:15px;font-weight:500;font-family:inherit;cursor:pointer}
 
 /* 轻量反馈 */
-#__toast{position:fixed;left:50%;bottom:calc(120px + var(--native-tab) + env(safe-area-inset-bottom,0px));
+#__toast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom,0px));
   transform:translate(-50%,8px);z-index:200;padding:10px 18px;border-radius:8px;
   background:rgba(20,20,20,.9);color:#fff;font-size:13.5px;line-height:19px;
   opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;max-width:80%;text-align:center}
@@ -221,7 +220,7 @@ body{
 #__sheet.on{display:block}
 #__sheet .mask{position:absolute;inset:0;background:rgba(0,0,0,.42)}
 #__sheet .panel{position:absolute;left:0;right:0;bottom:0;background:#fff;
-  border-radius:14px 14px 0 0;padding:18px var(--page-pad) calc(18px + var(--native-tab) + env(safe-area-inset-bottom,0px));
+  border-radius:14px 14px 0 0;padding:18px var(--page-pad) calc(18px + env(safe-area-inset-bottom,0px));
   max-width:min(420px,100%);margin:0 auto}
 #__sheet h4{font-size:16px;font-weight:600;margin-bottom:14px}
 #__sheet .qty{display:flex;align-items:center;justify-content:space-between;

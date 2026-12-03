@@ -7,7 +7,6 @@
 <title>品向智行 · 活动详情</title>
 <style>
 :root{
-  --native-tab:59px;  /* 原生底部 tab 高度：全屏页的固定底栏要抬到它上面 */
 --page-pad:22px;--bar-h:62px}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
@@ -19,14 +18,14 @@ body{
 .app{
   position:relative;width:min(420px,100%);margin:0 auto;
   min-height:100vh;background:#111;overflow-x:hidden;
-  padding-bottom:calc(var(--bar-h) + var(--native-tab) + env(safe-area-inset-bottom,0px));
+  padding-bottom:calc(var(--bar-h) + env(safe-area-inset-bottom,0px));
 }
 
 /* ===== 海报：左右出血铺满（坤哥 2026-12-03 要求全宽，去掉左右 22 留白） ===== */
 .poster{
   position:relative;
   margin:0;
-  height:calc(100vh - var(--bar-h) - var(--native-tab) - env(safe-area-inset-bottom,0px));
+  height:calc(100vh - var(--bar-h) - env(safe-area-inset-bottom,0px));
   min-height:600px;
   overflow:hidden;
   background:#2A2622;
@@ -110,7 +109,7 @@ body{
 
 /* ===== 底部固定报名栏：高 62，按钮 376×42 ===== */
 .bar{
-  position:fixed;left:0;right:0;bottom:var(--native-tab);z-index:20;
+  position:fixed;left:0;right:0;bottom:0;z-index:20;
   width:min(420px,100%);margin:0 auto;
   height:calc(var(--bar-h) + env(safe-area-inset-bottom,0px));
   padding:10px var(--page-pad) calc(10px + env(safe-area-inset-bottom,0px));

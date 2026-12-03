@@ -811,21 +811,31 @@ window.PXID_DATA = {
     dialog.addEventListener('click', event => {
       if (event.target === dialog) dialog.close();
     });
-    const viewport = window.visualViewport;
-    const followKeyboard = () => {
-      if (!viewport) return;
-      const covered = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
-      dialog.style.setProperty('--demo-keyboard', covered + 'px');
-    };
-    if (viewport && one('textarea', content)) {
+    const viewport = one('textarea', content) && window.visualViewport;
+    if (viewport) {
+      let frame = null;
+      let inset = 0;
+      const followKeyboard = () => {
+        if (frame !== null) return;
+        frame = requestAnimationFrame(() => {
+          frame = null;
+          if (!dialog.open) return;
+          const covered = Math.round(Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop));
+          if (covered === inset) return;
+          inset = covered;
+          dialog.style.setProperty('--demo-keyboard', inset + 'px');
+        });
+      };
       viewport.addEventListener('resize', followKeyboard);
       viewport.addEventListener('scroll', followKeyboard);
+      dialog.addEventListener('close', () => {
+        if (frame !== null) cancelAnimationFrame(frame);
+        viewport.removeEventListener('resize', followKeyboard);
+        viewport.removeEventListener('scroll', followKeyboard);
+      }, { once: true });
+      followKeyboard();
     }
-    dialog.addEventListener('close', () => {
-      viewport?.removeEventListener('resize', followKeyboard);
-      viewport?.removeEventListener('scroll', followKeyboard);
-      dialog.remove();
-    }, { once: true });
+    dialog.addEventListener('close', () => dialog.remove(), { once: true });
     document.body.append(dialog);
     dialog.showModal();
     return dialog;
@@ -1312,8 +1322,24 @@ window.PXID_DATA = {
     return replacement;
   }
 
+  function notifyPageReady(route) {
+    let sent = false;
+    const notify = () => {
+      const channel = window.ToFlutter_H5PageReady;
+      if (sent || typeof channel?.postMessage !== 'function') return;
+      try {
+        channel.postMessage(JSON.stringify({ route, ms: Math.round(performance.now()) }));
+        sent = true;
+        clearTimeout(deadline);
+      } catch {}
+    };
+    const deadline = setTimeout(notify, 250);
+    requestAnimationFrame(() => requestAnimationFrame(notify));
+  }
+
   async function renderPost(isArticle) {
     let id = params.get('id') || (isArticle ? 'mountain-packing' : 'fire-road');
+    const readyRoute = isArticle ? location.pathname : '/feed/' + encodeURIComponent(id);
     const remote = !isArticle && (params.get('remote') === '1' || /^p[0-9a-f]{16}$/i.test(id));
     let post = findPost(id);
     if (remote) {
@@ -1336,6 +1362,7 @@ window.PXID_DATA = {
         };
       } catch (error) {
         content.textContent = error.status === 404 ? '这条动态已不存在' : '动态加载失败，请刷新重试';
+        notifyPageReady(readyRoute);
         return;
       }
       previousDetails.forEach(node => { node.hidden = false; });
@@ -1480,8 +1507,8 @@ window.PXID_DATA = {
         item?.scrollIntoView({ block: 'center', behavior: 'instant' });
         toast(parent ? '回复已发送' : '评论已发送');
       });
-      const sheet = dialog(parent ? '回复 ' + parent.author : '发表评论', form, 'demo-dialog--comment');
-      field.focus();
+      const sheet = dialog(parent ? '回复 ' + parent.author : '发表评论', form);
+      if (document.activeElement !== field) field.focus({ preventScroll:true });
     }
 
     function renderComments() {
@@ -1577,6 +1604,7 @@ window.PXID_DATA = {
     jump.onclick = jumpToComments;
     input.onclick = () => compose(null);
     renderComments();
+    notifyPageReady(readyRoute);
     if (onlineComments) {
       api.comments(id).then(result => {
         const loaded = new Set(result.comments.map(entry => entry.id));
@@ -1737,6 +1765,7 @@ window.PXID_DATA = {
     'post-templates':templates, 'post-compose':composer,
   };
   initializers[page]?.();
+  if (page === 'post-templates' || page === 'post-compose') notifyPageReady(location.pathname);
   if (page === 'recommend' || page === 'community') {
     const hero = one('.hero');
     const navigation = one('.nav');

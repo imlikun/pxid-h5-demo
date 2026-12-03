@@ -20,10 +20,10 @@
   const nick = identity('pxid_nick', () => '车友' + device.slice(-4).toUpperCase());
   const avatar = identity('pxid_avatar', () => avatars[Math.floor(Math.random() * avatars.length)]);
 
-  async function request(path, data) {
+  async function request(path, data, signal) {
     const url = new URL('/demo-api/' + path, location.origin);
     url.searchParams.set('device', device);
-    const response = await fetch(url, data === undefined ? { cache:'no-store' } : {
+    const response = await fetch(url, data === undefined ? { cache:'no-store', signal } : {
       method:'POST',
       headers:{ 'Content-Type':'application/json' },
       body:JSON.stringify(data),
@@ -43,12 +43,22 @@
   }
 
   const postPath = id => 'posts/' + encodeURIComponent(id);
+  async function loadPost(id) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 9000);
+    try {
+      return await request(postPath(id), undefined, controller.signal);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   const api = {
     timeText,
     avatar:() => avatar,
     nick:() => nick,
     posts:() => request('posts'),
-    post:id => request(postPath(id)),
+    post:loadPost,
     addPost:post => request('posts', { ...post, author:nick, avatar, device }),
     comments:id => request(postPath(id) + '/comments'),
     addComment:(id, text, parent) => request(postPath(id) + '/comments', { author:nick, avatar, device, text, parent }),

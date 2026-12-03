@@ -7,7 +7,6 @@
 <title>品向智行 · 文章详情</title>
 <style>
 :root{
-  --native-tab:59px;  /* 原生底部 tab 高度：全屏页的固定底栏要抬到它上面 */
 
   --bg-page:#FFFFFF;
   --text-primary:#010206;
@@ -25,7 +24,7 @@ body{
 .app{
   position:relative;width:min(420px,100%);margin:0 auto;min-height:100vh;
   background:var(--bg-page);overflow-x:hidden;
-  padding-bottom:calc(var(--bar-h) + var(--native-tab) + env(safe-area-inset-bottom,0px));
+  padding-bottom:calc(var(--bar-h) + env(safe-area-inset-bottom,0px));
 }
 
 /* ===== 封面：全出血，比例 430:233（实测） ===== */
@@ -86,7 +85,7 @@ body{
 
 /* ===== 底部：输入框 + 评论/点赞/收藏（实测高 61） ===== */
 .bar{
-  position:fixed;left:0;right:0;bottom:var(--native-tab);z-index:30;
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
   width:min(420px,100%);margin:0 auto;
   height:calc(var(--bar-h) + env(safe-area-inset-bottom,0px));
   padding:10px var(--page-pad) calc(10px + env(safe-area-inset-bottom,0px));

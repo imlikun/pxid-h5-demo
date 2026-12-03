@@ -20,7 +20,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
 body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','HarmonyOS Sans','Noto Sans CJK SC',sans-serif;
   background:#E9EBEF;color:var(--text-primary);-webkit-font-smoothing:antialiased}
 .app{position:relative;width:min(420px,100%);margin:0 auto;min-height:100vh;background:#FFFFFF;
-  overflow-x:hidden;padding-bottom:calc(88px + 59px + env(safe-area-inset-bottom,0px))}
+  overflow-x:hidden;padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 
 /* 导航 */
 .nav{position:fixed;top:0;left:0;right:0;z-index:30;height:56px;
@@ -82,7 +82,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','HarmonyOS Sans'
 /* 底部按钮 */
 .foot{position:fixed;left:0;right:0;bottom:0;z-index:25;
   max-width:min(420px,100%);margin:0 auto;background:#FFFFFF;
-  padding:10px var(--page-pad) calc(12px + 59px + env(safe-area-inset-bottom,0px))}
+  padding:10px var(--page-pad) calc(12px + env(safe-area-inset-bottom,0px))}
 .foot__btn{display:block;width:100%;height:46px;border:0;border-radius:6px;background:var(--brand-red);
   color:#fff;font-size:16px;font-weight:600;font-family:inherit;cursor:pointer;letter-spacing:.5px}
 </style>

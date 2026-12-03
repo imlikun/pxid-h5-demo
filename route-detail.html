@@ -15,14 +15,13 @@
   --gold:#C8A45C;
   --dark:#1B1A18;
   --bar-h:64px;
-  --native-tab:59px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
 body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','HarmonyOS Sans','Noto Sans CJK SC',sans-serif;
   background:#E9EBEF;color:var(--text-primary);-webkit-font-smoothing:antialiased}
 .app{position:relative;width:min(420px,100%);margin:0 auto;min-height:100vh;background:#FFFFFF;
-  overflow-x:hidden;padding-bottom:calc(var(--bar-h) + var(--native-tab) + env(safe-area-inset-bottom,0px))}
+  overflow-x:hidden;padding-bottom:calc(var(--bar-h) + env(safe-area-inset-bottom,0px))}
 
 /* 顶部浮层 */
 .topbar{position:fixed;top:0;left:0;right:0;z-index:40;height:56px;
@@ -137,7 +136,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','HarmonyOS Sans'
 /* 底部固定按钮 */
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:30;
   max-width:min(420px,100%);margin:0 auto;background:#fff;
-  padding:9px var(--page-pad) calc(11px + var(--native-tab) + env(safe-area-inset-bottom,0px));
+  padding:9px var(--page-pad) calc(11px + env(safe-area-inset-bottom,0px));
   border-top:1px solid #F2F3F5}
 .bar__btn{display:block;width:100%;height:46px;border:0;border-radius:6px;background:var(--brand-red);
   color:#fff;font-size:16px;font-weight:600;font-family:inherit;cursor:pointer;letter-spacing:.5px}

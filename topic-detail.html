@@ -63,7 +63,7 @@ body{
 .feed{
   margin:16px var(--page-pad) 0;
   display:flex;flex-direction:column;gap:24.7px;
-  padding-bottom:calc(30px + 59px + env(safe-area-inset-bottom,0px))  /* 30 设计留白 + 59 原生 tab */;
+  padding-bottom:calc(30px + env(safe-area-inset-bottom,0px));
 }
 .pc__head{display:flex;align-items:center;gap:10.7px;height:47px}
 .pc__avatar{width:47px;height:47px;border-radius:50%;object-fit:cover;flex:none;display:block}

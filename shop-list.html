@@ -22,7 +22,7 @@ body{
   font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','HarmonyOS Sans SC','Noto Sans CJK SC',sans-serif;
   background:#E9EBEF;color:var(--text-primary);-webkit-font-smoothing:antialiased;
 }
-.app{position:relative;width:min(420px,100%);margin:0 auto;min-height:100vh;background:var(--bg-page);overflow-x:hidden;padding-bottom:calc(59px + env(safe-area-inset-bottom,0px))}
+.app{position:relative;width:min(420px,100%);margin:0 auto;min-height:100vh;background:var(--bg-page);overflow-x:hidden}
 
 /* 顶部：返回 + 搜索 */
 .topbar{
@@ -89,7 +89,7 @@ body{
 /* 右下角悬浮 */
 .floats{
   position:fixed;right:14px;
-  bottom:calc(28px + 59px + env(safe-area-inset-bottom,0px));  /* 28 气泡距 + 59 原生 tab */
+  bottom:calc(28px + env(safe-area-inset-bottom,0px));
   display:flex;flex-direction:column;gap:10px;z-index:30;
 }
 .float{
