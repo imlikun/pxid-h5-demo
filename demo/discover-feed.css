@@ -1,4 +1,5 @@
 #remotePosts{display:flex;flex-direction:column;gap:inherit}
+.feed__more{align-self:center;max-width:100%}
 
 /* 图片网格：3 列等分，格 121.3×122，间距 4.67 */
 .pc__grid{

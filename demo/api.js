@@ -43,11 +43,11 @@
   }
 
   const postPath = id => 'posts/' + encodeURIComponent(id);
-  async function loadPost(id) {
+  async function readWithTimeout(path) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 9000);
     try {
-      return await request(postPath(id), undefined, controller.signal);
+      return await request(path, undefined, controller.signal);
     } finally {
       clearTimeout(timer);
     }
@@ -57,8 +57,14 @@
     timeText,
     avatar:() => avatar,
     nick:() => nick,
-    posts:() => request('posts'),
-    post:loadPost,
+    posts:({ limit, before, topic } = {}) => {
+      const query = new URLSearchParams();
+      if (limit) query.set('limit', limit);
+      if (before) query.set('before', before);
+      if (topic) query.set('topic', topic);
+      return readWithTimeout('posts?' + query.toString());
+    },
+    post:id => readWithTimeout(postPath(id)),
     addPost:post => request('posts', { ...post, author:nick, avatar, device }),
     comments:id => request(postPath(id) + '/comments'),
     addComment:(id, text, parent) => request(postPath(id) + '/comments', { author:nick, avatar, device, text, parent }),
@@ -101,21 +107,9 @@
       + '<div class="pc__actions">' + buttons + '</div></article>';
   }
 
-  async function mountFeed() {
-    const feed = document.querySelector('.feed');
-    if (!feed) return;
-    let result;
-    try { result = await api.posts(); } catch { return; }
-    const topic = feed.dataset.topicName;
-    const posts = topic ? result.posts.filter(post => post.topic === topic) : result.posts;
-    if (!posts.length) return;
-    if (topic) document.querySelector('.thead__count').textContent = '动态 ' + (Number(feed.dataset.topicCount) + posts.length);
-
+  function wireRemoteCards(feed) {
     const { go, share, toast, url } = window.PX;
-    const box = document.createElement('div');
-    box.id = 'remotePosts';
-    box.innerHTML = posts.map(post => postCard(post, Boolean(topic))).join('');
-    box.addEventListener('click', async event => {
+    feed.addEventListener('click', async event => {
       const card = event.target.closest('article[data-remote]');
       if (!card) return;
 
@@ -139,7 +133,67 @@
       if (action === 'share') share(link, card.querySelector('.pc__text').textContent.slice(0, 30));
       else go(link);
     });
+  }
+
+  function mountFeed() {
+    const feed = document.querySelector('.feed');
+    if (!feed) return;
+    if (feed.dataset.feed === 'recommended') {
+      const slots = feed.querySelectorAll('[data-recommended-post]');
+      if (!slots.length) return;
+      wireRemoteCards(feed);
+      slots.forEach(async slot => {
+        try {
+          const {post} = await api.post(slot.dataset.recommendedPost);
+          slot.outerHTML = postCard(post, false);
+        } catch {
+          slot.remove();
+        }
+      });
+      return;
+    }
+
+    wireRemoteCards(feed);
+    const topic = feed.dataset.topicName;
+    const box = document.createElement('div');
+    box.id = 'remotePosts';
+    box.hidden = true;
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'demo-button feed__more';
+    more.hidden = true;
+    box.append(more);
     feed.prepend(box);
+    const shown = new Set();
+    let before;
+
+    async function loadPage() {
+      more.disabled = true;
+      more.textContent = '正在加载…';
+      try {
+        const result = await api.posts({limit:24, before, topic});
+        const additions = [];
+        for (const post of result.posts) {
+          if (shown.has(post.id) || (topic && post.topic !== topic)) continue;
+          shown.add(post.id);
+          additions.push(postCard(post, Boolean(topic)));
+        }
+        more.insertAdjacentHTML('beforebegin', additions.join(''));
+        before = result.nextCursor;
+        more.hidden = !before;
+        more.textContent = '查看更多动态';
+        if (topic) document.querySelector('.thead__count').textContent = '动态 ' + (Number(feed.dataset.topicCount) + shown.size);
+      } catch {
+        more.hidden = false;
+        more.textContent = '重试加载动态';
+      } finally {
+        box.hidden = !shown.size && more.hidden;
+        more.disabled = false;
+      }
+    }
+
+    more.addEventListener('click', loadPage);
+    loadPage();
   }
 
   if (document.readyState === 'loading' || document.readyState === 'interactive') {

@@ -1,4 +1,12 @@
 window.PXID_DATA = {
+  "recommendedPostIds": [
+    "riverside-loop",
+    "long-trip",
+    "build-log",
+    "new-colors",
+    "night-ride",
+    "night-lights"
+  ],
   "posts": {
     "team-street": {
       "title": "周末组队刷街",
@@ -325,6 +333,84 @@ window.PXID_DATA = {
           "新手同感，路线能折返太重要了。"
         ]
       ]
+    },
+    "p2-fold-practice": {
+      "title": "把 P2 折好再进电梯",
+      "author": "小陆",
+      "avatar": "./assets/v2/p06.png",
+      "official": false,
+      "topic": "my-pxid",
+      "text": "下班前练了几次收车，先把随车包取下来，折好推到电梯口顺手多了。",
+      "body": "拍了折好后的样子和车架细节。下次打算在家门口试一下平时放车的位置。",
+      "images": ["./assets/v2/p2-folded.jpg", "./assets/v2/p2-frame-detail.jpg"],
+      "views": "0",
+      "likes": 0,
+      "comments": []
+    },
+    "p6-front-light": {
+      "title": "晚上试了一次前灯",
+      "author": "老陈",
+      "avatar": "./assets/v2/p02.png",
+      "official": false,
+      "topic": "offroad-diary",
+      "text": "晚饭后在小区外转了一圈，停车后把前灯往下调了一点，再回到刚才那段路看照明范围。",
+      "body": "有路灯和没有路灯的两段都走了一遍。回程遇到行人就放慢速度，留点距离。",
+      "images": ["./assets/v2/p6-light.jpg"],
+      "views": "0",
+      "likes": 0,
+      "comments": []
+    },
+    "p6-saddle-commute": {
+      "title": "今天换了个坐垫位置通勤",
+      "author": "米粒",
+      "avatar": "./assets/v2/p05.png",
+      "official": false,
+      "topic": "my-pxid",
+      "text": "早上走了平时上班那条路。坐垫微调之后，等灯时撑脚舒服了些，记一下这次的位置。",
+      "body": "先在楼下绕一圈确认没松，再按平时速度骑到公司。打算再骑几天，看长一点的路还合不合适。",
+      "images": ["./assets/v2/p6-seat.jpg", "./assets/v2/p6-city.jpg"],
+      "views": "0",
+      "likes": 0,
+      "comments": []
+    },
+    "pre-ride-check": {
+      "title": "周末出发前的检查清单",
+      "author": "阿野",
+      "avatar": "./assets/v2/p01.png",
+      "official": false,
+      "topic": "trail-guide",
+      "text": "车还没推出门，先看轮胎、刹车和车灯，再和车友对一下集合点。准备骑林道，返程点也提前约好了。",
+      "body": "这次带上水和补胎工具，先从熟悉的入口进。路况不合适就折回铺装路。",
+      "images": ["./assets/v2/p6-wheel.jpg", "./assets/v2/p6-shock.jpg"],
+      "views": "0",
+      "likes": 0,
+      "comments": []
+    },
+    "shared-tool-kit": {
+      "title": "短途出门要带哪些工具",
+      "author": "路书收藏家",
+      "avatar": "./assets/v2/p07.png",
+      "official": false,
+      "topic": "my-build",
+      "text": "几个人一起骑时总会带重，今天把各自的小工具列了一遍。每个人带水和自己的备件，共用工具出发前对一下。",
+      "body": "平时最常用的是内六角和便携打气筒。大家短途还会带什么？",
+      "images": [],
+      "views": "0",
+      "likes": 0,
+      "comments": []
+    },
+    "after-work-loop": {
+      "title": "下班骑了个小环线",
+      "author": "慢一点也到",
+      "avatar": "./assets/v2/p08.png",
+      "official": false,
+      "topic": "first-offroad",
+      "text": "下班还有一点天光，从桥下出发，沿着河边绕回原地。今晚就骑这一小段，留着体力周末再约。",
+      "body": "靠河的一段晚风比较大，回程换了背风的辅路。走过的岔口顺手记在手机里。",
+      "images": ["./assets/v2/p6-ride.jpg"],
+      "views": "0",
+      "likes": 0,
+      "comments": []
     }
   },
   "topics": {
@@ -335,7 +421,9 @@ window.PXID_DATA = {
       "从提车第一天到每天通勤，聊聊你和品向的骑行故事。",
       [
         "new-colors",
-        "daily-commute"
+        "daily-commute",
+        "p2-fold-practice",
+        "p6-saddle-commute"
       ]
     ],
     "offroad-diary": [
@@ -345,7 +433,8 @@ window.PXID_DATA = {
       "记录走过的路线、途中看到的风景，以及下次还想重走的那一段。",
       [
         "night-ride",
-        "riverside-loop"
+        "riverside-loop",
+        "p6-front-light"
       ]
     ],
     "mountain-ride": [
@@ -415,7 +504,8 @@ window.PXID_DATA = {
       "找一条适合自己的路线。分享路况、集合点和能中途折返的地方。",
       [
         "fire-road",
-        "mountain-packing"
+        "mountain-packing",
+        "pre-ride-check"
       ]
     ],
     "my-build": [
@@ -425,7 +515,8 @@ window.PXID_DATA = {
       "看看车友都动了哪里，分享你用得最顺手的一件装备。",
       [
         "custom-build",
-        "handlebar-setup"
+        "handlebar-setup",
+        "shared-tool-kit"
       ]
     ],
     "first-offroad": [
@@ -435,7 +526,8 @@ window.PXID_DATA = {
       "第一次离开铺装路，从选路线和找同伴开始。",
       [
         "starter-loop",
-        "fire-road"
+        "fire-road",
+        "after-work-loop"
       ]
     ],
     "winter-kit": [
@@ -984,7 +1076,7 @@ window.PXID_DATA = {
 
   const px = window.PX;
   const { one, all, element, button, read, write, page, params, url, go, activate, bindBack, toast, dialog, share, gallery, choose, bookRide } = px;
-  const { posts, topics, imageSizes } = window.PXID_DATA;
+  const { posts, recommendedPostIds, topics, imageSizes } = window.PXID_DATA;
   const api = window.PXID_API;
   document.body.dataset.demoPage = page;
 
@@ -1046,11 +1138,7 @@ window.PXID_DATA = {
     if (current.length !== count || preview.some((src, index) => current[index].getAttribute('src') !== src)) {
       grid.replaceChildren(...preview.map((src, index) => {
         const tile = element('div', 'pc__tile');
-        const image = postImage(src, index);
-        image.loading = 'lazy';
-        image.decoding = 'async';
-        image.fetchPriority = 'low';
-        tile.append(image);
+        tile.append(postImage(src, index, true));
         return tile;
       }));
     }
@@ -1256,6 +1344,15 @@ window.PXID_DATA = {
     updatePause();
   }
 
+  function cloneFeedCard(template, id) {
+    const card = template.cloneNode(true);
+    card.dataset.post = id;
+    const grid = one('.pc__grid', card);
+    grid.className = 'pc__grid';
+    grid.replaceChildren();
+    return card;
+  }
+
   function recommend() {
     activate(all('.nav__tab').slice(1), (node, i) => location.assign(['community.html', 'activity.html'][i]));
     activate('.topics__head', () => go('topics.html'));
@@ -1277,16 +1374,29 @@ window.PXID_DATA = {
       ['card3', '骑友聚场', '分享你的骑行瞬间', '浏览话题', () => go('topics.html')],
     ];
     recommendationCarousel(slides);
+    const feed = one('.feed');
+    const available = new Map(all(':scope > article[data-post]', feed).map(card => [card.dataset.post, card]));
+    const template = available.get('riverside-loop');
+    const picks = [...new Set(recommendedPostIds)].map(id => {
+      if (available.has(id)) return available.get(id);
+      if (Object.hasOwn(posts, id)) return cloneFeedCard(template, id);
+      const slot = element('div');
+      slot.dataset.recommendedPost = id;
+      slot.hidden = true;
+      return slot;
+    });
+    const routes = one('.rteaser', feed);
+    feed.replaceChildren(...picks.slice(0, 2), routes, ...picks.slice(2));
     wireCards();
   }
 
   function community() {
     const host = one('.feed');
     const original = one('article', host);
+    const displayed = new Set(all('article[data-post]', host).map(card => card.dataset.post));
+    Object.keys(posts).filter(id => !displayed.has(id)).forEach(id => host.append(cloneFeedCard(original, id)));
     Object.keys(localPosts()).reverse().forEach(id => {
-      const card = original.cloneNode(true);
-      card.dataset.post = id;
-      original.before(card);
+      original.before(cloneFeedCard(original, id));
     });
     wireCards();
     activate('.entry', (node, index) => go([topicURL('offroad-diary'), topicURL('trail-guide'), 'topics.html'][index]));
@@ -1354,12 +1464,23 @@ window.PXID_DATA = {
     wireCards(host, id);
   }
 
-  function postImage(src, index) {
+  function postImage(src, index, lazy = false) {
     const image = element('img');
-    image.src = src;
+    if (lazy) {
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      image.fetchPriority = 'low';
+    }
     image.alt = '动态图片 ' + (index + 1);
     const dimensions = imageSizes[src];
-    if (dimensions) [image.width, image.height] = dimensions;
+    if (dimensions) {
+      const [width, height] = Array.isArray(dimensions) ? dimensions : [dimensions.w, dimensions.h];
+      if (width > 0 && height > 0) {
+        image.width = width;
+        image.height = height;
+      }
+    }
+    image.src = src;
     return image;
   }
 

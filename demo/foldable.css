@@ -1,7 +1,30 @@
-.fold-layout{--fold-max:680px}
+.fold-layout{
+  --fold-max:680px;
+  --frame-gutter:max(0px,calc((100vw - var(--fold-max)) / 2));
+  --frame-inset-left:max(0px,calc(env(safe-area-inset-left,0px) - var(--frame-gutter)));
+  --frame-inset-right:max(0px,calc(env(safe-area-inset-right,0px) - var(--frame-gutter)));
+  --frame-width:min(var(--fold-max),calc(100% - var(--frame-inset-left) - var(--frame-inset-right)));
+}
 .fold-home{--fold-max:1120px}
 .fold-catalog{--fold-max:920px}
 .fold-lead,.fold-content{display:contents}
+.fold-layout .app{padding-left:var(--frame-inset-left);padding-right:var(--frame-inset-right)}
+.fold-discover .nav,.fold-reading :is(.actions,.bar,.topbar,.foot),.fold-reading #evsheet{
+  left:var(--frame-inset-left);right:var(--frame-inset-right);
+  max-width:var(--frame-width);
+}
+.fold-home .post-entry,.fold-catalog .floats{
+  right:calc(max(var(--frame-gutter),env(safe-area-inset-right,0px)) + 16px);
+}
+.fold-home .app .hero__btn{width:auto}
+.fold-recommend .hero__title,.fold-community .hero__title{
+  left:clamp(var(--page-pad),16.67vw,60px);right:var(--page-pad);width:auto;
+}
+.fold-recommend .hero__sub,.fold-community .hero__sub{
+  left:min(137.7px,calc(100% - 145px - var(--page-pad)));
+  width:min(145px,calc(100% - 2 * var(--page-pad)));
+}
+.fold-activity .filters{min-height:22px;height:auto;flex-wrap:wrap;row-gap:8px}
 
 @media(max-width:359px){
   .fold-layout{--page-pad:16px}
@@ -16,19 +39,34 @@
   .fold-shop-list .sort:not(.sort__filter){margin-right:13px}
 }
 
-@media(min-width:421px){
-  .fold-layout .app{width:min(100%,var(--fold-max))}
-  .fold-home .nav,.fold-reading :is(.actions,.bar,.topbar,.foot),.fold-reading #evsheet{
-    max-width:min(100%,var(--fold-max));
-  }
-  .fold-reading .bar{width:min(100%,var(--fold-max))}
-  .fold-home .post-entry,.fold-catalog .floats{
-    right:max(16px,calc((100vw - var(--fold-max)) / 2 + 16px));
-  }
+@media(max-width:319px){
+  .fold-activity .filter:nth-child(2){margin-left:8px}
+  .fold-activity .filter-divider{margin-right:6px}
+  .fold-activity .filter svg.caret{margin-left:7px}
+  .fold-activity .filters > button.filter:last-of-type{gap:4px}
 }
 
-/* 展开后沿用同一滚动页，左栏保留竖版 Hero，右栏放列表。 */
-@media(min-width:600px){
+@media(min-width:421px){
+  .fold-layout .app{width:min(100%,var(--fold-max))}
+  .fold-reading .bar{width:var(--frame-width)}
+}
+
+/* 矮屏按可见高度收起 Hero，操作区仍对齐轮播底部。 */
+@media(max-width:599.98px) and (max-height:620px), (max-height:479.98px){
+  .fold-home .fold-lead .hero{
+    height:clamp(260px,calc(100vh - 54px),520px);
+    height:clamp(260px,calc(100svh - 54px),520px);
+  }
+  .fold-home .fold-lead .hero__btn{top:auto;bottom:56px}
+  .fold-home .fold-lead .hero__dots{top:auto;bottom:22px}
+  .fold-home .fold-lead .hero__title{top:auto;bottom:138px}
+  .fold-home .fold-lead .hero__sub{top:auto;bottom:108px}
+  .fold-recommend .hero__mask,.fold-community .hero__mask{top:auto;bottom:0}
+  .fold-activity .hero__copy{top:auto;bottom:112px}
+}
+
+/* 窗口同时足够宽和高时，展开屏在同一滚动页并排展示 Hero 和列表。 */
+@media(min-width:600px) and (min-height:480px){
   .fold-home{
     --fold-gap:clamp(14px,2.3vw,24px);
     --fold-pad:clamp(12px,2vw,24px);
@@ -39,8 +77,8 @@
     grid-template-columns:repeat(2,minmax(0,1fr));
     align-items:start;
     gap:var(--fold-gap);
-    padding-inline-start:max(var(--fold-pad),env(safe-area-inset-left,0px));
-    padding-inline-end:max(var(--fold-pad),env(safe-area-inset-right,0px));
+    padding-left:max(var(--fold-pad),var(--frame-inset-left));
+    padding-right:max(var(--fold-pad),var(--frame-inset-right));
   }
   .fold-discover .app{padding-top:calc(var(--fold-nav-height) + 12px)}
   .fold-featured .app{padding-top:12px}
@@ -82,7 +120,7 @@
   .fold-community .subbar__text{font-size:clamp(12px,1.85vw,14px)}
   .fold-community .feed{padding-bottom:calc(72px + 59px + env(safe-area-inset-bottom,0px))}
   .fold-home .post-entry{
-    right:max(calc(var(--fold-pad) + 8px),calc((100vw - var(--fold-max)) / 2 + var(--fold-pad) + 8px));
+    right:calc(max(var(--frame-gutter),env(safe-area-inset-right,0px)) + var(--fold-pad) + 8px);
   }
   .fold-activity .fold-content .filters{margin:0;padding-inline:0;gap:6px}
   .fold-activity .fold-content .filter:nth-child(2){margin-left:4px}
@@ -95,7 +133,7 @@
   .fold-product .hero__track img{max-height:clamp(320px,65vh,480px);object-fit:contain}
 }
 
-@media(min-width:900px){
+@media(min-width:900px) and (min-height:480px){
   .fold-shop-list .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
   .fold-featured .featured-shelf__grid[data-featured-products="models"]{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
