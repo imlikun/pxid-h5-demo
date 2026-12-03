@@ -30,7 +30,7 @@
   border:0;
   border-radius:16px 16px 0 0;
   background:#fff;
-  padding:8px 0 calc(16px + 59px + env(safe-area-inset-bottom,0px));
+  padding:8px 0 calc(16px + env(safe-area-inset-bottom,0px));
 }
 .post-menu::backdrop{background:rgba(0,0,0,.4)}
 .post-menu__handle{

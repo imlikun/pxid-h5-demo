@@ -1480,7 +1480,7 @@ window.PXID_DATA = {
         item?.scrollIntoView({ block: 'center', behavior: 'instant' });
         toast(parent ? '回复已发送' : '评论已发送');
       });
-      const sheet = dialog(parent ? '回复 ' + parent.author : '发表评论', form);
+      const sheet = dialog(parent ? '回复 ' + parent.author : '发表评论', form, 'demo-dialog--comment');
       field.focus();
     }
 
