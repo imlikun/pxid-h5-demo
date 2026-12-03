@@ -221,22 +221,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','HarmonyOS Sans'
 
   <section class="sec">
     <div class="sec__head"><h2 class="sec__title">臻选路线</h2></div>
-    <div class="pair">
-      <a class="pair__card" href="./route-detail.html?id=qiandao">
-        <img src="./assets/v2/hero/hero-01.jpg" alt="">
-        <div class="pair__copy">
-          <div class="pair__city">浙江湖州</div>
-          <div class="pair__name">莫干山大环线</div>
-        </div>
-      </a>
-      <a class="pair__card" href="./route-detail.html?id=hongze">
-        <img src="./assets/v2/hero/hero-04.jpg" alt="">
-        <div class="pair__copy">
-          <div class="pair__city">广东河源</div>
-          <div class="pair__name">桂山万绿谷</div>
-        </div>
-      </a>
-    </div>
+    <div class="pair" id="routePairs"></div>
   </section>
 
   <section class="sec">
@@ -326,6 +311,17 @@ window.MORE = [
   document.getElementById('bLevel').textContent = r.level;
   document.getElementById('footName').textContent = r.name;
   document.getElementById('footOwner').textContent = r.owner;
+
+  document.getElementById('routePairs').innerHTML = ['qiandao','hongze','siming']
+    .filter(function(routeId){ return window.ROUTES[routeId] !== r; })
+    .slice(0, 2)
+    .map(function(routeId){
+      var route = window.ROUTES[routeId];
+      return '<a class="pair__card" href="./route-detail.html?id=' + routeId + '">'
+        + '<img src="' + route.pic + '" alt="" loading="lazy">'
+        + '<div class="pair__copy"><div class="pair__city">' + route.city + '</div>'
+        + '<div class="pair__name">' + route.name + '</div></div></a>';
+    }).join('');
 
   document.getElementById('cardPoints').innerHTML =
     '<span class="routecard__label">路线亮点</span>' +
