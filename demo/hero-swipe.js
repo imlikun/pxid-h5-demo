@@ -11,7 +11,7 @@
   var dots = [].slice.call(hero.querySelectorAll('.hero__dot'));
   if (slides.length < 2 || !window.PXIDHeroMedia) return;
 
-  var i = 0, timer = null, sx = 0, sy = 0;
+  var i = 0, timer = null, sx = 0, sy = 0, selection = 0, touching = false;
   var reduced = matchMedia('(prefers-reduced-motion: reduce)');
   var media = window.PXIDHeroMedia(hero, slides, 'hero__img--on', function (index) {
     i = index;
@@ -19,37 +19,43 @@
   });
 
   function show(n) {
+    stop();
+    var request = ++selection;
     n = (n % slides.length + slides.length) % slides.length;
-    media.show(n);
+    media.show(n).then(function () { if (request === selection) start(); });
   }
 
   function start() {
     stop();
-    if (!reduced.matches && !document.hidden) {
-      timer = setInterval(function () { if (media.isVisible()) show(i + 1); }, 4500);
+    if (!reduced.matches && !document.hidden && !touching) {
+      timer = setTimeout(function () {
+        if (media.canAdvance()) show(i + 1);
+        else start();
+      }, 4500);
     }
   }
   function stop() { if (timer) { clearInterval(timer); timer = null; } }
 
   dots.forEach(function (dot, k) {
     dot.style.cursor = 'pointer';
-    dot.addEventListener('click', function () { show(k); start(); });
+    dot.addEventListener('click', function () { show(k); });
   });
 
   hero.addEventListener('touchstart', function (e) {
+    touching = true;
     sx = e.touches[0].clientX; sy = e.touches[0].clientY; stop();
   }, { passive: true });
 
   hero.addEventListener('touchend', function (e) {
+    touching = false;
     var dx = e.changedTouches[0].clientX - sx;
     var dy = e.changedTouches[0].clientY - sy;
     // 横向位移够大且明显大于纵向，才当作切换，避免和页面滚动打架
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) show(i + (dx < 0 ? 1 : -1));
-    start();
+    else start();
   }, { passive: true });
-  hero.addEventListener('touchcancel', start, { passive:true });
+  hero.addEventListener('touchcancel', function () { touching = false; start(); }, { passive:true });
   document.addEventListener('visibilitychange', start);
   reduced.addEventListener('change', start);
   show(0);
-  start();
 })();

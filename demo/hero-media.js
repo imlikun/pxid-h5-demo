@@ -61,9 +61,12 @@
 
     async function show(index) {
       requested = index;
-      const preparing = prepare(index);
-      // Video starts streaming alongside its poster; a failed poster never blocks the clip.
-      if (!videoAt(index) && (!await preparing || index !== requested)) return;
+      const painted = await prepare(index);
+      if (index !== requested) return;
+      if (!painted && !videoAt(index)) {
+        requested = current;
+        return;
+      }
       if (index !== current) {
         const previous = slides[current];
         previous?.classList.remove(activeClass);
@@ -73,13 +76,12 @@
         slides[current].classList.add(activeClass);
         onShow?.(current);
       }
-      // Let the first screen paint before starting the active stream.
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        if (index !== current || index !== requested) return;
-        ready = true;
-        updateVideo();
-        warmNext();
-      }));
+      // The decoded still must have a chance to paint before the original clip starts streaming.
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      if (index !== current || index !== requested) return;
+      ready = true;
+      updateVideo();
+      warmNext();
     }
 
     function visibilityChanged() {
@@ -108,6 +110,6 @@
       });
       video.addEventListener('error', () => slide.classList.remove('hero-video--playing'));
     });
-    return { show, isVisible };
+    return { show, canAdvance:() => ready && current === requested && isVisible() };
   };
 })();

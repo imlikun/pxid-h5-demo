@@ -1850,6 +1850,8 @@ window.PXID_DATA = {
     ];
     let current = 0;
     let timer;
+    let selection = 0;
+    let touching = false;
     function display(index) {
       current = index;
       dots.forEach((dot, i) => {
@@ -1868,37 +1870,44 @@ window.PXID_DATA = {
     }
     const media = window.PXIDHeroMedia?.(hero, slides, 'hero__slide--on', display);
     function show(index) {
-      media?.show((index + states.length) % states.length);
+      if (!media) return;
+      stop();
+      const request = ++selection;
+      media.show((index + states.length) % states.length).then(() => { if (request === selection) start(); });
     }
     function stop() { clearInterval(timer); }
     function start() {
       stop();
-      if (media && !reduced.matches && !document.hidden) {
-        timer = setInterval(() => { if (media.isVisible()) show(current + 1); }, 5000);
+      if (media && !reduced.matches && !document.hidden && !touching) {
+        timer = setTimeout(() => {
+          if (media.canAdvance()) show(current + 1);
+          else start();
+        }, 5000);
       }
     }
     dots.forEach((dot, i) => {
       dot.setAttribute('aria-label', '第 ' + (i + 1) + ' 张');
-      activate(dot, () => { show(i); start(); });
+      activate(dot, () => show(i));
     });
     let x;
     let y;
     hero.addEventListener('touchstart', event => {
+      touching = true;
       ({ clientX:x, clientY:y } = event.touches[0]);
       stop();
     }, { passive:true });
     hero.addEventListener('touchend', event => {
+      touching = false;
       const { clientX, clientY } = event.changedTouches[0];
       const dx = clientX - x;
       if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(clientY - y) * 1.3) show(current + (dx < 0 ? 1 : -1));
-      start();
+      else start();
     }, { passive:true });
-    hero.addEventListener('touchcancel', start);
+    hero.addEventListener('touchcancel', () => { touching = false; start(); });
     document.addEventListener('visibilitychange', start);
     reduced.addEventListener('change', start);
     display(0);
     show(0);
-    start();
     activate('.hero__search', () => go('search.html'));
     activate(all('.hero__tab').slice(1), () => go('shop-category.html'));
     activate('.quad', (node, i) => go(listURL(['everyday','lifestyle','p6-parts'][i])));
