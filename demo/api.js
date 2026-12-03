@@ -64,7 +64,7 @@
   function postCard(post) {
     const esc = escapeHtml;
     const images = (post.images || []).slice(0, 9);
-    const tiles = images.map(src => '<div class="pc__tile"><img src="' + esc(src) + '" alt=""></div>').join('');
+    const tiles = images.map(src => '<div class="pc__tile"><img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>').join('');
     const actions = [
       ['share', '分享', '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>', '分享'],
       ['view', '浏览量', '<path d="M1 9s4-7 11-7 11 7 11 7-4 7-11 7S1 9 1 9z"/><circle cx="12" cy="9" r="3"/>', '1'],
@@ -80,7 +80,7 @@
         + '<svg aria-hidden="true" viewBox="' + box + '">' + icon + '</svg><span>' + value + '</span></button>';
     }).join('');
     return '<article class="pc" data-post="' + esc(post.id) + '" data-remote="1" style="cursor:pointer">'
-      + '<div class="pc__head"><img class="pc__avatar" src="' + esc(post.avatar || avatars[0]) + '" alt="">'
+      + '<div class="pc__head"><img class="pc__avatar" src="' + esc(post.avatar || avatars[0]) + '" alt="" loading="lazy" decoding="async">'
       + '<span class="pc__name">' + esc(post.author) + (post.mine ? '（我）' : '') + '</span></div>'
       + '<div class="pc__topic">#' + esc(post.topic || '骑行日常') + '</div>'
       + '<p class="pc__text">' + esc(post.text) + '</p>'

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>品向智行 · 推荐</title>
+<link rel="preload" href="./assets/hero-v1/hero-r3.webp" as="image" fetchpriority="high">
 <style>
 :root{
   --page-pad:23.3px;
@@ -64,7 +65,7 @@ body{
 .hero__img[src$="p2-color-red.jpg"]{object-position:74% 50%}
 .hero__topshade{position:absolute;left:0;right:0;top:0;height:110px;z-index:2;pointer-events:none;
   background:linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,0) 100%)}
-.hero__mask{position:absolute;left:0;right:0;top:290px;height:230px;z-index:2;
+.hero__mask{position:absolute;left:0;right:0;top:290px;height:230px;z-index:2;pointer-events:none;
   background:linear-gradient(180deg,#00000000 0%,#00000033 50%,#0000008F 100%)}
 .hero__title,.hero__sub,.hero__btn,.hero__dots,.hero__title{position:absolute;left:60px;top:332px;width:300px;
   font-size:var(--fs-hero-title);font-weight:600;line-height:1.2;color:var(--text-on-image)}
@@ -155,72 +156,6 @@ body{
   overflow:hidden;
 }
 
-/* 图片网格：3 列等分，格 121.3×122，间距 4.67 */
-.pc__grid{
-  margin-top:19.4px;
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:4.67px;
-  width:100%;
-}
-.pc__tile{
-  position:relative;
-  aspect-ratio:121.3/122;
-  border-radius:2px;
-  overflow:hidden;
-  background:#F2F3F5;
-}
-.pc__tile img{width:100%;height:100%;object-fit:cover;display:block}
-/* 2 / 4 / 5 / 7 / 8 张：两列（三列会留空格，最后一行只有一两张，视觉错位）
-   5 和 7 张首图做成通栏大图，层次更像杂志排版 */
-.pc__grid--2,.pc__grid--4{grid-template-columns:repeat(2,1fr)}
-/* 5 张：左竖长大图（1 列 2 行）+ 右侧四张 2×2，三列两行刚好填满 */
-.pc__grid--5{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);aspect-ratio:3/2}
-.pc__grid--5 .pc__tile{aspect-ratio:auto;height:100%}
-.pc__grid--5 .pc__tile:nth-child(1){grid-column:1;grid-row:1/3}
-
-/* 8 张：横向轮播（与保时捷一致），露出下一张的边提示可滑 */
-.pc__grid--8{display:flex;gap:4.67px;overflow-x:auto;scroll-snap-type:x mandatory;
-  -webkit-overflow-scrolling:touch;scrollbar-width:none;margin-top:19.4px}
-.pc__grid--8::-webkit-scrollbar{display:none}
-.pc__grid--8 .pc__tile{flex:none;width:88%;aspect-ratio:4/3;scroll-snap-align:start}
-.pc__carousel{position:relative}
-.pc__count{position:absolute;left:8px;bottom:8px;padding:2px 7px;border-radius:9px;
-  background:rgba(0,0,0,.5);color:#fff;font-size:11px;line-height:16px;pointer-events:none;z-index:2}
-
-/* 3 / 6 / 7 张：Bento 错落（与保时捷一致，不再平铺）
-   7 张 = 左大竖图(1列2行) + 顶部两张 + 中间一张 + 右侧竖图(1列2行) + 底部两张 */
-.pc__grid--3{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);aspect-ratio:1}
-.pc__grid--3 .pc__tile{aspect-ratio:auto;height:100%}
-.pc__grid--3 .pc__tile:nth-child(1){grid-column:1;grid-row:1/3}
-
-.pc__grid--6,.pc__grid--7{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);aspect-ratio:1}
-.pc__grid--6 .pc__tile,.pc__grid--7 .pc__tile{aspect-ratio:auto;height:100%}
-.pc__grid--6 .pc__tile:nth-child(1){grid-column:1;grid-row:1}
-.pc__grid--6 .pc__tile:nth-child(2){grid-column:2;grid-row:1}
-.pc__grid--6 .pc__tile:nth-child(3){grid-column:3;grid-row:1/3}
-.pc__grid--6 .pc__tile:nth-child(4){grid-column:1;grid-row:2/4}
-.pc__grid--6 .pc__tile:nth-child(5){grid-column:2;grid-row:2}
-.pc__grid--6 .pc__tile:nth-child(6){grid-column:2/4;grid-row:3}
-
-.pc__grid--7 .pc__tile:nth-child(1){grid-column:1;grid-row:1/3}
-.pc__grid--7 .pc__tile:nth-child(2){grid-column:2;grid-row:1}
-.pc__grid--7 .pc__tile:nth-child(3){grid-column:3;grid-row:1}
-.pc__grid--7 .pc__tile:nth-child(4){grid-column:2;grid-row:2}
-.pc__grid--7 .pc__tile:nth-child(5){grid-column:3;grid-row:2/4}
-.pc__grid--7 .pc__tile:nth-child(6){grid-column:1;grid-row:3}
-.pc__grid--7 .pc__tile:nth-child(7){grid-column:2;grid-row:3}
-
-/* 6 张第二种：上下两头竖长 + 底部通栏（坤哥 2026-12-03 指定，与首图放大的那种并存） */
-.pc__grid--6b{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);aspect-ratio:1}
-.pc__grid--6b .pc__tile{aspect-ratio:auto;height:100%}
-.pc__grid--6b .pc__tile:nth-child(1){grid-column:1;grid-row:1}
-.pc__grid--6b .pc__tile:nth-child(2){grid-column:2;grid-row:1}
-.pc__grid--6b .pc__tile:nth-child(3){grid-column:3;grid-row:1/3}
-.pc__grid--6b .pc__tile:nth-child(4){grid-column:1;grid-row:2/4}
-.pc__grid--6b .pc__tile:nth-child(5){grid-column:2;grid-row:2}
-.pc__grid--6b .pc__tile:nth-child(6){grid-column:2/4;grid-row:3}
-
 /* ============ 社群精选路线（插在动态流里） ============ */
 .rteaser{margin-left:calc(-1 * var(--page-pad));margin-right:calc(-1 * var(--page-pad))}
 .rteaser__head{display:flex;align-items:center;justify-content:space-between;padding:0 var(--page-pad)}
@@ -239,16 +174,6 @@ body{
   background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.28) 46%,rgba(0,0,0,.78) 100%)}
 .rcard__name{position:absolute;left:9px;right:9px;bottom:10px;color:#fff;
   font-size:14px;font-weight:600;line-height:19px}
-/* 单图：满宽正方形 */
-.pc__grid--1{grid-template-columns:1fr}
-.pc__grid--1 .pc__tile{aspect-ratio:1/1}
-/* 右下角角标 +N */
-.pc__more{
-  position:absolute;right:8px;bottom:8px;
-  font-size:14px;color:#fff;font-weight:500;
-  text-shadow:0 1px 2px rgba(0,0,0,.5);
-}
-
 /* 优惠券卡（标注 §8.3：网格位置替换为券面，下方接使用说明） */
 .coupon{
   margin-top:19.4px;
@@ -298,7 +223,9 @@ body{
 
 </style>
 <link rel="stylesheet" href="./demo/base.css?v=4">
+<link rel="stylesheet" href="./demo/discover-feed.css?v=1">
 <link rel="stylesheet" href="./demo/fonts.css?v=1">
+<link rel="stylesheet" href="./demo/hero-media.css?v=1">
 <link rel="stylesheet" href="./demo/post-entry.css?v=1">
 </head>
 <body>
@@ -311,17 +238,24 @@ body{
   </nav>
 
   <section class="hero" aria-label="推荐轮播">
-    <video class="hero__img hero__img--on" src="./assets/video/hero-r3.mp4" autoplay muted loop playsinline webkit-playsinline preload="auto"></video>
+    <div class="hero__img hero__img--on hero-video">
+      <img src="./assets/hero-v1/hero-r3.webp" alt="" fetchpriority="high">
+      <video data-src="./assets/video/hero-r3.mp4" muted loop playsinline webkit-playsinline preload="none"></video>
+    </div>
     <div class="hero__topshade"></div>
-    <img class="hero__img" src="./assets/v2/hero/hero-01.jpg" alt="">
-    <video class="hero__img" src="./assets/video/hero-r1.mp4" muted loop playsinline webkit-playsinline preload="metadata"></video>
-    <img class="hero__img" src="./assets/v2/hero/hero-02.jpg" alt="">
-    <img class="hero__img" src="./assets/v2/hero/hero-03.jpg" alt="">
-    <img class="hero__img" src="./assets/v2/hero/hero-04.jpg" alt="">
-    <img class="hero__img" src="./assets/v2/hero/hero-07.jpg" alt="">
-    <video class="hero__img" src="./assets/video/hero-r6.mp4" muted loop playsinline webkit-playsinline preload="metadata"></video>
-    <img class="hero__img" src="./assets/v2/hero/hero-08.jpg" alt="">
-    <img class="hero__img" src="./assets/v2/hero/hero-06.jpg" alt="">
+    <img class="hero__img" data-src="./assets/v2/hero/hero-01.jpg" alt="">
+    <div class="hero__img hero-video">
+      <img data-src="./assets/hero-v1/hero-r1.webp" alt="">
+      <video data-src="./assets/video/hero-r1.mp4" muted loop playsinline webkit-playsinline preload="none"></video>
+    </div>
+    <img class="hero__img" data-src="./assets/v2/hero/hero-02.jpg" alt="">
+    <img class="hero__img" data-src="./assets/v2/hero/hero-03.jpg" alt="">
+    <img class="hero__img" data-src="./assets/v2/hero/hero-04.jpg" alt="">
+    <img class="hero__img" data-src="./assets/v2/hero/hero-07.jpg" alt="">
+    <div class="hero__img hero-video">
+      <img data-src="./assets/hero-v1/hero-r6.webp" alt="">
+      <video data-src="./assets/video/hero-r6.mp4" muted loop playsinline webkit-playsinline preload="none"></video>
+    </div>
     <div class="hero__mask"></div>
     <h1 class="hero__title">周末骑去山野</h1>
     <p class="hero__sub">和骑友发现新路线</p>
@@ -335,26 +269,24 @@ body{
       <li class="hero__dot"></li>
       <li class="hero__dot"></li>
       <li class="hero__dot"></li>
-      <li class="hero__dot"></li>
-      <li class="hero__dot"></li>
     </ul>
   </section>
 
   <div class="quick4">
     <div class="quick4__item">
-      <img src="./assets/v2/q1.jpg" alt="">
+      <img src="./assets/v2/q1.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low">
       <span class="quick4__label">预约试骑</span>
     </div>
     <div class="quick4__item">
-      <img src="./assets/v2/q2.jpg" alt="">
+      <img src="./assets/v2/q2.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low">
       <span class="quick4__label">定制爱车</span>
     </div>
     <div class="quick4__item">
-      <img src="./assets/v2/q3.jpg" alt="">
+      <img src="./assets/v2/q3.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low">
       <span class="quick4__label">了解车型</span>
     </div>
     <div class="quick4__item">
-      <img src="./assets/v2/q4.jpg" alt="">
+      <img src="./assets/v2/q4.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low">
       <span class="quick4__label">精选商城</span>
     </div>
   </div>
@@ -395,19 +327,19 @@ body{
   <div class="feed" aria-label="社区精选动态">
 <article class="pc" data-post="team-street" style="cursor:pointer">
       <div class="pc__head">
-        <img class="pc__avatar" src="./assets/v2/p05.png" alt="">
+        <img class="pc__avatar" src="./assets/v2/p05.png" alt="" loading="lazy" decoding="async" fetchpriority="low">
         <span class="pc__name">夜行组</span>
         <img class="pc__badge" alt="" hidden>
       </div>
       <div class="pc__topic">#越野日记</div>
       <p class="pc__text">周末组队刷街，六个人从老城区穿到江边，路上被问了三次是什么车。</p>
       <div class="pc__grid pc__grid--6b">
-        <div class="pc__tile"><img src="./assets/v2/post/post07.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post08.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post09.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post10.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post11.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post12.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post07.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post08.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post09.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post10.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post11.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post12.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
       </div>
       <div class="pc__actions">
         <button class="pc__act"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>14</span></button>
@@ -418,15 +350,15 @@ body{
     </article>
 <article class="pc" data-post="riverside-loop" style="cursor:pointer">
       <div class="pc__head">
-        <img class="pc__avatar" src="./assets/v2/p06.png" alt="">
+        <img class="pc__avatar" src="./assets/v2/p06.png" alt="" loading="lazy" decoding="async" fetchpriority="low">
         <span class="pc__name">米粒</span>
         <img class="pc__badge" alt="" hidden>
       </div>
       <div class="pc__topic">#山野穿越</div>
       <p class="pc__text">沿江热身路线，来回二十公里，坡度很缓，适合刚提车的朋友先跑一遍。</p>
       <div class="pc__grid pc__grid--2">
-        <div class="pc__tile"><img src="./assets/v2/post/post13.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post21.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post13.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post21.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
       </div>
       <div class="pc__actions">
         <button class="pc__act"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>5</span></button>
@@ -444,25 +376,25 @@ body{
       </div>
       <div class="rteaser__scroll">
         <a class="rcard" href="./route-detail.html?id=chuangxi">
-          <img src="./assets/v2/routes/map-chuanxi-v.svg" alt="">
+          <img src="./assets/v2/routes/map-chuanxi-v.svg" alt="" loading="lazy" decoding="async" fetchpriority="low">
           <div class="rcard__shade"></div>
           <div class="rcard__city">四川成都-阿坝</div>
           <div class="rcard__name">川西 2 日雪山穿越线</div>
         </a>
         <a class="rcard" href="./route-detail.html?id=sailimu">
-          <img src="./assets/v2/routes/map-sailimu-v.svg" alt="">
+          <img src="./assets/v2/routes/map-sailimu-v.svg" alt="" loading="lazy" decoding="async" fetchpriority="low">
           <div class="rcard__shade"></div>
           <div class="rcard__city">新疆博州</div>
           <div class="rcard__name">赛里木湖 1 日风光线</div>
         </a>
         <a class="rcard" href="./route-detail.html?id=siming">
-          <img src="./assets/v2/routes/map-siming-v.svg" alt="">
+          <img src="./assets/v2/routes/map-siming-v.svg" alt="" loading="lazy" decoding="async" fetchpriority="low">
           <div class="rcard__shade"></div>
           <div class="rcard__city">浙江宁波</div>
           <div class="rcard__name">浙东 1 日山湖线</div>
         </a>
         <a class="rcard" href="./route-detail.html?id=hongze">
-          <img src="./assets/v2/routes/map-hongze-v.svg" alt="">
+          <img src="./assets/v2/routes/map-hongze-v.svg" alt="" loading="lazy" decoding="async" fetchpriority="low">
           <div class="rcard__shade"></div>
           <div class="rcard__city">江苏淮安</div>
           <div class="rcard__name">洪泽湖环湖 1 日线</div>
@@ -472,14 +404,14 @@ body{
 
 <article class="pc" data-post="gear-unbox" style="cursor:pointer">
       <div class="pc__head">
-        <img class="pc__avatar" src="./assets/v2/p04.png" alt="">
+        <img class="pc__avatar" src="./assets/v2/p04.png" alt="" loading="lazy" decoding="async" fetchpriority="low">
         <span class="pc__name">小满</span>
         <img class="pc__badge" alt="" hidden>
       </div>
       <div class="pc__topic">#冬季装备</div>
       <p class="pc__text">今年的冬季装备到了，护膝、手套、骑行服一次配齐，先拍一张开箱。</p>
       <div class="pc__grid pc__grid--1">
-        <div class="pc__tile"><img src="./assets/v2/post/post19.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post19.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
       </div>
       <div class="pc__actions">
         <button class="pc__act">
@@ -502,18 +434,18 @@ body{
     </article>
 <article class="pc" data-post="night-lights" style="cursor:pointer">
       <div class="pc__head">
-        <img class="pc__avatar" src="./assets/v2/p02.png" alt="">
+        <img class="pc__avatar" src="./assets/v2/p02.png" alt="" loading="lazy" decoding="async" fetchpriority="low">
         <span class="pc__name">老陈</span>
         <img class="pc__badge" alt="" hidden>
       </div>
       <div class="pc__topic">#越野日记</div>
       <p class="pc__text">把前灯、尾灯、车把灯全装上了，晚上跑了一圈江边，五个角度的实拍。</p>
       <div class="pc__grid pc__grid--5">
-        <div class="pc__tile"><img src="./assets/v2/post/post01.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post15.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post20.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post09.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post12.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post01.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post15.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post20.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post09.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post12.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
       </div>
       <div class="pc__actions">
         <button class="pc__act">
@@ -536,20 +468,20 @@ body{
     </article>
 <article class="pc" data-post="long-trip" style="cursor:pointer">
       <div class="pc__head">
-        <img class="pc__avatar" src="./assets/v2/p01.png" alt="">
+        <img class="pc__avatar" src="./assets/v2/p01.png" alt="" loading="lazy" decoding="async" fetchpriority="low">
         <span class="pc__name">阿野</span>
-        <img class="pc__badge" src="./assets/05-post-card/认证徽章.png" alt="">
+        <img class="pc__badge" src="./assets/05-post-card/认证徽章.png" alt="" loading="lazy" decoding="async" fetchpriority="low">
       </div>
       <div class="pc__topic">#山野穿越</div>
       <p class="pc__text">从淮安出发绕了一圈洪泽湖，三天两夜，一路换了三种路况。</p>
       <div class="pc__grid pc__grid--7">
-        <div class="pc__tile"><img src="./assets/v2/post/post21.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post22.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post07.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post17.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post13.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post23.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post25.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post21.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post22.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post07.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post17.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post13.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post23.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post25.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
       </div>
       <div class="pc__actions">
         <button class="pc__act">
@@ -572,21 +504,21 @@ body{
     </article>
 <article class="pc" data-post="build-log" style="cursor:pointer">
       <div class="pc__head">
-        <img class="pc__avatar" src="./assets/v2/p03.png" alt="">
+        <img class="pc__avatar" src="./assets/v2/p03.png" alt="" loading="lazy" decoding="async" fetchpriority="low">
         <span class="pc__name">小石骑行</span>
         <img class="pc__badge" alt="" hidden>
       </div>
       <div class="pc__topic">#我的改装</div>
       <p class="pc__text">前后对比拍了一组，从通勤状态改成林道状态，换了胎、加了护板、调了避震。</p>
       <div class="pc__carousel"><div class="pc__grid pc__grid--8" data-carousel="8">
-        <div class="pc__tile"><img src="./assets/v2/post/post15.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post16.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post19.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post20.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post26.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post24.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post10.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post11.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post15.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post16.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post19.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post20.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post26.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post24.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post10.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post11.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
         <span class="pc__count">1/8</span></div>
       </div>
       <div class="pc__actions">
@@ -610,19 +542,19 @@ body{
     </article>
 <article class="pc" data-post="fire-road" style="cursor:pointer">
       <div class="pc__head">
-        <img class="pc__avatar" src="./assets/v2/p01.png" alt="">
+        <img class="pc__avatar" src="./assets/v2/p01.png" alt="" loading="lazy" decoding="async" fetchpriority="low">
         <span class="pc__name">阿野</span>
-        <img class="pc__badge" src="./assets/05-post-card/认证徽章.png" alt="">
+        <img class="pc__badge" src="./assets/05-post-card/认证徽章.png" alt="" loading="lazy" decoding="async" fetchpriority="low">
       </div>
       <div class="pc__topic">#山野穿越</div>
       <p class="pc__text">周末骑 Mantis P6 走了一段林道。过了碎石路，视野一下子打开，山谷全在脚下。</p>
       <div class="pc__grid pc__grid--6">
-        <div class="pc__tile"><img src="./assets/v2/post/post21.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post22.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post07.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post08.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post09.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post10.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post21.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post22.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post07.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post08.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post09.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post10.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
       </div>
       <div class="pc__actions">
         <button class="pc__act">
@@ -645,17 +577,17 @@ body{
     </article>
 <article class="pc" data-post="new-colors" style="cursor:pointer">
       <div class="pc__head">
-        <img class="pc__avatar" src="./assets/v2/av-brand.png" alt="">
+        <img class="pc__avatar" src="./assets/v2/av-brand.png" alt="" loading="lazy" decoding="async" fetchpriority="low">
         <span class="pc__name">品向官方</span>
-        <img class="pc__badge" src="./assets/05-post-card/认证徽章.png" alt="">
+        <img class="pc__badge" src="./assets/05-post-card/认证徽章.png" alt="" loading="lazy" decoding="async" fetchpriority="low">
       </div>
       <div class="pc__topic">#新车发布</div>
       <p class="pc__text">来看看 PXID P2 的红色和亮绿色车架。配色、折叠状态和车架细节都在这一组图里。</p>
       <div class="pc__grid pc__grid--4">
-        <div class="pc__tile"><img src="./assets/v2/post/post23.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post24.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post25.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post26.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post23.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post24.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post25.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post26.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
       </div>
       <div class="pc__actions">
         <button class="pc__act">
@@ -678,16 +610,16 @@ body{
     </article>
 <article class="pc" data-post="night-ride" style="cursor:pointer">
       <div class="pc__head">
-        <img class="pc__avatar" src="./assets/v2/p03.png" alt="">
+        <img class="pc__avatar" src="./assets/v2/p03.png" alt="" loading="lazy" decoding="async" fetchpriority="low">
         <span class="pc__name">夜行组</span>
-        <img class="pc__badge" src="./assets/05-post-card/认证徽章.png" alt="">
+        <img class="pc__badge" src="./assets/05-post-card/认证徽章.png" alt="" loading="lazy" decoding="async" fetchpriority="low">
       </div>
       <div class="pc__topic">#夜骑</div>
       <p class="pc__text">今晚沿江 20 公里，风不大，路灯很亮。</p>
       <div class="pc__grid pc__grid--3">
-        <div class="pc__tile"><img src="./assets/v2/post/post02.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post14.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post18.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post02.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post14.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post18.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
       </div>
       <div class="pc__actions">
         <button class="pc__act">
@@ -710,22 +642,22 @@ body{
     </article>
 <article class="pc" data-post="custom-build" style="cursor:pointer">
       <div class="pc__head">
-        <img class="pc__avatar" src="./assets/v2/p04.png" alt="">
+        <img class="pc__avatar" src="./assets/v2/p04.png" alt="" loading="lazy" decoding="async" fetchpriority="low">
         <span class="pc__name">老张改装</span>
-        <img class="pc__badge" src="./assets/05-post-card/认证徽章.png" alt="">
+        <img class="pc__badge" src="./assets/05-post-card/认证徽章.png" alt="" loading="lazy" decoding="async" fetchpriority="low">
       </div>
       <div class="pc__topic">#改装实录</div>
       <p class="pc__text">整车升级完毕，这组照片留个纪念。</p>
       <div class="pc__grid pc__grid--9">
-        <div class="pc__tile"><img src="./assets/v2/post/post04.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post06.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post11.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post12.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post13.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post17.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post22.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post24.jpg" alt=""></div>
-        <div class="pc__tile"><img src="./assets/v2/post/post26.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post04.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post06.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post11.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post12.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post13.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post17.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post22.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post24.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post26.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low"></div>
       </div>
       <div class="pc__actions">
         <button class="pc__act">
@@ -756,7 +688,7 @@ body{
 </div>
 
 <script src="./demo/fullscreen.js?v=2" defer></script>
-<script src="./demo/api.js?v=2" defer></script>
+<script src="./demo/api.js?v=3" defer></script>
 <script src="./demo/app.js?v=12" defer></script>
 <script>/* carousel-count */
 (function(){
@@ -780,7 +712,8 @@ body{
   window.addEventListener('scroll', f, {passive:true}); f();
 })();
 </script>
-<script src="./demo/hero-swipe.js?v=1" defer></script>
+<script src="./demo/hero-media.js?v=1" defer></script>
+<script src="./demo/hero-swipe.js?v=2" defer></script>
 <script src="./demo/post-entry.js?v=1" defer></script>
 </body>
 </html>

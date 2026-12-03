@@ -1,5 +1,4 @@
-// Hero 轮播：点 + 手指左右滑（2026-12-03）
-// 只给「没有走 app.js 那套轮播」的页面用（社区 / 活动）。
+// 发现页 Hero 轮播：点圆点或左右滑动。
 // 手机上圆点太小点不准，左右滑动才是主要交互；圆点保留做指示与备用。
 (function () {
   'use strict';
@@ -7,26 +6,29 @@
   if (!hero) return;
   var slides = [].slice.call(hero.querySelectorAll('.hero__img')).filter(function (el) {
     // 排除给旧轮播预加载用的空占位（没有 src 且不是 video）
-    return el.tagName === 'VIDEO' || el.getAttribute('src');
+    return el.dataset.src || el.getAttribute('src') || el.querySelector('video');
   });
   var dots = [].slice.call(hero.querySelectorAll('.hero__dot'));
-  if (slides.length < 2) return;
+  if (slides.length < 2 || !window.PXIDHeroMedia) return;
 
   var i = 0, timer = null, sx = 0, sy = 0;
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  var media = window.PXIDHeroMedia(hero, slides, 'hero__img--on', function (index) {
+    i = index;
+    dots.forEach(function (dot, k) { dot.classList.toggle('hero__dot--on', k === index); });
+  });
 
   function show(n) {
     n = (n % slides.length + slides.length) % slides.length;
-    if (n === i) return;
-    slides[i].classList.remove('hero__img--on');
-    if (dots[i]) dots[i].classList.remove('hero__dot--on');
-    if (slides[i].tagName === 'VIDEO') { try { slides[i].pause(); } catch (e) {} }
-    i = n;
-    slides[i].classList.add('hero__img--on');
-    if (dots[i]) dots[i].classList.add('hero__dot--on');
-    if (slides[i].tagName === 'VIDEO') { try { slides[i].play().catch(function () {}); } catch (e) {} }
+    media.show(n);
   }
 
-  function start() { stop(); timer = setInterval(function () { show(i + 1); }, 4500); }
+  function start() {
+    stop();
+    if (!reduced.matches && !document.hidden) {
+      timer = setInterval(function () { if (media.isVisible()) show(i + 1); }, 4500);
+    }
+  }
   function stop() { if (timer) { clearInterval(timer); timer = null; } }
 
   dots.forEach(function (dot, k) {
@@ -45,6 +47,9 @@
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) show(i + (dx < 0 ? 1 : -1));
     start();
   }, { passive: true });
-
+  hero.addEventListener('touchcancel', start, { passive:true });
+  document.addEventListener('visibilitychange', start);
+  reduced.addEventListener('change', start);
+  show(0);
   start();
 })();

@@ -5,6 +5,7 @@
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>品向智行 · 精选</title>
+<link rel="preload" href="./assets/hero-v1/hero-r8.webp" as="image" fetchpriority="high">
 <style>
 :root{
   --bg-page:#FFFFFF;
@@ -31,7 +32,7 @@ body{
 }
 .hero__slide--on{opacity:1}
 .hero__mask{
-  position:absolute;inset:0;
+  position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,rgba(0,0,0,.42) 0%,rgba(0,0,0,.06) 36%,rgba(0,0,0,.12) 55%,rgba(0,0,0,.62) 100%);
 }
 
@@ -167,6 +168,7 @@ body{
 </style>
 <link rel="stylesheet" href="./demo/base.css?v=4">
 <link rel="stylesheet" href="./demo/fonts.css?v=1">
+<link rel="stylesheet" href="./demo/hero-media.css?v=1">
 </head>
 <body>
 <div class="app">
@@ -174,12 +176,18 @@ body{
   <!-- Hero -->
   <section class="hero">
     
-    <video class="hero__slide hero__slide--on" src="./assets/video/hero-r8.mp4" autoplay muted loop playsinline webkit-playsinline preload="auto"></video>
-    <img class="hero__slide" src="./assets/v2/hero/hero-02.jpg" alt="">
-    <img class="hero__slide" src="./assets/v2/hero/hero-04.jpg" alt="">
-    <img class="hero__slide" src="./assets/v2/hero/hero-05.jpg" alt="">
-    <img class="hero__slide" src="./assets/v2/hero/hero-08.jpg" alt="">
-    <video class="hero__slide" src="./assets/video/hero-r4.mp4" muted loop playsinline webkit-playsinline preload="auto"></video>
+    <div class="hero__slide hero__slide--on hero-video">
+      <img src="./assets/hero-v1/hero-r8.webp" alt="" fetchpriority="high">
+      <video data-src="./assets/video/hero-r8.mp4" muted loop playsinline webkit-playsinline preload="none"></video>
+    </div>
+    <img class="hero__slide" data-src="./assets/v2/hero/hero-02.jpg" alt="">
+    <img class="hero__slide" data-src="./assets/v2/hero/hero-04.jpg" alt="">
+    <img class="hero__slide" data-src="./assets/v2/hero/hero-05.jpg" alt="">
+    <img class="hero__slide" data-src="./assets/v2/hero/hero-08.jpg" alt="">
+    <div class="hero__slide hero-video">
+      <img data-src="./assets/hero-v1/hero-r4.webp" alt="">
+      <video data-src="./assets/video/hero-r4.mp4" muted loop playsinline webkit-playsinline preload="none"></video>
+    </div>
     <div class="hero__mask"></div>
 
     <div class="hero__search">
@@ -209,19 +217,19 @@ body{
   <!-- 宫格 -->
   <div class="quads">
     <div class="quad">
-      <img src="./assets/v2/w1.jpg" alt="">
+      <img src="./assets/v2/w1.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low">
       <div class="quad__mask"></div>
       <span class="quad__label">车辆配件</span>
       <span class="quad__arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
     </div>
     <div class="quad">
-      <img src="./assets/v2/w2.jpg" alt="">
+      <img src="./assets/v2/w2.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low">
       <div class="quad__mask"></div>
       <span class="quad__label">生活方式</span>
       <span class="quad__arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
     </div>
     <div class="quad quad--full">
-      <img src="./assets/v2/wfull.jpg" alt="">
+      <img src="./assets/v2/wfull.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low">
       <div class="quad__mask"></div>
       <span class="quad__label">Mantis P6 配件</span>
       <span class="quad__arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
@@ -231,17 +239,17 @@ body{
   <!-- 三个入口卡 -->
   <div class="entries">
     <div class="entry">
-      <img src="./assets/v2/p6-wheel.jpg" alt="">
+      <img src="./assets/v2/p6-wheel.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low">
       <div class="entry__mask"></div>
       <span class="entry__label">本周上新</span>
     </div>
     <div class="entry">
-      <img src="./assets/v2/p5.jpg" alt="">
+      <img src="./assets/v2/p5.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low">
       <div class="entry__mask"></div>
       <span class="entry__label">热卖商品</span>
     </div>
     <div class="entry">
-      <img src="./assets/v2/pd-detail2.jpg" alt="">
+      <img src="./assets/v2/pd-detail2.jpg" alt="" loading="lazy" decoding="async" fetchpriority="low">
       <div class="entry__mask"></div>
       <span class="entry__label">预约试骑</span>
     </div>
@@ -290,6 +298,7 @@ body{
 </div>
 
 <script src="./demo/fullscreen.js?v=2" defer></script>
-<script src="./demo/app.js?v=12" defer></script>
+<script src="./demo/hero-media.js?v=1" defer></script>
+<script src="./demo/app.js?v=13" defer></script>
 </body>
 </html>

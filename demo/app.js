@@ -1028,7 +1028,7 @@ window.PXID_DATA = {
     let buffer = one('.hero__img--buffer', hero);
     // 首帧是视频时不走这套「img 预加载缓冲」逻辑（video 没有 src 替换那回事），
     // 交给 demo/hero-swipe.js 用 opacity 切换
-    if (picture && picture.tagName === 'VIDEO') return;
+    if (picture?.matches('video, .hero-video')) return;
     const title = one('.hero__title', hero);
     const subtitle = one('.hero__sub', hero);
     const cta = one('.hero__btn', hero);
@@ -1208,7 +1208,7 @@ window.PXID_DATA = {
       one('.pc__topic', card).hidden = !post.topic;
       one('.pc__text', card).textContent = post.text;
       const grid = one('.pc__grid', card);
-      // 按张数套布局：1 单列 / 2、4 两列 / 3、6 首图 2×2 / 其余三列
+      // 推荐与社区共用同一套按图片张数选择的布局。
       const nImg = post.images.length;
       grid.className = 'pc__grid' + (nImg ? ' pc__grid--' + Math.min(9, nImg) : '');
       grid.replaceChildren(...post.images.map((src, index) => {
@@ -1850,15 +1850,8 @@ window.PXID_DATA = {
     ];
     let current = 0;
     let timer;
-    function show(index) {
-      current = (index + states.length) % states.length;
-      slides.forEach((slide, i) => {
-        slide.classList.toggle('hero__slide--on', i === current);
-        // 视频帧：只让当前这一条播放，其余暂停，省电也省内存
-        if (slide.tagName === 'VIDEO') {
-          if (i === current) { slide.play().catch(() => {}); } else { slide.pause(); }
-        }
-      });
+    function display(index) {
+      current = index;
       dots.forEach((dot, i) => {
         dot.classList.toggle('hero__dot--on', i === current);
         dot.setAttribute('aria-current', String(i === current));
@@ -1873,10 +1866,16 @@ window.PXID_DATA = {
         });
       }
     }
+    const media = window.PXIDHeroMedia?.(hero, slides, 'hero__slide--on', display);
+    function show(index) {
+      media?.show((index + states.length) % states.length);
+    }
     function stop() { clearInterval(timer); }
     function start() {
       stop();
-      if (!reduced.matches && !document.hidden) timer = setInterval(() => show(current + 1), 5000);
+      if (media && !reduced.matches && !document.hidden) {
+        timer = setInterval(() => { if (media.isVisible()) show(current + 1); }, 5000);
+      }
     }
     dots.forEach((dot, i) => {
       dot.setAttribute('aria-label', '第 ' + (i + 1) + ' 张');
@@ -1897,6 +1896,7 @@ window.PXID_DATA = {
     hero.addEventListener('touchcancel', start);
     document.addEventListener('visibilitychange', start);
     reduced.addEventListener('change', start);
+    display(0);
     show(0);
     start();
     activate('.hero__search', () => go('search.html'));

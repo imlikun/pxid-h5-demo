@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>品向智行 · 活动</title>
+<link rel="preload" href="./assets/hero-v1/hero-r5.webp" as="image" fetchpriority="high">
 <style>
 :root{
   --page-pad:23.3px;
@@ -173,6 +174,7 @@ body{
 
 </style>
 <link rel="stylesheet" href="./demo/fonts.css?v=1">
+<link rel="stylesheet" href="./demo/hero-media.css?v=1">
 </head>
 <body>
 <div class="app">
@@ -185,10 +187,16 @@ body{
 
   <!-- Hero：主推活动轮播，图从屏顶出血，导航浮在图上 -->
   <section class="hero" aria-label="活动主推">
-    <video class="hero__img hero__img--on" src="./assets/video/hero-r5.mp4" autoplay muted loop playsinline webkit-playsinline preload="auto"></video>
-    <img class="hero__img" src="./assets/v2/hero/hero-06.jpg" alt="">
-    <img class="hero__img" src="./assets/v2/hero/hero-03.jpg" alt="">
-    <video class="hero__img" src="./assets/video/hero-r7.mp4" muted loop playsinline webkit-playsinline preload="metadata"></video>
+    <div class="hero__img hero__img--on hero-video">
+      <img src="./assets/hero-v1/hero-r5.webp" alt="" fetchpriority="high">
+      <video data-src="./assets/video/hero-r5.mp4" muted loop playsinline webkit-playsinline preload="none"></video>
+    </div>
+    <img class="hero__img" data-src="./assets/v2/hero/hero-06.jpg" alt="">
+    <img class="hero__img" data-src="./assets/v2/hero/hero-03.jpg" alt="">
+    <div class="hero__img hero-video">
+      <img data-src="./assets/hero-v1/hero-r7.webp" alt="">
+      <video data-src="./assets/video/hero-r7.mp4" muted loop playsinline webkit-playsinline preload="none"></video>
+    </div>
     <div class="hero__mask"></div>
     <div class="hero__copy">
       <h1 class="hero__title">冬季山地训练营</h1>
@@ -243,7 +251,7 @@ body{
     events.innerHTML = matching.map(event => `
       <a class="event" href="${activities.href(event.id)}">
         <div class="event__pic">
-          <img src="${activities.image(event)}" alt="">
+          <img src="${activities.image(event)}" alt="" loading="lazy" decoding="async" fetchpriority="low">
           <span class="event__status${event.status === '已结束' ? ' event__status--ended' : ''}">${event.status}</span>
         </div>
         <h3 class="event__title">${event.name}</h3>
@@ -325,6 +333,7 @@ body{
 })();
 </script>
 <script src="./demo/fullscreen.js?v=2" defer></script>
-<script src="./demo/hero-swipe.js?v=1" defer></script>
+<script src="./demo/hero-media.js?v=1" defer></script>
+<script src="./demo/hero-swipe.js?v=2" defer></script>
 </body>
 </html>
