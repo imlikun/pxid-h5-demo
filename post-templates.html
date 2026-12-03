@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>品向智行 · 文章模版</title>
+<style>
+:root{
+  --bg-page:#FFFFFF;
+  --text-primary:#010206;
+  --text-secondary:#8A8A8A;
+  --line-border:#EDEEF1;
+  --page-pad:23.3px;
+  --radius-lg:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','HarmonyOS Sans SC','Noto Sans CJK SC',sans-serif;
+  background:#E9EBEF;color:var(--text-primary);-webkit-font-smoothing:antialiased;
+}
+.app{position:relative;width:min(420px,100%);margin:0 auto;min-height:100vh;background:var(--bg-page);overflow-x:hidden}
+
+.nav{
+  position:sticky;top:0;z-index:20;
+  height:50px;
+  padding-top:0;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--bg-page);
+}
+.nav__back{
+  position:absolute;left:8px;bottom:0;
+  width:44px;height:50px;display:grid;place-items:center;
+  background:none;border:none;cursor:pointer;color:var(--text-primary);
+}
+.nav__title{font-size:17px;font-weight:600}
+
+.list{
+  list-style:none;
+  padding:8px var(--page-pad) calc(24px + env(safe-area-inset-bottom,0px));
+  display:flex;flex-direction:column;gap:12px;
+}
+.tpl{
+  display:flex;align-items:center;gap:14px;
+  padding:14px;
+  border:1px solid var(--line-border);
+  border-radius:var(--radius-lg);
+  cursor:pointer;
+  background:#fff;
+}
+.tpl:active{background:#FAFAFB}
+.tpl__pic{
+  width:84px;height:60px;flex:none;
+  border-radius:6px;overflow:hidden;background:#EEEFF3;
+}
+.tpl__pic img{width:100%;height:100%;object-fit:cover;display:block}
+.tpl__body{flex:1;min-width:0}
+.tpl__title{
+  font-size:16px;font-weight:600;line-height:22px;color:var(--text-primary);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.tpl__desc{
+  margin-top:5px;
+  font-size:13px;line-height:19px;color:var(--text-secondary);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.tpl__arrow{flex:none;color:#C4C7CC}
+.tpl__arrow svg{width:18px;height:18px}
+
+/* 普通帖：没有图，只有标题一行 */
+.tpl--plain .tpl__pic{
+  display:grid;place-items:center;color:#C4C7CC;background:#F4F5F7;
+}
+.tpl--plain .tpl__pic svg{width:24px;height:24px}
+</style>
+<link rel="stylesheet" href="./demo/base.css?v=3">
+<link rel="stylesheet" href="./demo/fonts.css?v=1">
+</head>
+<body>
+<div class="app">
+
+  <div class="nav">
+    <button class="nav__back" aria-label="返回">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <span class="nav__title">文章模版</span>
+  </div>
+
+  <ul class="list">
+
+    <li class="tpl">
+      <div class="tpl__pic"><img src="./assets/v2/w1.jpg" alt=""></div>
+      <div class="tpl__body">
+        <div class="tpl__title">山野路线征集</div>
+        <div class="tpl__desc">分享你跑过的野路，让同好少踩坑。</div>
+      </div>
+      <span class="tpl__arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span>
+    </li>
+
+    <li class="tpl">
+      <div class="tpl__pic"><img src="./assets/v2/d2.jpg" alt=""></div>
+      <div class="tpl__body">
+        <div class="tpl__title">提车日记</div>
+        <div class="tpl__desc">记录你与第一台品向的相遇。</div>
+      </div>
+      <span class="tpl__arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span>
+    </li>
+
+    <li class="tpl">
+      <div class="tpl__pic"><img src="./assets/v2/g14.jpg" alt=""></div>
+      <div class="tpl__body">
+        <div class="tpl__title">一试心动，晒出你的试驾体验</div>
+        <div class="tpl__desc">第一次骑上它的那个瞬间，值得写下来。</div>
+      </div>
+      <span class="tpl__arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span>
+    </li>
+
+    <li class="tpl">
+      <div class="tpl__pic"><img src="./assets/v2/w2.jpg" alt=""></div>
+      <div class="tpl__body">
+        <div class="tpl__title">活动实录，邀你一起来记录</div>
+        <div class="tpl__desc">有哪些瞬间让你记住了这次出发？</div>
+      </div>
+      <span class="tpl__arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span>
+    </li>
+
+    <li class="tpl">
+      <div class="tpl__pic"><img src="./assets/v2/g21.jpg" alt=""></div>
+      <div class="tpl__body">
+        <div class="tpl__title">分享每一刻骑行瞬间</div>
+        <div class="tpl__desc">爱骑爱拍的你，会在这里遇到同频的人。</div>
+      </div>
+      <span class="tpl__arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span>
+    </li>
+
+    <li class="tpl tpl--plain">
+      <div class="tpl__pic">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 12h16M4 19h10"/></svg>
+      </div>
+      <div class="tpl__body">
+        <div class="tpl__title">普通帖</div>
+      </div>
+      <span class="tpl__arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span>
+    </li>
+
+  </ul>
+
+</div>
+<script src="./demo/fullscreen.js?v=2" defer></script>
+<script src="./demo/app.js?v=7" defer></script>
+</body>
+</html>

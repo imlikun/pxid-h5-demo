@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PXID 网站预览 · 总入口</title>
+<style>
+  :root {
+    --bg-page: #fafafa;
+    --bg-card: #ffffff;
+    --ink-0: #0f172a;
+    --ink-1: #475569;
+    --ink-2: #94a3b8;
+    --ink-inv: #f5f6fa;
+    --line: rgba(15,23,42,.08);
+    --line-2: rgba(15,23,42,.14);
+    --brand: #4be0d2;
+    --brand-2: #7c5cff;
+    --brand-3: #ff5ca8;
+    --shadow-1: 0 1px 2px rgba(15,23,42,.04), 0 4px 12px rgba(15,23,42,.06);
+    --shadow-2: 0 6px 24px rgba(15,23,42,.10);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro SC", "PingFang SC", "Microsoft YaHei", system-ui, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink-0);
+    background: var(--bg-page);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  .bg {
+    position: fixed; inset: 0; z-index: -2;
+    background:
+      radial-gradient(1200px 600px at 12% -10%, rgba(75,224,210,.10), transparent 60%),
+      radial-gradient(900px 500px at 90% 0%, rgba(124,92,255,.08), transparent 60%),
+      radial-gradient(700px 500px at 50% 110%, rgba(255,92,168,.06), transparent 60%),
+      linear-gradient(180deg, #fafafa 0%, #ffffff 60%, #fafafa 100%);
+  }
+  .bg::after {
+    content: ""; position: fixed; inset: 0; z-index: -1;
+    background-image:
+      linear-gradient(rgba(15,23,42,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(15,23,42,.04) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 80%);
+    opacity: .55;
+  }
+  main { max-width: 1240px; margin: 0 auto; padding: clamp(36px, 6vw, 80px) clamp(20px, 4vw, 48px) 80px; }
+
+  /* 顶栏 */
+  .top {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: clamp(40px, 6vw, 72px);
+  }
+  .top .mark {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-weight: 700; letter-spacing: .12em;
+    color: var(--ink-0); text-decoration: none; font-size: 14px;
+  }
+  .top .mark .dot {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: conic-gradient(from 210deg, var(--brand), var(--brand-2), var(--brand-3), var(--brand));
+    box-shadow: 0 0 20px rgba(75,224,210,.4);
+  }
+  .top .meta { color: var(--ink-2); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
+
+  /* 标题区 */
+  .hero { margin-bottom: clamp(48px, 7vw, 80px); }
+  .hero .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 12px; border-radius: 999px;
+    background: #ffffff; border: 1px solid var(--line-2);
+    color: var(--brand); font-size: 12px; letter-spacing: .18em; text-transform: uppercase;
+    box-shadow: var(--shadow-1);
+  }
+  .hero .badge::before {
+    content: ""; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--brand); box-shadow: 0 0 8px var(--brand);
+  }
+  .hero h1 {
+    font-size: clamp(40px, 6.4vw, 84px);
+    line-height: 1.02; margin: 18px 0 18px;
+    font-weight: 800; letter-spacing: -0.02em;
+    color: var(--ink-0);
+  }
+  .hero h1 .grad {
+    background: linear-gradient(120deg, var(--brand-2) 0%, var(--brand) 50%, var(--brand-3) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero p.lede {
+    color: var(--ink-1); font-size: clamp(15px, 1.5vw, 18px);
+    max-width: 720px; line-height: 1.7; margin: 0;
+  }
+
+  /* 分组 */
+  .group { margin-top: clamp(48px, 6vw, 80px); }
+  .group header {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+    padding-bottom: 18px; margin-bottom: 28px;
+    border-bottom: 1px solid var(--line);
+  }
+  .group h2 {
+    font-size: clamp(22px, 2.4vw, 30px); font-weight: 700; margin: 0;
+    letter-spacing: -0.01em;
+    color: var(--ink-0);
+  }
+  .group h2 .sub {
+    color: var(--ink-2); font-weight: 500; font-size: 14px; margin-left: 12px; letter-spacing: 0;
+  }
+  .group .desc { color: var(--ink-2); font-size: 13px; letter-spacing: .04em; }
+
+  /* 卡片网格 */
+  .grid {
+    display: grid; gap: 28px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+
+  /* 卡片基础样式（统一：白底浅边框 + 截图缩略图） */
+  .card {
+    position: relative; display: block; text-decoration: none; color: inherit;
+    background: var(--bg-card); border: 1px solid var(--line);
+    border-radius: 16px; overflow: hidden;
+    transition: transform .35s cubic-bezier(.2,.7,.2,1), border-color .25s, box-shadow .35s;
+    box-shadow: var(--shadow-1);
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: var(--line-2);
+    box-shadow: var(--shadow-2);
+  }
+  .card .thumb {
+    aspect-ratio: 2 / 1; background-color: #eef0f5;
+    background-size: cover; background-position: center;
+    position: relative; overflow: hidden;
+  }
+  .card .thumb::after {
+    /* 让截图顶部 8px 收边，过渡自然 */
+    content: ""; position: absolute; inset: 0;
+    box-shadow: inset 0 0 0 1px rgba(15,23,42,.04);
+    pointer-events: none;
+  }
+  .card .tag {
+    position: absolute; top: 12px; left: 12px; z-index: 2;
+    padding: 4px 10px; border-radius: 999px;
+    font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase;
+    background: rgba(255,255,255,.92); border: 1px solid rgba(15,23,42,.08);
+    color: var(--ink-0); backdrop-filter: blur(8px);
+    font-weight: 600;
+  }
+  .card .tag.cn { color: var(--brand-3); }
+  .card .tag.new { color: var(--brand); }
+  .card .body { padding: 18px 20px 20px; }
+  .card h3 { margin: 0 0 4px; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; color: var(--ink-0); }
+  .card .name-en { color: var(--ink-2); font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 12px; }
+  .card .meta-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding-top: 12px; border-top: 1px solid var(--line);
+  }
+  .card .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .card .chip {
+    font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--ink-1); padding: 4px 8px; border-radius: 6px;
+    background: rgba(15,23,42,.04); border: 1px solid var(--line);
+  }
+  .card .go { color: var(--ink-1); font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px; }
+  .card:hover .go { color: var(--brand-2); }
+  .card .go svg { width: 13px; height: 13px; transition: transform .25s; }
+  .card:hover .go svg { transform: translateX(3px); }
+
+  /* 截图缩略图 */
+
+  /* cn 组缩略图（真实截图） */
+  .thumb-cn-basic2    { background-image: url('thumbs/cn-basic.png'); }
+  .thumb-cn-kinetic2  { background-image: url('thumbs/cn-kinetic.png'); }
+  .thumb-cn-editorial2 { background-image: url('thumbs/cn-editorial.png'); }
+
+  /* cn 组 pxid/nova（昨天的配色缩略图） */
+  .thumb-pxid-h5 {
+    background: linear-gradient(135deg, #e8f0ff 0%, #bcd2ff 55%, #6f9bff 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .thumb-pxid-h5::before {
+    content: "H5\A C端App"; white-space: pre-line; text-align: center; line-height: 1.05;
+    font-size: 42px; font-weight: 800; letter-spacing: .04em;
+    color: rgba(255,255,255,.9); text-shadow: 0 0 24px rgba(80,120,255,.45);
+  }
+  .thumb-cn-pxid {
+    background: linear-gradient(135deg, #e3f6f1 0%, #b3e8dc 60%, #6bc6b8 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .thumb-cn-pxid::before {
+    content: "PXID"; font-size: 64px; font-weight: 800; letter-spacing: .04em;
+    color: rgba(255,255,255,.85); text-shadow: 0 0 24px rgba(75,224,210,.45);
+  }
+  .thumb-cn-nova {
+    background: linear-gradient(135deg, #ede4ff 0%, #b8a3ff 60%, #8a67c4 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .thumb-cn-nova::before {
+    content: "NOVA"; font-size: 60px; font-weight: 800; letter-spacing: .08em;
+    color: rgba(255,255,255,.85); text-shadow: 0 0 24px rgba(124,92,255,.45);
+  }
+
+  /* three-sites 组缩略图（渐变占位） */
+  .thumb-ts-cndagri {
+    background: linear-gradient(135deg, #e6f7e9 0%, #a8e6b0 55%, #2fae5e 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .thumb-ts-cndagri::before {
+    content: "odm网站"; font-size: 46px; font-weight: 800; letter-spacing: .04em;
+    color: rgba(255,255,255,.9); text-shadow: 0 0 24px rgba(47,174,94,.45);
+  }
+  .thumb-ts-v2 {
+    background: linear-gradient(135deg, #e3f6f1 0%, #8fe6d8 55%, #23b8a6 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .thumb-ts-v2::before {
+    content: "V2"; font-size: 56px; font-weight: 800; letter-spacing: .04em;
+    color: rgba(255,255,255,.9); text-shadow: 0 0 24px rgba(35,184,166,.45);
+  }
+  .thumb-ts-zh {
+    background: linear-gradient(135deg, #ede4ff 0%, #b8a3ff 55%, #7c5cff 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .thumb-ts-zh::before {
+    content: "中文站"; font-size: 40px; font-weight: 800; letter-spacing: .06em;
+    color: rgba(255,255,255,.92); text-shadow: 0 0 22px rgba(124,92,255,.45);
+  }
+
+  /* 页脚 */
+  .foot {
+    margin-top: clamp(60px, 8vw, 100px);
+    padding-top: 28px; border-top: 1px solid var(--line);
+    color: var(--ink-2); font-size: 12px; letter-spacing: .08em;
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  }
+  .foot a { color: var(--ink-1); text-decoration: none; border-bottom: 1px dashed var(--line-2); }
+  .foot a:hover { color: var(--brand); }
+
+  /* 大屏演示缩略图（large-screen 独立部署，现用真实截图，以下渐变为兼容保留） */
+  .thumb-ls-apple  { background: linear-gradient(135deg,#f5f5f7 0%,#d6d6dc 100%); display:flex; align-items:center; justify-content:center; }
+  .thumb-ls-apple::before  { content:"Apple"; font-size:46px; font-weight:800; letter-spacing:.04em; color:rgba(15,23,42,.55); }
+  .thumb-ls-aurora { background: linear-gradient(135deg,#a8ffce 0%,#7c5cff 100%); display:flex; align-items:center; justify-content:center; }
+  .thumb-ls-aurora::before { content:"Aurora"; font-size:42px; font-weight:800; letter-spacing:.04em; color:rgba(255,255,255,.92); }
+  .thumb-ls-neon   { background: linear-gradient(135deg,#ff5ca8 0%,#7c5cff 50%,#4be0d2 100%); display:flex; align-items:center; justify-content:center; }
+  .thumb-ls-neon::before   { content:"Neon"; font-size:46px; font-weight:800; letter-spacing:.06em; color:rgba(255,255,255,.95); text-shadow:0 0 24px rgba(255,92,168,.5); }
+  .thumb-ls-alarm  { background: linear-gradient(135deg,#2a0d2e 0%,#ff5c7a 55%,#ffd166 100%); display:flex; align-items:center; justify-content:center; }
+  .thumb-ls-alarm::before  { content:"Alarm"; font-size:42px; font-weight:800; letter-spacing:.06em; color:rgba(255,255,255,.95); text-shadow:0 0 24px rgba(255,92,122,.6); }
+
+  /* 0907 设计官网（品向工业设计前端还原版） */
+  .thumb-0907 {
+    background: linear-gradient(135deg, #eafaf6 0%, #bfe9df 55%, #4be0d2 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .thumb-0907::before {
+    content: "设计网站"; font-size: 46px; font-weight: 800; letter-spacing: .04em;
+    color: rgba(15,40,35,.82); text-shadow: 0 0 24px rgba(75,224,210,.5);
+  }
+
+  /* 品向制造黄页（yellow-trad，黑白风格） */
+  .thumb-yellow-trad {
+    background: linear-gradient(135deg, #f5f6f8 0%, #dfe3ea 60%, #c2c8d2 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .thumb-yellow-trad::before {
+    content: "模具网站"; font-size: 46px; font-weight: 800; letter-spacing: .04em;
+    color: rgba(15,23,42,.85); text-shadow: 0 0 22px rgba(15,23,42,.20);
+  }
+
+  .thumb-dms {
+    background: linear-gradient(135deg, #f5f6f8 0%, #dfe3ea 60%, #c2c8d2 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .thumb-dms::before {
+    content: "售后门店"; font-size: 46px; font-weight: 800; letter-spacing: .04em;
+    color: rgba(15,23,42,.85); text-shadow: 0 0 22px rgba(15,23,42,.20);
+  }
+
+  /* ZINDBA P9（出行 App H5 · 深色品牌） */
+  .thumb-zindba-p9 {
+    background: linear-gradient(135deg, #3a3a44 0%, #17171d 55%, #0a0a0a 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .thumb-zindba-p9::before {
+    content: "ZINDBA\A P9"; white-space: pre-line; text-align: center; line-height: 1.06;
+    font-size: 38px; font-weight: 800; letter-spacing: .08em;
+    color: rgba(255,255,255,.94);
+  }
+
+  /* PXID Lab（pxid.com 复制版本 · 10.12 新增） */
+  .thumb-pxid-lab {
+    background: linear-gradient(135deg, #e4f0ff 0%, #a9c8ff 55%, #5b8def 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .thumb-pxid-lab::before {
+    content: "PXID\A Lab"; white-space: pre-line; text-align: center; line-height: 1.05;
+    font-size: 38px; font-weight: 800; letter-spacing: .04em;
+    color: rgba(255,255,255,.92); text-shadow: 0 0 24px rgba(91,141,239,.5);
+  }
+
+  /* 内联预览区：点卡片在本页展开，不替代本页、不开新标签 */
+  #inlineFrame {
+    margin: clamp(28px, 4vw, 44px) 0;
+    background: var(--bg-card);
+    border: 1px solid var(--line-2);
+    border-radius: 18px;
+    box-shadow: var(--shadow-2);
+    overflow: hidden;
+  }
+  #inlineFrame[hidden] { display: none; }
+  .if-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, #ffffff, #fbfcfe);
+    position: sticky; top: 0; z-index: 5;
+  }
+  .if-bar .if-title {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-weight: 700; font-size: 15px; color: var(--ink-0);
+    min-width: 0;
+  }
+  .if-bar .if-title::before {
+    content: ""; width: 8px; height: 8px; border-radius: 50%; flex: none;
+    background: var(--brand); box-shadow: 0 0 10px var(--brand);
+  }
+  .if-bar .if-title span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .if-actions { display: inline-flex; align-items: center; gap: 8px; flex: none; }
+  .if-actions a.if-open {
+    font-size: 12.5px; color: var(--ink-1); text-decoration: none;
+    padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line-2);
+    background: #fff; transition: color .2s, border-color .2s;
+  }
+  .if-actions a.if-open:hover { color: var(--brand-2); border-color: var(--brand-2); }
+  .if-actions button.if-close {
+    font: inherit; font-size: 12.5px; cursor: pointer;
+    color: var(--ink-1); padding: 6px 12px; border-radius: 8px;
+    border: 1px solid var(--line-2); background: #fff; transition: color .2s, border-color .2s;
+  }
+  .if-actions button.if-close:hover { color: var(--brand-3); border-color: var(--brand-3); }
+  .if-stage {
+    position: relative;
+    height: min(92vh, 1100px);
+    background: repeating-linear-gradient(45deg, #f6f7f9 0 12px, #fbfcfd 12px 24px);
+  }
+  .if-stage iframe {
+    width: 100%; height: 100%; border: 0; display: block; background: #fff;
+  }
+  .if-loading {
+    position: absolute; inset: 0; z-index: 2;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--ink-2); font-size: 13px; letter-spacing: .1em; pointer-events: none;
+  }
+</style>
+<link rel="stylesheet" href="./demo/fonts.css?v=1">
+</head>
+<body>
+  <div class="bg"></div>
+  <main>
+    <div class="top">
+      <a class="mark" href="./"><span class="dot"></span><span>PXID&nbsp;·&nbsp;SHOWCASE</span></a>
+      <span class="meta">2026&nbsp;·&nbsp;11&nbsp;PREVIEWS</span>
+    </div>
+
+    <section class="hero">
+      <span class="badge">PXID · 客户预览导航</span>
+      <h1>十一个入口，<br><span class="grad">一处直达。</span></h1>
+      <p class="lede">这里汇总 PXID 各业务线的线上成品——公司官网（中文 / 英文 / 设计 / 模具）、C 端 App、门店售后系统与数据大屏。全部独立部署、可直接访问；点开卡片先在本页预览，封面取自真实页面截图。</p>
+    </section>
+
+    <!-- 内联预览区：点卡片在本页展开，不替代本页、不开新标签 -->
+    <div id="inlineFrame" hidden>
+      <div class="if-bar">
+        <div class="if-title"><span id="ifName">预览</span></div>
+        <div class="if-actions">
+          <a id="ifOpen" class="if-open" href="#" target="_blank" rel="noopener">新窗口打开 ↗</a>
+          <button id="ifClose" class="if-close" type="button" aria-label="关闭预览">关闭 ✕</button>
+        </div>
+      </div>
+      <div class="if-stage">
+        <div class="if-loading">加载中…</div>
+        <iframe id="ifIframe" src="about:blank" title="子站预览" referrerpolicy="no-referrer"></iframe>
+      </div>
+    </div>
+
+    <!-- 置顶组：最新新增预览（pxid.com 复制站点 10.12 · 售后平台门店端系统 10.08） -->
+    <section class="group">
+      <header>
+        <h2>2026.10.12 新增 <span class="sub">售后平台门店端系统</span></h2>
+        <span class="desc">dms.appin.site 售后 DMS</span>
+      </header>
+      <div class="grid">
+                <a class="card" href="https://dms.appin.site/" target="_blank" rel="noopener">
+          <div class="thumb" style="background-image:url('thumbs/dms.webp')"><span class="tag new">NEW · 10.08</span></div>
+          <div class="body">
+            <h3>售后平台门店端系统</h3>
+            <div class="name-en">After-sale · Store Portal</div>
+            <p>售后交付管理（账号/工单/交付），独立部署于 dms.appin.site，PM2 守护 Node 后端，红线不删。</p>
+            <div class="meta-row">
+              <div class="chips">
+                <span class="chip">独立部署</span>
+                <span class="chip">Node/PM2</span>
+                <span class="chip">售后</span>
+                <span class="chip">红线</span>
+              </div>
+              <span class="go">进入预览 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </div>
+          </div>
+        </a>
+
+        <a class="card" href="pxid-h5/">
+          <div class="thumb" style="background-image:url('thumbs/pxid-h5.webp')"><span class="tag new">NEW · 8.13</span></div>
+          <div class="body">
+            <h3>品向智行App</h3>
+            <div class="name-en">PXID Mobility · App</div>
+            <p>嵌入 Flutter App 的 H5 工程：发现 / 精选（商城全链路）/ 服务（13 子页）。当前为开发预览版。</p>
+            <div class="meta-row">
+              <div class="chips">
+                <span class="chip">Vue3</span>
+                <span class="chip">Vite</span>
+                <span class="chip">WebView</span>
+              </div>
+              <span class="go">进入预览 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </div>
+          </div>
+        </a>
+
+        
+        
+        
+        
+        
+      </div>
+    </section>
+
+    <!-- 第 4 组：大屏可视化演示（large-screen 独立部署） -->
+    <section class="group">
+      <header>
+        <h2>大屏可视化演示 <span class="sub">large-screen</span></h2>
+        <span class="desc">四套大屏风格 · 独立部署于 /large-screen/</span>
+      </header>
+      <div class="grid">
+        <a class="card" href="../large-screen/style_apple.html" target="_blank" rel="noopener">
+          <div class="thumb" style="background-image:url('thumbs/ls-apple.webp')"><span class="tag new">Apple 风</span></div>
+          <div class="body">
+            <h3>Apple 风大屏</h3>
+            <div class="name-en">Large Screen · Apple</div>
+            <p>极简银白质感的大屏可视化风格，独立部署于 large-screen 目录。</p>
+            <div class="meta-row">
+              <div class="chips">
+                <span class="chip">独立部署</span>
+                <span class="chip">大屏</span>
+              </div>
+              <span class="go">打开大屏 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </div>
+          </div>
+        </a>
+
+        <a class="card" href="../large-screen/style_aurora.html" target="_blank" rel="noopener">
+          <div class="thumb" style="background-image:url('thumbs/ls-aurora.webp')"><span class="tag new">Aurora 风</span></div>
+          <div class="body">
+            <h3>Aurora 风大屏</h3>
+            <div class="name-en">Large Screen · Aurora</div>
+            <p>极光渐变大屏可视化风格，独立部署于 large-screen 目录。</p>
+            <div class="meta-row">
+              <div class="chips">
+                <span class="chip">独立部署</span>
+                <span class="chip">大屏</span>
+              </div>
+              <span class="go">打开大屏 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </div>
+          </div>
+        </a>
+
+        <a class="card" href="../large-screen/style_neon.html" target="_blank" rel="noopener">
+          <div class="thumb" style="background-image:url('thumbs/ls-neon.webp')"><span class="tag new">Neon 风</span></div>
+          <div class="body">
+            <h3>Neon 风大屏</h3>
+            <div class="name-en">Large Screen · Neon</div>
+            <p>霓虹光效大屏可视化风格，独立部署于 large-screen 目录。</p>
+            <div class="meta-row">
+              <div class="chips">
+                <span class="chip">独立部署</span>
+                <span class="chip">大屏</span>
+              </div>
+              <span class="go">打开大屏 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </div>
+          </div>
+        </a>
+
+        <a class="card" href="../large-screen/style_alarm_china.html" target="_blank" rel="noopener">
+          <div class="thumb" style="background-image:url('thumbs/ls-alarm.webp')"><span class="tag new">Alarm 风</span></div>
+          <div class="body">
+            <h3>告警监控大屏</h3>
+            <div class="name-en">Large Screen · Alarm</div>
+            <p>深空全息告警监控大屏，中国地图实时告警分布，动态数据滚动演示。</p>
+            <div class="meta-row">
+              <div class="chips">
+                <span class="chip">独立部署</span>
+                <span class="chip">大屏</span>
+              </div>
+              <span class="go">打开大屏 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <div class="foot">
+      <span>PXID SHOWCASE · 客户预览导航页 · 各站点独立部署</span>
+      <a href="https://appin.site/" target="_blank" rel="noopener">appin.site</a>
+    </div>
+  </main>
+
+  <script>
+  (function () {
+    var frame = document.getElementById('inlineFrame');
+    var iframe = document.getElementById('ifIframe');
+    var nameEl = document.getElementById('ifName');
+    var openEl = document.getElementById('ifOpen');
+    var closeBtn = document.getElementById('ifClose');
+    var loading = frame.querySelector('.if-loading');
+
+    function resolve(href) {
+      try { return new URL(href, location.href).href; }
+      catch (e) { return href; }
+    }
+    function openPreview(card) {
+      var href = card.getAttribute('href');
+      if (!href) return;
+      var url = resolve(href);
+      var h3 = card.querySelector('h3');
+      nameEl.textContent = h3 ? h3.textContent : '预览';
+      openEl.href = url;
+      loading.style.display = 'flex';
+      frame.hidden = false;
+      iframe.src = url;
+      // 平滑滚动到预览区（本页内，不跳走）
+      frame.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    function closePreview() {
+      frame.hidden = true;
+      iframe.src = 'about:blank';
+      openEl.removeAttribute('href');
+    }
+    iframe.addEventListener('load', function () { loading.style.display = 'none'; });
+    closeBtn.addEventListener('click', closePreview);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !frame.hidden) closePreview();
+    });
+    // 拦截所有卡片点击（含大屏 target=_blank），在本页内联显示
+    document.querySelectorAll('a.card').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        openPreview(a);
+      });
+    });
+  })();
+  </script>
+<script src="./demo/fullscreen.js?v=2" defer></script>
+</body>
+</html>

@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>品向智行 · 商品详情</title>
+<style>
+:root{
+  --native-tab:59px;  /* 原生底部 tab 高度：全屏页的固定底栏要抬到它上面 */
+
+  --bg-page:#FFFFFF;
+  --bg-sub:#F6F6F8;
+  --bg-block:#F5F5F7;
+  --text-primary:#010206;
+  --text-secondary:#8A8A8A;
+  --text-tertiary:#B4B4B4;
+  --line-border:#EDEEF1;
+  --brand-red:#BE2321;
+  --radius-md:6px;
+  --radius-lg:10px;
+  --page-pad:23.3px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','HarmonyOS Sans SC','Noto Sans CJK SC',sans-serif;
+  background:#E9EBEF;color:var(--text-primary);-webkit-font-smoothing:antialiased;
+}
+.app{position:relative;width:min(420px,100%);margin:0 auto;min-height:100vh;background:var(--bg-page);overflow-x:hidden;padding-bottom:calc(72px + var(--native-tab) + env(safe-area-inset-bottom,0px))}
+
+/* 顶部导航 */
+.nav{
+  position:sticky;top:0;z-index:20;
+  height:56.4px;
+  padding-top:0;
+  display:flex;align-items:center;justify-content:center;
+  background:#fff;
+}
+.nav__back,.nav__search{
+  position:absolute;bottom:0;width:44px;height:56.4px;
+  display:grid;place-items:center;background:none;border:none;cursor:pointer;color:var(--text-primary);
+}
+.nav__back{left:6px}
+.nav__search{right:6px}
+.nav__brand{
+  font-family:'DengXian Bold','PXID Sans',-apple-system,sans-serif;
+  font-size:17px;font-weight:700;letter-spacing:.22em;color:var(--text-primary);
+}
+
+/* Tab */
+.tabs{
+  position:sticky;top:56.4px;z-index:19;
+  display:grid;grid-template-columns:repeat(4,1fr);
+  height:44px;background:#fff;margin-top:6px;
+  border-bottom:1px solid rgba(0,0,0,.05);
+}
+.tab{
+  position:relative;
+  background:none;border:none;padding:0;
+  font-size:17px;font-weight:400;color:var(--text-secondary);
+  font-family:inherit;cursor:pointer;
+}
+.tab--on{color:var(--text-primary);font-weight:600}
+.tab--on::after{
+  content:'';position:absolute;left:50%;transform:translateX(-50%);
+  bottom:3px;width:26px;height:2.4px;border-radius:1.2px;background:var(--text-primary);
+}
+
+/* 主图 */
+.hero{position:relative;background:var(--bg-sub)}
+.hero__track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none}
+.hero__track::-webkit-scrollbar{display:none}
+.hero__track img{flex:none;width:100%;aspect-ratio:1/1;object-fit:cover;display:block;scroll-snap-align:start}
+.hero__dots{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  margin-top:18.9px;height:6px;
+}
+.hero__dot{width:6px;height:6px;border-radius:3px;background:rgba(0,0,0,.16)}
+.hero__dot--on{width:22.8px;background:var(--text-primary)}
+
+/* 标题区 */
+.info{padding:46.3px var(--page-pad) 0}
+.info__title{font-size:19px;font-weight:600;line-height:26px}
+.tags{display:flex;gap:8px;margin-top:16.5px;flex-wrap:wrap}
+.tag{
+  padding:4px 8px;border-radius:4px;
+  background:var(--bg-sub);color:var(--text-secondary);
+  font-size:11px;line-height:16px;
+}
+.info__price{margin-top:11.5px;font-size:17px;font-weight:600;line-height:24px}
+
+/* 权益 / 选择 / 数量 */
+.panel{
+  margin:15.5px var(--page-pad) 0;
+  height:131.2px;
+  border-radius:var(--radius-lg);
+  background:var(--bg-block);
+  overflow:hidden;
+}
+.row{
+  display:flex;align-items:center;justify-content:space-between;
+  height:65.6px;padding:0 14px;
+  font-size:15px;
+}
+.row + .row{border-top:1px solid rgba(0,0,0,.05)}
+.row__left{display:flex;align-items:center;gap:8px}
+.row__right{display:flex;align-items:center;gap:6px;color:var(--text-secondary);font-size:14px}
+.row__right svg{width:16px;height:16px}
+.coupon{
+  padding:2px 7px;border-radius:3px;
+  background:var(--brand-red);color:#fff;
+  font-size:11px;line-height:16px;
+}
+
+/* 商品详情图文 */
+.section{padding:22px var(--page-pad) 0}
+.section__title{font-size:17px;font-weight:600;margin-bottom:12px}
+.brand-block{
+  display:flex;flex-direction:column;align-items:center;
+  padding:22px 16px;
+  background:var(--bg-sub);
+  border-radius:var(--radius-lg);
+}
+.brand-block__logo{
+  font-family:'DengXian Bold','PXID Sans',-apple-system,sans-serif;
+  font-size:22px;font-weight:700;letter-spacing:.22em;margin-bottom:14px;
+}
+.brand-block h3{font-size:16px;font-weight:600;margin-bottom:8px}
+.brand-block p{font-size:13px;line-height:21px;color:var(--text-secondary);text-align:center}
+.desc-img{width:100%;margin-top:14px;border-radius:var(--radius-md);display:block}
+
+/* 详情 Tab：三图标 */
+.feats{
+  display:flex;justify-content:space-around;
+  margin-top:16px;padding:16px 0;
+  background:#111;border-radius:var(--radius-md);
+}
+.feat{display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff}
+.feat svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.feat span{font-size:12px}
+
+/* 参数表 */
+.spec-table{
+  width:100%;border-collapse:collapse;margin-top:14px;
+  font-size:13px;
+  background:var(--bg-block);border-radius:var(--radius-md);overflow:hidden;
+}
+.spec-table td{padding:10px 12px;border-bottom:1px solid rgba(0,0,0,.05)}
+.spec-table tr:last-child td{border-bottom:none}
+.spec-table td:first-child{width:88px;color:var(--text-secondary)}
+
+/* 配件使用与保养 */
+.wash{display:flex;justify-content:space-between;margin-top:14px;padding:0 4px}
+.wash__item{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:var(--text-secondary)}
+.wash__item svg{width:26px;height:26px;fill:none;stroke:var(--text-primary);stroke-width:1.3}
+
+/* 两张细节图 */
+.det-imgs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px}
+.det-imgs img{width:100%;border-radius:4px;display:block}
+
+/* 须知 */
+.notice{padding:18px var(--page-pad) 0}
+.notice h3{font-size:16px;font-weight:600;margin:20px 0 8px}
+.notice h3:first-child{margin-top:0}
+.notice ul{margin:0;padding-left:16px}
+.notice li{font-size:13px;line-height:22px;color:var(--text-secondary);
+  margin-bottom:6px;
+}
+
+/* 底部操作栏 */
+.bar{
+  position:fixed;bottom:var(--native-tab);left:0;right:0;z-index:30;
+  max-width:min(420px,100%);margin:0 auto;
+  display:flex;align-items:center;gap:10px;
+  padding:8px var(--page-pad) calc(8px + env(safe-area-inset-bottom,0px));
+  background:#fff;border-top:1px solid var(--line-border);
+}
+.bar__icon{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  background:none;border:none;padding:0 2px;cursor:pointer;
+  color:#535458;font-family:inherit;
+}
+.bar__icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.bar__icon span{font-size:10px;line-height:1}
+.bar__btn{
+  flex:1;height:44px;border-radius:6px;
+  font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;
+  display:grid;place-items:center;
+}
+.bar__btn--cart{background:#fff;border:1px solid var(--text-primary);color:var(--text-primary)}
+.bar__btn--buy{background:var(--text-primary);border:1px solid var(--text-primary);color:#fff}
+
+.pane{display:block;padding-top:14px}
+.pane + .pane{padding-top:22px}
+
+/* 商品详情数据驱动区块 */
+.prod{display:block;text-decoration:none;color:inherit}
+.prod__pic{border-radius:6px;overflow:hidden;background:#F2F3F5}
+.prod__name{margin-top:8px;font-size:13.5px;line-height:19px;color:#1A1A1A;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.prod__price{margin-top:5px;font-size:14px;font-weight:600;color:#1A1A1A}
+
+.intro p{font-size:13.5px;line-height:23px;color:#3C4148;margin-bottom:12px}
+.intro p:last-child{margin-bottom:0}
+.relgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 12px;margin-top:4px}
+.relgrid .prod{width:100%}
+.relgrid .prod__pic{width:100%;aspect-ratio:1/1}
+.relgrid .prod__pic img{width:100%;height:100%;object-fit:cover}
+.relmore{width:100%;height:44px;margin-top:20px;border:1px solid var(--text-primary);border-radius:6px;
+  background:none;font-size:15px;font-weight:500;font-family:inherit;cursor:pointer}
+
+/* 轻量反馈 */
+#__toast{position:fixed;left:50%;bottom:calc(120px + var(--native-tab) + env(safe-area-inset-bottom,0px));
+  transform:translate(-50%,8px);z-index:200;padding:10px 18px;border-radius:8px;
+  background:rgba(20,20,20,.9);color:#fff;font-size:13.5px;line-height:19px;
+  opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;max-width:80%;text-align:center}
+#__toast.on{opacity:1;transform:translate(-50%,0)}
+#__sheet{position:fixed;inset:0;z-index:190;display:none}
+#__sheet.on{display:block}
+#__sheet .mask{position:absolute;inset:0;background:rgba(0,0,0,.42)}
+#__sheet .panel{position:absolute;left:0;right:0;bottom:0;background:#fff;
+  border-radius:14px 14px 0 0;padding:18px var(--page-pad) calc(18px + var(--native-tab) + env(safe-area-inset-bottom,0px));
+  max-width:min(420px,100%);margin:0 auto}
+#__sheet h4{font-size:16px;font-weight:600;margin-bottom:14px}
+#__sheet .qty{display:flex;align-items:center;justify-content:space-between;
+  padding:10px 0;border-top:1px solid #F0F1F3}
+#__sheet .stepper{display:flex;align-items:center;gap:16px}
+#__sheet .stepper button{width:32px;height:32px;border:1px solid #E2E4E8;border-radius:6px;
+  background:#fff;font-size:18px;line-height:1;cursor:pointer;font-family:inherit}
+#__sheet .stepper span{min-width:22px;text-align:center;font-size:15px}
+#__sheet .ok{width:100%;height:44px;margin-top:16px;border:0;border-radius:6px;
+  background:var(--brand-red);color:#fff;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer}
+</style>
+<link rel="stylesheet" href="./demo/base.css?v=3">
+<link rel="stylesheet" href="./demo/fonts.css?v=1">
+</head>
+<body>
+<div class="app">
+
+  <div class="nav">
+    <button class="nav__back" aria-label="返回">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <span class="nav__brand">PXID</span>
+    <button class="nav__search" aria-label="搜索">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+    </button>
+  </div>
+
+    <div class="hero">
+    <div class="hero__track" id="heroTrack"></div>
+    <div class="hero__dots" id="heroDots"></div>
+  </div>
+
+  <div class="info">
+    <h1 class="info__title" id="pName"></h1>
+    <div class="tags" id="pTags"></div>
+    <div class="info__price" id="pPrice"></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab tab--on" data-pane="goods">商品</button>
+    <button class="tab" data-pane="detail">详情</button>
+    <button class="tab" data-pane="notice">须知</button>
+    <button class="tab" data-pane="more">更多</button>
+  </div>
+
+  <!-- ========== 商品 ========== -->
+  <div class="pane" id="pane-goods">
+
+
+    <div class="panel">
+      <div class="row">
+        <span class="row__left">尊享权益</span>
+        <span class="row__right"><span class="coupon">优惠券</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </span>
+      </div>
+      <div class="row">
+        <span class="row__left">选择</span>
+        <span class="row__right">数量
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </span>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section__title">商品详情</div>
+      <div class="brand-block">
+        <div class="brand-block__logo">PXID</div>
+        <h3 id="brandTitle"></h3>
+        <p id="brandDesc"></p>
+      </div>
+      <img class="desc-img" id="brandImg" alt="">
+    </div>
+
+  </div>
+
+  <!-- ========== 详情 ========== -->
+  <div class="pane" id="pane-detail">
+
+    <div class="section">
+      <div class="section__title" style="text-align:center">核心卖点</div>
+      <div class="feats" id="feats"></div>
+    </div>
+
+    <div class="section">
+      <div class="section__title">产品介绍</div>
+      <div class="intro" id="intro"></div>
+      <img class="desc-img" id="descImg" alt="">
+    </div>
+
+    <div class="section">
+      <div class="section__title">规格参数</div>
+      <table class="spec-table" id="specs"></table>
+    </div>
+
+  </div>
+
+  <!-- ========== 须知 ========== -->
+  <div class="pane" id="pane-notice">
+    <div class="notice">
+      <h3>车型适配</h3>
+      <ul><li>选购配件前请确认车型、车架版本及配件规格。</li></ul>
+
+      <h3>购买须知</h3>
+      <ul>
+        <li>关于规格：请以车辆及原装配件的型号为准。</li>
+        <li>关于图片：商品图展示部件外观及装车位置。</li>
+        <li>关于安装：制动部件建议由专业人员安装和检查。</li>
+      </ul>
+
+      <h3>发货须知</h3>
+      <ul>
+        <li>发货时间：本页面用于选购演示。</li>
+        <li>配送与服务范围请咨询正式商城。</li>
+      </ul>
+
+      <h3>验货须知</h3>
+      <ul>
+        <li>请您在收件时，与快递人员当面检查物品是否正确，商品是否完好。确认无误后，再行签收。</li>
+        <li>如发现商品与您购买的物品不符，或破损，请拒收并及时与商城客服联系。</li>
+      </ul>
+
+      <h3>包装须知</h3>
+      <ul><li>由于产品批次不同，包装存在差异性，请以实际收到的包装信息为准。</li></ul>
+
+      <h3>退换货须知</h3>
+      <ul>
+        <li>正式订单的售后规则以购买时的说明为准。</li>
+        <li>如需帮助，请从商品页进入服务咨询。</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ========== 更多 ========== -->
+  <div class="pane" id="pane-more">
+    <div class="section">
+      <div class="section__title">看了又看</div>
+      <div class="relgrid" id="relgrid"></div>
+      <button class="relmore" onclick="location.href='./shop-list.html?cat=all'">查看全部商品</button>
+    </div>
+  </div>
+
+  <div class="bar">
+    <button class="bar__icon">
+      <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+      <span>分享</span>
+    </button>
+    <button class="bar__icon">
+      <svg viewBox="0 0 24 24"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="2.5" y="13" width="4" height="6" rx="2"/><rect x="17.5" y="13" width="4" height="6" rx="2"/></svg>
+      <span>客服</span>
+    </button>
+    <button class="bar__icon">
+      <svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>
+      <span>收藏</span>
+    </button>
+    <button class="bar__btn bar__btn--cart">加入购物车</button>
+    <button class="bar__btn bar__btn--buy">立即购买</button>
+  </div>
+
+</div>
+
+
+<script src="./demo/products.js?v=1"></script>
+<script>/* 商品详情：按 id 渲染多图、卖点、介绍、参数、相关推荐 */
+(function(){
+  var id = (location.search.match(/[?&]id=([^&]+)/) || [])[1] || 'model-p6';
+  var P = window.PRODUCTS || {};
+  var p = P[id] || P['model-p6'];
+  if (!p) return;
+
+  var ICON = {
+    tire:   '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>',
+    wheel:  '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>',
+    shock:  '<path d="M8 4v4l4 3-4 3v6"/><path d="M16 4v4l-4 3 4 3v6"/>',
+    battery:'<rect x="2" y="7" width="16" height="10" rx="2"/><path d="M20 10v4"/><path d="M6 10v4M10 10v4"/>',
+    brake:  '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 4v3"/>',
+    bike:   '<circle cx="6" cy="17" r="3.5"/><circle cx="18" cy="17" r="3.5"/><path d="M9 17l3-7h4l2 7M8 10h5"/>',
+    fold:   '<path d="M4 8h6l4 8h6"/><path d="M14 4l4 4-4 4"/>',
+    weight: '<path d="M12 3l8 4v10l-8 4-8-4V7z"/><path d="M12 8v4"/>',
+    rack:   '<rect x="3" y="10" width="18" height="3" rx="1"/><path d="M6 13v5M18 13v5"/>',
+    motor:  '<circle cx="12" cy="12" r="8"/><path d="M12 4v4M8 12h8"/>',
+    range:  '<path d="M3 17l5-6 4 3 5-7"/><path d="M3 21h18"/>',
+    downhill:'<path d="M3 19l6-10 4 5 3-4 5 9z"/>',
+    screen: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>',
+    level:  '<path d="M4 18V9M10 18V5M16 18v-6M22 18v-9"/>',
+    water:  '<path d="M12 3s6 6.5 6 10a6 6 0 11-12 0c0-3.5 6-10 6-10z"/>',
+    soft:   '<path d="M4 14c4-6 12-6 16 0"/><path d="M4 18h16"/>',
+    metal:  '<path d="M12 3l8 4v10l-8 4-8-4V7z"/><path d="M4 7l8 4 8-4M12 11v10"/>',
+    gear:   '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+    lock:   '<rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/>',
+    shield: '<path d="M12 3l7 4v6c0 4-3 6.5-7 8-4-1.5-7-4-7-8V7z"/>',
+    grip:   '<path d="M4 8h16M4 12h16M4 16h10"/>',
+    light:  '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/>',
+    rotate: '<path d="M20 12a8 8 0 10-3 6.2"/><path d="M20 5v7h-7"/>',
+    box:    '<path d="M3 8l9-5 9 5-9 5z"/><path d="M3 8v8l9 5 9-5V8"/>',
+    cap:    '<path d="M4 14a8 8 0 0116 0"/><path d="M2 14h20"/>',
+    usb:    '<rect x="7" y="9" width="10" height="12" rx="2"/><path d="M12 9V3"/>',
+    wind:   '<path d="M3 8h10a3 3 0 100-6"/><path d="M3 14h14a3 3 0 110 6"/><path d="M3 11h7"/>',
+    touch:  '<path d="M9 11V5a2 2 0 114 0v6"/><path d="M13 11V9a2 2 0 114 0v7a5 5 0 01-5 5h-2a5 5 0 01-5-5v-3"/>',
+    strap:  '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    clock:  '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    user:   '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+    check:  '<path d="M4 12l5 5L20 6"/>',
+    tool:   '<path d="M14 6a4 4 0 105 5l-9 9-3-3z"/>',
+    peel:   '<path d="M6 4h12v12l-6 4-6-4z"/><path d="M6 4l6 4 6-4"/>',
+    seat:   '<path d="M3 12c4-4 14-4 18 0"/><path d="M5 12v6M19 12v6"/>',
+  };
+  function icon(k){ return ICON[k] || ICON.check; }
+
+  // ---- 主图轮播 ----
+  var track = document.getElementById('heroTrack');
+  var dots = document.getElementById('heroDots');
+  track.innerHTML = p.images.map(function(src, i){
+    return '<img src="' + src + '" alt="' + (i === 0 ? p.name : '') + '">';
+  }).join('');
+  dots.innerHTML = p.images.map(function(_, i){
+    return '<span class="hero__dot' + (i === 0 ? ' hero__dot--on' : '') + '"></span>';
+  }).join('');
+  var dotEls = [].slice.call(dots.children);
+  var ticking = false;
+  track.addEventListener('scroll', function(){
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function(){
+      var i = Math.round(track.scrollLeft / track.clientWidth);
+      dotEls.forEach(function(d, k){ d.classList.toggle('hero__dot--on', k === i); });
+      ticking = false;
+    });
+  }, { passive: true });
+
+  // ---- 标题 / 价格 / 标签 ----
+  document.getElementById('pName').textContent = p.name;
+  document.getElementById('pPrice').textContent = '¥ ' + p.price.toLocaleString('en-US');
+  document.getElementById('pTags').innerHTML = p.tags.map(function(t){
+    return '<span class="tag">' + t + '</span>';
+  }).join('');
+
+  // ---- 品牌块 ----
+  document.getElementById('brandTitle').textContent = p.name;
+  document.getElementById('brandDesc').textContent = p.intro[0];
+  document.getElementById('brandImg').src = p.images[1] || p.images[0];
+
+  // ---- 卖点 ----
+  document.getElementById('feats').innerHTML = p.highlights.map(function(h){
+    return '<div class="feat"><svg viewBox="0 0 24 24">' + icon(h.icon) + '</svg><span>' + h.label + '</span></div>';
+  }).join('');
+
+  // ---- 介绍 + 参数 ----
+  document.getElementById('intro').innerHTML = p.intro.map(function(t){
+    return '<p>' + t + '</p>';
+  }).join('');
+  document.getElementById('descImg').src = p.images[2] || p.images[0];
+  document.getElementById('specs').innerHTML = p.specs.map(function(r){
+    return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>';
+  }).join('');
+
+  // ---- 相关推荐 ----
+  document.getElementById('relgrid').innerHTML = p.related.map(function(rid){
+    var r = P[rid];
+    if (!r) return '';
+    return '<a class="prod" href="./shop-detail.html?id=' + rid + '">'
+      + '<div class="prod__pic"><img src="' + r.images[0] + '" alt=""></div>'
+      + '<div class="prod__name">' + r.name + '</div>'
+      + '<div class="prod__price">¥ ' + r.price.toLocaleString('en-US') + '</div></a>';
+  }).join('');
+
+  document.title = '品向智行 · ' + p.name;
+})();
+</script>
+<script>/* scroll-spy：四个 tab 跟随滚动自动高亮，点 tab 滚到对应区块 */
+(function(){
+  var tabs = [].slice.call(document.querySelectorAll('.tab'));
+  var panes = tabs.map(function(t){ return document.getElementById('pane-' + t.dataset.pane); });
+  if (!tabs.length || panes.some(function(p){ return !p; })) return;
+
+  var NAV_H = 56.4, BAR_H = 39, cur = -1, lock = 0;
+
+  function setActive(i){
+    if (i === cur) return;
+    cur = i;
+    tabs.forEach(function(t, k){ t.classList.toggle('tab--on', k === i); });
+  }
+
+  tabs.forEach(function(t, i){
+    t.addEventListener('click', function(e){
+      e.preventDefault();
+      var y = panes[i].getBoundingClientRect().top + window.scrollY - NAV_H - BAR_H + 1;
+      lock = Date.now() + 800;
+      setActive(i);
+      // 按钮拿到焦点时浏览器会自己把元素滚进视口，会把这次跳转覆盖掉 → 先 blur 再滚
+      t.blur();
+      requestAnimationFrame(function(){
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+      });
+    });
+  });
+
+  function onScroll(){
+    if (Date.now() < lock) return;
+    var line = window.scrollY + NAV_H + BAR_H + 8, idx = 0;
+    for (var k = 0; k < panes.length; k++){
+      if (panes[k].getBoundingClientRect().top + window.scrollY <= line) idx = k;
+    }
+    if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 8) idx = panes.length - 1;
+    setActive(idx);
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+})();
+</script>
+<script>/* 商品详情交互：toast / 数量 / 加购 / 收藏（不依赖登录） */
+(function(){
+  var KEY_CART = 'pxid_cart';
+  var KEY_FAV = 'pxid_fav';
+  var id = (location.search.match(/[?&]id=([^&]+)/) || [])[1] || 'model-p6';
+
+  function read(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e){ return d; } }
+  function write(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+
+  function toast(msg){
+    var t = document.getElementById('__toast');
+    if (!t) { t = document.createElement('div'); t.id = '__toast'; document.body.appendChild(t); }
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(t._h);
+    t._h = setTimeout(function(){ t.classList.remove('on'); }, 1800);
+  }
+
+  var qty = 1;
+  var sheet = document.createElement('div');
+  sheet.id = '__sheet';
+  sheet.innerHTML = '<div class="mask"></div><div class="panel"><h4>选择数量</h4>'
+    + '<div class="qty"><span>购买数量</span><span class="stepper">'
+    + '<button data-m>−</button><span data-n>1</span><button data-p>+</button></span></div>'
+    + '<button class="ok">确定</button></div>';
+  document.body.appendChild(sheet);
+
+  function openSheet(){ sheet.classList.add('on'); }
+  function closeSheet(){ sheet.classList.remove('on'); }
+  sheet.querySelector('.mask').addEventListener('click', closeSheet);
+  sheet.querySelector('.ok').addEventListener('click', function(){
+    closeSheet();
+    toast('已选择 ' + qty + ' 件');
+    var n = document.querySelector('.row:nth-child(2) .row__right');
+    if (n) n.innerHTML = '数量 ' + qty + ' <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M9 18l6-6-6-6"/></svg>';
+  });
+  sheet.querySelector('[data-m]').addEventListener('click', function(){
+    qty = Math.max(1, qty - 1); sheet.querySelector('[data-n]').textContent = qty;
+  });
+  sheet.querySelector('[data-p]').addEventListener('click', function(){
+    qty = Math.min(9, qty + 1); sheet.querySelector('[data-n]').textContent = qty;
+  });
+
+  // 底部按钮
+  var bar = document.querySelector('.bar');
+  var btns = bar ? bar.querySelectorAll('.bar__icon, .bar__btn') : [];
+  if (btns[0]) btns[0].addEventListener('click', function(){ toast('链接已复制，可分享给车友'); });
+  if (btns[1]) btns[1].addEventListener('click', function(){ toast('客服已接入，稍后回复（演示）'); });
+  if (btns[2]) {
+    var fav = read(KEY_FAV, []);
+    if (fav.indexOf(id) > -1) btns[2].classList.add('is-on');
+    btns[2].addEventListener('click', function(){
+      var list = read(KEY_FAV, []);
+      var i = list.indexOf(id);
+      if (i > -1) { list.splice(i, 1); btns[2].classList.remove('is-on'); toast('已取消收藏'); }
+      else { list.push(id); btns[2].classList.add('is-on'); toast('已加入收藏'); }
+      write(KEY_FAV, list);
+    });
+  }
+  if (btns[3]) btns[3].addEventListener('click', function(){
+    var cart = read(KEY_CART, {});
+    cart[id] = (cart[id] || 0) + qty;
+    write(KEY_CART, cart);
+    var total = Object.keys(cart).reduce(function(a, k){ return a + cart[k]; }, 0);
+    toast('已加入购物车，共 ' + total + ' 件');
+  });
+  if (btns[4]) btns[4].addEventListener('click', function(){ toast('已进入结算（演示，无需登录）'); });
+
+  // 权益行 / 数量行
+  var rows = document.querySelectorAll('.panel .row');
+  if (rows[0]) rows[0].addEventListener('click', function(){ toast('演示券：满 1000 减 100，已放入账户'); });
+  if (rows[1]) rows[1].addEventListener('click', openSheet);
+})();
+</script>
+<script src="./demo/fullscreen.js?v=2" defer></script>
+</body>
+</html>

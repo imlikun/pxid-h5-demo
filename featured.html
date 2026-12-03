@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>品向智行 · 精选</title>
+<style>
+:root{
+  --bg-page:#FFFFFF;
+  --text-primary:#010206;
+  --text-secondary:#8A8A8A;
+  --line-border:#EDEEF1;
+  --radius-md:6px;
+  --page-pad:22.4px;      /* 实测：卡片左边距 46px÷2.0576 */
+  --btn-pad:23.3px;       /* 实测：白色按钮左边距 48px */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','HarmonyOS Sans SC','Noto Sans CJK SC',sans-serif;
+  background:#E9EBEF;color:var(--text-primary);-webkit-font-smoothing:antialiased;
+}
+.app{position:relative;width:min(420px,100%);margin:0 auto;min-height:100vh;background:var(--bg-page);overflow-x:hidden}
+
+/* ============ Hero：实测高 560 ============ */
+.hero{position:relative;height:520px;overflow:hidden;background:#1B1B1B}
+.hero__slide{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;display:block;opacity:0;transition:opacity .45s ease;
+}
+.hero__slide--on{opacity:1}
+.hero__mask{
+  position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(0,0,0,.42) 0%,rgba(0,0,0,.06) 36%,rgba(0,0,0,.12) 55%,rgba(0,0,0,.62) 100%);
+}
+
+/* 搜索框：实测 top 49 / 373.4×46.7 / 左 23.3 */
+.hero__search{
+  position:absolute;
+  top:9px;left:var(--btn-pad);right:var(--btn-pad);height:46.7px;
+  display:flex;align-items:center;gap:8px;
+  border-radius:6px;
+  background:rgba(255,255,255,.16);
+  backdrop-filter:blur(6px);
+  padding:0 12px;
+  font-size:15px;color:rgba(255,255,255,.95);
+  z-index:3;
+}
+.hero__search svg{width:19px;height:19px;flex:none;color:rgba(255,255,255,.95)}
+
+/* Tab：两枚各宽 185，圆心 117.5 / 302.5（实测 116.4 / 301.4）*/
+.hero__tabs{
+  position:absolute;top:63px;left:0;right:0;
+  display:flex;justify-content:center;
+  z-index:3;
+}
+.hero__tab{
+  position:relative;
+  width:185px;height:39px;
+  background:none;border:none;padding:0;
+  font-size:17px;font-weight:400;color:rgba(255,255,255,.75);
+  font-family:inherit;cursor:pointer;
+}
+.hero__tab--on{color:#fff;font-weight:600}
+/* 下划线：实测 36.9×2.4，位于 y=141.9 */
+.hero__tab--on::after{
+  content:'';position:absolute;left:50%;transform:translateX(-50%);
+  bottom:0;width:36.9px;height:2.4px;border-radius:1.2px;background:#fff;
+}
+
+/* Hero 文案（逐项绝对定位，全部来自实测）*/
+.hero__title{
+  position:absolute;top:332px;left:0;right:0;
+  text-align:center;color:#fff;z-index:2;
+  font-size:23px;font-weight:600;line-height:1;
+}
+.hero__sub{
+  position:absolute;top:371px;left:0;right:0;
+  text-align:center;color:#fff;opacity:.95;z-index:2;
+  font-size:15px;font-weight:400;line-height:1;
+}
+.hero__btn{
+  position:absolute;top:421.3px;left:var(--btn-pad);right:var(--btn-pad);height:42.3px;
+  border:none;border-radius:6px;z-index:2;
+  background:#fff;color:#141414;
+  font-size:15px;font-weight:500;font-family:inherit;cursor:pointer;
+}
+/* 轮播点：实测中心 y=533.6，激活态 23.3×5.8 */
+.hero__dots{  position:absolute;top:490.7px;left:50%;transform:translateX(-50%);  display:flex;align-items:center;gap:9px;z-index:2;width:max-content}
+.hero__dot{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.6)}
+.hero__dot--on{width:23.3px;background:#fff}
+
+/* ============ 宫格：2 小 + 1 大（实测 184.1 宽 / 间距 7 / 高 121）============ */
+.quads{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:7px;
+  margin-top:22.4px;
+  padding:0 var(--page-pad);
+}
+.quad{
+  position:relative;
+  height:121px;
+  border-radius:6px;
+  overflow:hidden;
+  background:#1B1B1B;
+  cursor:pointer;
+}
+.quad--full{grid-column:1 / -1;height:121.5px}
+.quad img{width:100%;height:100%;object-fit:cover;display:block;opacity:.92}
+.quad__mask{
+  position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,.10) 60%);
+}
+.quad__label{
+  position:absolute;left:12px;top:11px;
+  color:#fff;font-size:16px;font-weight:600;line-height:1;
+}
+.quad__arrow{
+  position:absolute;left:12px;bottom:12px;
+  width:22px;height:22px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.75);
+  display:grid;place-items:center;color:#fff;
+}
+.quad__arrow svg{width:12px;height:12px}
+
+/* ============ 三个入口卡（实测 119 宽 / 间距 9.2）============ */
+.entries{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:9.2px;
+  margin-top:6.4px;
+  padding:0 var(--page-pad);
+}
+.entry{
+  position:relative;
+  height:132px;
+  border-radius:6px;
+  overflow:hidden;
+  background:#1B1B1B;
+  cursor:pointer;
+}
+.entry img{width:100%;height:100%;object-fit:cover;display:block;opacity:.9}
+.entry__mask{
+  position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(0,0,0,.05) 40%,rgba(0,0,0,.62) 100%);
+}
+.entry__label{
+  position:absolute;left:10px;bottom:10px;
+  color:#fff;font-size:14px;font-weight:600;line-height:1;
+}
+
+.featured-shelf{margin-top:30px;padding:0 var(--page-pad)}
+.featured-shelf__head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px}
+.featured-shelf__head h2{font-size:19px;font-weight:600;line-height:1.3}
+.featured-shelf__more{display:inline-flex;align-items:center;gap:3px;padding:5px 0;color:#535458;text-decoration:none;font-size:13px;white-space:nowrap}
+.featured-shelf__more svg{width:13px;height:13px}
+.featured-shelf__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:19px 13.6px}
+.featured-product{display:block;min-width:0;color:inherit;text-decoration:none}
+.featured-product:focus-visible,.featured-shelf__more:focus-visible{background:#eeeef1;outline-offset:4px;outline:2px solid #3c61d4}
+.featured-product .prod__pic{aspect-ratio:1;border-radius:var(--radius-md);overflow:hidden;background:#f2f3f5}
+.featured-product .prod__pic img{display:block;width:100%;height:100%;object-fit:cover}
+.featured-product .prod__name{margin-top:7px;font-size:14px;line-height:1.45}
+.featured-product .prod__price{margin-top:4px;font-size:14px;font-weight:600}
+.app{padding-bottom:calc(30px + 59px + env(safe-area-inset-bottom,0px))  /* 30 设计留白 + 59 原生 tab */}
+</style>
+<link rel="stylesheet" href="./demo/base.css?v=3">
+<link rel="stylesheet" href="./demo/fonts.css?v=1">
+</head>
+<body>
+<div class="app">
+
+  <!-- Hero -->
+  <section class="hero">
+    
+    <video class="hero__slide hero__slide--on" src="./assets/video/hero-r8.mp4" autoplay muted loop playsinline webkit-playsinline preload="auto"></video>
+    <img class="hero__slide" src="./assets/v2/hero/hero-02.jpg" alt="">
+    <img class="hero__slide" src="./assets/v2/hero/hero-04.jpg" alt="">
+    <img class="hero__slide" src="./assets/v2/hero/hero-05.jpg" alt="">
+    <img class="hero__slide" src="./assets/v2/hero/hero-08.jpg" alt="">
+    <video class="hero__slide" src="./assets/video/hero-r4.mp4" muted loop playsinline webkit-playsinline preload="auto"></video>
+    <div class="hero__mask"></div>
+
+    <div class="hero__search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+      <span>搜索装备</span>
+    </div>
+
+    <div class="hero__tabs">
+      <button class="hero__tab hero__tab--on">精选</button>
+      <button class="hero__tab">分类</button>
+    </div>
+
+    <div class="hero__title">冬季骑行装备</div>
+    <div class="hero__sub">通勤和林道都用得上的装备</div>
+    <button class="hero__btn">探索更多</button>
+
+    <div class="hero__dots">
+      <span class="hero__dot hero__dot--on"></span>
+      <span class="hero__dot"></span>
+      <span class="hero__dot"></span>
+      <span class="hero__dot"></span>
+      <span class="hero__dot"></span>
+      <span class="hero__dot"></span>
+    </div>
+  </section>
+
+  <!-- 宫格 -->
+  <div class="quads">
+    <div class="quad">
+      <img src="./assets/v2/w1.jpg" alt="">
+      <div class="quad__mask"></div>
+      <span class="quad__label">车辆配件</span>
+      <span class="quad__arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+    </div>
+    <div class="quad">
+      <img src="./assets/v2/w2.jpg" alt="">
+      <div class="quad__mask"></div>
+      <span class="quad__label">生活方式</span>
+      <span class="quad__arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+    </div>
+    <div class="quad quad--full">
+      <img src="./assets/v2/wfull.jpg" alt="">
+      <div class="quad__mask"></div>
+      <span class="quad__label">Mantis P6 配件</span>
+      <span class="quad__arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+    </div>
+  </div>
+
+  <!-- 三个入口卡 -->
+  <div class="entries">
+    <div class="entry">
+      <img src="./assets/v2/p6-wheel.jpg" alt="">
+      <div class="entry__mask"></div>
+      <span class="entry__label">本周上新</span>
+    </div>
+    <div class="entry">
+      <img src="./assets/v2/p5.jpg" alt="">
+      <div class="entry__mask"></div>
+      <span class="entry__label">热卖商品</span>
+    </div>
+    <div class="entry">
+      <img src="./assets/v2/pd-detail2.jpg" alt="">
+      <div class="entry__mask"></div>
+      <span class="entry__label">预约试骑</span>
+    </div>
+  </div>
+
+  <section class="featured-shelf" aria-labelledby="shelf-p6">
+    <div class="featured-shelf__head">
+      <h2 id="shelf-p6">Mantis P6 配件</h2>
+      <a class="featured-shelf__more" href="shop-list.html?cat=p6-parts">查看全部<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 4 4 4-4 4" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+    <div class="featured-shelf__grid" data-featured-products="p6-parts"></div>
+  </section>
+
+  <section class="featured-shelf" aria-labelledby="shelf-winter">
+    <div class="featured-shelf__head">
+      <h2 id="shelf-winter">冬季骑行装备</h2>
+      <a class="featured-shelf__more" href="shop-list.html?cat=winter">查看全部<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 4 4 4-4 4" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+    <div class="featured-shelf__grid" data-featured-products="winter"></div>
+  </section>
+
+  <section class="featured-shelf" aria-labelledby="shelf-gear">
+    <div class="featured-shelf__head">
+      <h2 id="shelf-gear">骑行周边</h2>
+      <a class="featured-shelf__more" href="shop-list.html?cat=gear">查看全部<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 4 4 4-4 4" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+    <div class="featured-shelf__grid" data-featured-products="gear"></div>
+  </section>
+
+  <section class="featured-shelf" aria-labelledby="shelf-models">
+    <div class="featured-shelf__head">
+      <h2 id="shelf-models">车型</h2>
+      <a class="featured-shelf__more" href="shop-list.html?cat=models">查看全部<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 4 4 4-4 4" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+    <div class="featured-shelf__grid" data-featured-products="models"></div>
+  </section>
+
+  <template id="featured-product">
+    <a class="featured-product">
+      <div class="prod__pic"><img alt="" loading="lazy" decoding="async" width="360" height="360"></div>
+      <div class="prod__name"></div>
+      <div class="prod__price"></div>
+    </a>
+  </template>
+
+</div>
+
+<script src="./demo/fullscreen.js?v=2" defer></script>
+<script src="./demo/app.js?v=11" defer></script>
+</body>
+</html>

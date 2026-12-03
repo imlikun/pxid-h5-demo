@@ -1,0 +1,2049 @@
+window.PXID_DATA = {
+  "posts": {
+    "fire-road": {
+      "title": "周末骑 P6 跑林道",
+      "author": "阿野",
+      "avatar": "./assets/v2/p01.png",
+      "official": false,
+      "text": "周末骑 Mantis P6 走了一段林道。过了碎石路，视野一下子打开，山谷全在脚下。",
+      "body": "这次从山脚铺装路出发，进林道之后一路都是碎石。前半段我跟在熟悉路线的车友后面，几次停下来拍照，最后在观景台歇了一会儿才下山。\n\n第一次来建议先和熟悉当地的车友结伴，出发前确认路况。",
+      "topic": "trail-guide",
+      "images": [
+        "./assets/v2/p6-ride.jpg",
+        "./assets/v2/p6-bike.jpg",
+        "./assets/v2/p6-wheel.jpg",
+        "./assets/v2/p6-display.jpg",
+        "./assets/v2/p6-shock.jpg",
+        "./assets/v2/p6-city.jpg"
+      ],
+      "views": "213",
+      "likes": 9,
+      "comments": [
+        [
+          "山边的鹿",
+          "照片里的山谷太漂亮了，第一次去的话，推荐从哪一段开始？"
+        ],
+        [
+          "阿野",
+          "可以先走山脚的铺装段，到观景台再折返。",
+          0
+        ]
+      ]
+    },
+    "new-colors": {
+      "title": "PXID P2 折叠电助力车新配色",
+      "author": "品向官方",
+      "avatar": "./assets/v2/av-brand.png",
+      "official": true,
+      "text": "来看看 PXID P2 的红色和亮绿色车架。配色、折叠状态和车架细节都在这一组图里。",
+      "body": "在普象发布的这组设计图，也展示了 P2 折叠后的样子。平时通勤，你会选红色还是亮绿色？\n\n配图：品向设计 / 普象。",
+      "topic": "my-pxid",
+      "images": [
+        "./assets/v2/p2-color-red.jpg",
+        "./assets/v2/p2-color-lime.jpg",
+        "./assets/v2/p2-folded.jpg",
+        "./assets/v2/p2-frame-detail.jpg"
+      ],
+      "views": "96",
+      "likes": 12,
+      "comments": [
+        [
+          "一程一景",
+          "亮绿色在路上很好认，我更喜欢红色车架和白色后段的搭配。"
+        ]
+      ]
+    },
+    "daily-commute": {
+      "title": "骑了两年的通勤感受",
+      "author": "老车主老周",
+      "avatar": "./assets/v2/p02.png",
+      "official": false,
+      "text": "骑了两年，电池衰减比预期小很多，日常通勤完全够用。",
+      "body": "这两年主要是上下班和周末买菜。我会在每次长骑前检查胎压和车灯，其他时候正常骑就行。想了解哪部分体验，可以留言聊聊。",
+      "topic": "my-pxid",
+      "images": [],
+      "views": "41",
+      "likes": 4,
+      "comments": [
+        [
+          "路书收藏家",
+          "平时也是拿来通勤，这种长期使用的分享很实用。"
+        ]
+      ]
+    },
+    "night-ride": {
+      "title": "沿江夜骑二十公里",
+      "author": "夜行组",
+      "avatar": "./assets/v2/p03.png",
+      "official": false,
+      "text": "今晚沿江 20 公里，风不大，路灯很亮。",
+      "body": "从江边入口汇合后一直往北，回来正好遇到蓝调时刻。我们在桥下休息了十分钟，返程走同一条沿江路。新手也可以把往返距离减半。",
+      "topic": "offroad-diary",
+      "images": [
+        "./assets/v2/g10.jpg",
+        "./assets/v2/g11.jpg",
+        "./assets/v2/g12.jpg"
+      ],
+      "views": "87",
+      "likes": 6,
+      "comments": [
+        [
+          "沿江骑友",
+          "我也常走这段，周末傍晚去看日落也很舒服。"
+        ]
+      ]
+    },
+    "custom-build": {
+      "title": "整车升级改装记录",
+      "author": "老张改装",
+      "avatar": "./assets/v2/p04.png",
+      "official": false,
+      "text": "整车升级完毕，这组照片留个纪念。",
+      "body": "这次优先把日常用得最多的灯架、坐垫和把套整理了一遍。照片按安装后的角度拍，方便对比车头和侧面的变化。",
+      "topic": "custom-builds",
+      "images": [
+        "./assets/v2/g14.jpg",
+        "./assets/v2/g15.jpg",
+        "./assets/v2/g16.jpg",
+        "./assets/v2/g17.jpg",
+        "./assets/v2/g18.jpg",
+        "./assets/v2/grid4.jpg",
+        "./assets/v2/grid7.jpg",
+        "./assets/v2/grid6.jpg",
+        "./assets/v2/grid8.jpg"
+      ],
+      "views": "402",
+      "likes": 0,
+      "comments": [
+        [
+          "小石骑行",
+          "升级后的前后对比很直观，想看看侧面细节。"
+        ]
+      ]
+    },
+    "winter-kit": {
+      "title": "冬季养护礼包",
+      "author": "品向福利官",
+      "avatar": "./assets/v2/av-brand-red.png",
+      "official": true,
+      "text": "冬季养护礼包已到账，全场配件可用。",
+      "body": "这篇是商城演示里的冬季养护礼包说明。你可以先去精选看看装备，也可以在这里交流冬天常用的养护用品。",
+      "topic": "very-pxid",
+      "images": [],
+      "views": "733",
+      "likes": 3,
+      "comments": []
+    },
+    "riverside-loop": {
+      "title": "沿江热身路线",
+      "author": "米粒",
+      "topic": "offroad-diary",
+      "avatar": "./assets/v2/p05.png",
+      "official": false,
+      "images": [
+        "./assets/v2/n01.jpg",
+        "./assets/v2/n02.jpg"
+      ],
+      "text": "工作日下班可以骑的沿江小环线，桥下有补水点，想提早结束也可以原路返回。",
+      "body": "刚开始练距离时我会在桥下休息，回程再绕到江边看夜景。",
+      "views": "128",
+      "likes": 7,
+      "comments": [
+        [
+          "骑行同好",
+          "周末人少的时候也想试一下。"
+        ]
+      ]
+    },
+    "mountain-packing": {
+      "title": "第一次跑山前，我带了这几样",
+      "author": "品向官方",
+      "topic": "trail-guide",
+      "avatar": "./assets/v2/av-brand.png",
+      "official": true,
+      "images": [
+        "./assets/v2/n03.jpg",
+        "./assets/v2/g13.jpg"
+      ],
+      "text": "我们几个把出发前用得上的东西整理了一张清单：水、手套、备用车灯和简易工具。",
+      "body": "这次约在山脚集合，大家互相看了灯和胎压再出发。开始的一段是平路，适合热身。",
+      "views": "128",
+      "likes": 7,
+      "comments": [
+        [
+          "骑行同好",
+          "这份清单先收藏了。"
+        ]
+      ]
+    },
+    "ride-checkin": {
+      "title": "骑行节集合照",
+      "author": "品向官方",
+      "topic": "ride-festival",
+      "avatar": "./assets/v2/av-brand.png",
+      "official": true,
+      "images": [
+        "./assets/v2/act1.jpg",
+        "./assets/v2/act2.jpg"
+      ],
+      "text": "发车前大家在集合点拍了一张合照，回来的时候又在老地方聊了半小时。",
+      "body": "有同行的车友可以留言，说说你最喜欢哪段风景。",
+      "views": "128",
+      "likes": 7,
+      "comments": [
+        [
+          "骑行同好",
+          "第一张照片里找到我了！"
+        ]
+      ]
+    },
+    "first-bike-photo": {
+      "title": "新车到手后的第一张照片",
+      "author": "小陆",
+      "topic": "first-bike",
+      "avatar": "./assets/v2/p06.png",
+      "official": false,
+      "images": [
+        "./assets/v2/n04.jpg",
+        "./assets/v2/n05.jpg"
+      ],
+      "text": "出店以后没有直接回家，绕去熟悉的路边拍了一张。下周想把附近的河边路线骑完。",
+      "body": "拍照的时候天已经快黑了，开灯后反倒更喜欢这个角度。",
+      "views": "128",
+      "likes": 7,
+      "comments": [
+        [
+          "骑行同好",
+          "恭喜提车，等你发第一条路书。"
+        ]
+      ]
+    },
+    "handlebar-setup": {
+      "title": "把灯和码表放到顺手的位置",
+      "author": "路书收藏家",
+      "topic": "my-build",
+      "avatar": "./assets/v2/p07.png",
+      "official": false,
+      "images": [
+        "./assets/v2/g6.jpg",
+        "./assets/v2/g7.jpg"
+      ],
+      "text": "把码表往车把中间挪一点，灯架重新理了角度，车头终于清爽了。",
+      "body": "固定之后先在平路上试了一圈，确认转弯时线不会被拉到。",
+      "views": "128",
+      "likes": 7,
+      "comments": [
+        [
+          "骑行同好",
+          "这个角度比原来好取多了。"
+        ]
+      ]
+    },
+    "starter-loop": {
+      "title": "新手第一次林道，选了能折返的小环线",
+      "author": "慢一点也到",
+      "topic": "first-offroad",
+      "avatar": "./assets/v2/p08.png",
+      "official": false,
+      "images": [
+        "./assets/v2/grid3.jpg",
+        "./assets/v2/grid5.jpg"
+      ],
+      "text": "第一次跑林道，找了两位有经验的车友带。去程慢慢走，遇到碎石多的地方就下来推，观景台休息后原路返回。",
+      "body": "下次想试试更长一点的路线，有同样在练的车友可以约。",
+      "views": "128",
+      "likes": 7,
+      "comments": [
+        [
+          "骑行同好",
+          "新手同感，路线能折返太重要了。"
+        ]
+      ]
+    }
+  },
+  "topics": {
+    "my-pxid": [
+      "我的品向",
+      301,
+      "topic1",
+      "从提车第一天到每天通勤，聊聊你和品向的骑行故事。",
+      [
+        "new-colors",
+        "daily-commute"
+      ]
+    ],
+    "offroad-diary": [
+      "越野日记",
+      69,
+      "topic2",
+      "记录走过的路线、途中看到的风景，以及下次还想重走的那一段。",
+      [
+        "night-ride",
+        "riverside-loop"
+      ]
+    ],
+    "mountain-ride": [
+      "山野穿越",
+      72,
+      "topic3",
+      "从城市到山野，带话题晒出你的路线、路况和装备。",
+      [
+        "fire-road",
+        "mountain-packing"
+      ]
+    ],
+    "ride-festival": [
+      "2026 品向骑行节",
+      73,
+      "topic4",
+      "骑行节的集合、路线和照片都在这里。分享你最想一起骑的路。",
+      [
+        "ride-checkin",
+        "riverside-loop"
+      ]
+    ],
+    "first-bike": [
+      "提车仪式",
+      319,
+      "topic5",
+      "晒出和新车的第一张合照，聊聊准备骑去哪里。",
+      [
+        "first-bike-photo",
+        "new-colors"
+      ]
+    ],
+    "custom-builds": [
+      "改装实录",
+      98,
+      "topic6",
+      "从一处小调整到整车升级，记录每一次改装的取舍。",
+      [
+        "custom-build",
+        "handlebar-setup"
+      ]
+    ],
+    "very-pxid": [
+      "这很品向",
+      297,
+      "topic7",
+      "分享那些一看就知道是你的骑行瞬间。",
+      [
+        "winter-kit",
+        "first-bike-photo"
+      ]
+    ],
+    "first-ride": [
+      "新手求带",
+      223,
+      "topic8",
+      "第一次集合骑行，可以在这里问路线、约同伴。",
+      [
+        "starter-loop",
+        "mountain-packing"
+      ]
+    ],
+    "trail-guide": [
+      "山野穿越指南",
+      72,
+      "topic3",
+      "找一条适合自己的路线。分享路况、集合点和能中途折返的地方。",
+      [
+        "fire-road",
+        "mountain-packing"
+      ]
+    ],
+    "my-build": [
+      "我的改装实录",
+      98,
+      "topic6",
+      "看看车友都动了哪里，分享你用得最顺手的一件装备。",
+      [
+        "custom-build",
+        "handlebar-setup"
+      ]
+    ],
+    "first-offroad": [
+      "新手第一次越野",
+      223,
+      "topic8",
+      "第一次离开铺装路，从选路线和找同伴开始。",
+      [
+        "starter-loop",
+        "fire-road"
+      ]
+    ]
+  },
+  "imageSizes": {
+    "./assets/v2/grid1.jpg": [
+      244,
+      244
+    ],
+    "./assets/v2/grid2.jpg": [
+      244,
+      244
+    ],
+    "./assets/v2/grid3.jpg": [
+      244,
+      244
+    ],
+    "./assets/v2/grid4.jpg": [
+      244,
+      244
+    ],
+    "./assets/v2/grid5.jpg": [
+      244,
+      244
+    ],
+    "./assets/v2/grid6.jpg": [
+      244,
+      244
+    ],
+    "./assets/v2/grid7.jpg": [
+      244,
+      244
+    ],
+    "./assets/v2/g3.jpg": [
+      244,
+      244
+    ],
+    "./assets/v2/g4.jpg": [
+      244,
+      244
+    ],
+    "./assets/v2/g5.jpg": [
+      244,
+      244
+    ],
+    "./assets/v2/g10.jpg": [
+      244,
+      244
+    ],
+    "./assets/v2/g11.jpg": [
+      244,
+      244
+    ],
+    "./assets/v2/g12.jpg": [
+      244,
+      244
+    ],
+    "./assets/v2/g14.jpg": [
+      244,
+      244
+    ],
+    "./assets/v2/g15.jpg": [
+      244,
+      244
+    ],
+    "./assets/v2/g16.jpg": [
+      244,
+      244
+    ],
+    "./assets/v2/g17.jpg": [
+      244,
+      244
+    ],
+    "./assets/v2/g18.jpg": [
+      244,
+      244
+    ],
+    "./assets/v2/grid8.jpg": [
+      244,
+      244
+    ],
+    "./assets/v2/g13.jpg": [
+      244,
+      244
+    ],
+    "./assets/v2/act1.jpg": [
+      360,
+      481
+    ],
+    "./assets/v2/act2.jpg": [
+      360,
+      481
+    ],
+    "./assets/v2/g6.jpg": [
+      244,
+      244
+    ],
+    "./assets/v2/g7.jpg": [
+      244,
+      244
+    ],
+    "./assets/v2/p6-ride.jpg": [
+      1080,
+      866
+    ],
+    "./assets/v2/p6-bike.jpg": [
+      933,
+      811
+    ],
+    "./assets/v2/p6-wheel.jpg": [
+      1080,
+      506
+    ],
+    "./assets/v2/p6-display.jpg": [
+      700,
+      700
+    ],
+    "./assets/v2/p6-shock.jpg": [
+      1080,
+      506
+    ],
+    "./assets/v2/p6-city.jpg": [
+      510,
+      286
+    ],
+    "./assets/v2/p2-color-red.jpg": [
+      1200,
+      675
+    ],
+    "./assets/v2/p2-color-lime.jpg": [
+      1200,
+      675
+    ],
+    "./assets/v2/p2-folded.jpg": [
+      1200,
+      675
+    ],
+    "./assets/v2/p2-frame-detail.jpg": [
+      1200,
+      675
+    ],
+    "./assets/v2/av-wheel.jpg": {
+      "w": 96,
+      "h": 96
+    },
+    "./assets/v2/a06.jpg": {
+      "w": 96,
+      "h": 96
+    },
+    "./assets/v2/a10.jpg": {
+      "w": 96,
+      "h": 96
+    },
+    "./assets/v2/n03.jpg": {
+      "w": 244,
+      "h": 244
+    },
+    "./assets/v2/av-road.jpg": {
+      "w": 96,
+      "h": 96
+    },
+    "./assets/v2/av-brand-red.png": {
+      "w": 96,
+      "h": 96
+    },
+    "./assets/v2/av-night.jpg": {
+      "w": 96,
+      "h": 96
+    },
+    "./assets/v2/n05.jpg": {
+      "w": 244,
+      "h": 244
+    },
+    "./assets/v2/av-brand.png": {
+      "w": 96,
+      "h": 96
+    },
+    "./assets/v2/n04.jpg": {
+      "w": 244,
+      "h": 244
+    },
+    "./assets/v2/b02.jpg": {
+      "w": 96,
+      "h": 96
+    },
+    "./assets/v2/n06.jpg": {
+      "w": 244,
+      "h": 244
+    },
+    "./assets/v2/n02.jpg": {
+      "w": 244,
+      "h": 244
+    },
+    "./assets/v2/n01.jpg": {
+      "w": 244,
+      "h": 244
+    },
+    "./assets/v2/a01.jpg": {
+      "w": 96,
+      "h": 96
+    },
+    "./assets/v2/a09.jpg": {
+      "w": 96,
+      "h": 96
+    },
+    "./assets/v2/p03.png": {
+      "w": 160,
+      "h": 160
+    },
+    "./assets/v2/p01.png": {
+      "w": 160,
+      "h": 160
+    },
+    "./assets/v2/p08.png": {
+      "w": 160,
+      "h": 160
+    },
+    "./assets/v2/p06.png": {
+      "w": 160,
+      "h": 160
+    },
+    "./assets/v2/p07.png": {
+      "w": 160,
+      "h": 160
+    },
+    "./assets/v2/p04.png": {
+      "w": 160,
+      "h": 160
+    },
+    "./assets/v2/p02.png": {
+      "w": 160,
+      "h": 160
+    },
+    "./assets/v2/p05.png": {
+      "w": 160,
+      "h": 160
+    },
+    "./assets/v2/city-stand.jpg": {
+      "w": 420,
+      "h": 420
+    },
+    "./assets/v2/keys.jpg": {
+      "w": 420,
+      "h": 420
+    },
+    "./assets/v2/decal.jpg": {
+      "w": 420,
+      "h": 420
+    },
+    "./assets/v2/bottle.jpg": {
+      "w": 420,
+      "h": 420
+    }
+  }
+};
+
+(() => {
+  'use strict';
+
+  const prefix = 'pxid-h5-demo.v1.';
+  const memory = new Map();
+  const params = new URLSearchParams(location.search);
+  const page = location.pathname.split('/').pop().replace(/\.html$/, '');
+  const one = (selector, root = document) => root.querySelector(selector);
+  const all = (selector, root = document) => [...root.querySelectorAll(selector)];
+
+  function element(tag, cssClass, content) {
+    const node = document.createElement(tag);
+    if (cssClass) node.className = cssClass;
+    if (content != null) node.textContent = content;
+    return node;
+  }
+
+  function button(label, action, cssClass = 'demo-button') {
+    const node = element('button', cssClass, label);
+    node.type = 'button';
+    node.addEventListener('click', action);
+    return node;
+  }
+
+  function read(key, fallback) {
+    try {
+      const value = localStorage.getItem(prefix + key);
+      if (value !== null) return JSON.parse(value);
+    } catch {}
+    return memory.has(key) ? memory.get(key) : fallback;
+  }
+
+  function write(key, value) {
+    memory.set(key, value);
+    try { localStorage.setItem(prefix + key, JSON.stringify(value)); } catch {}
+  }
+
+  function url(path, values = {}, hash = '') {
+    const query = new URLSearchParams();
+    Object.entries(values).forEach(([key, value]) => {
+      if (value != null && value !== '') query.set(key, value);
+    });
+    const search = query.toString();
+    return path + (search ? '?' + search : '') + (hash ? '#' + hash : '');
+  }
+
+  function go(path) { location.assign(path); }
+
+  function setQuery(key, value) {
+    const current = new URL(location.href);
+    if (value) current.searchParams.set(key, value);
+    else current.searchParams.delete(key);
+    history.replaceState(history.state, '', current);
+  }
+
+  function back(fallback) {
+    if (document.referrer && history.length > 1) {
+      const base = new URL('.', location.href);
+      const previous = new URL(document.referrer);
+      if (previous.origin === base.origin && previous.pathname.startsWith(base.pathname)) {
+        history.back();
+        return;
+      }
+    }
+    go(fallback);
+  }
+
+  function activate(nodes, action) {
+    const list = typeof nodes === 'string' ? all(nodes) : Array.isArray(nodes) ? nodes : [nodes];
+    list.filter(Boolean).forEach((node, index) => {
+      if (!node.matches('button, a, input')) {
+        node.classList.add('demo-clickable');
+        node.tabIndex = 0;
+        if (!node.matches('article, li')) node.setAttribute('role', 'button');
+        node.addEventListener('keydown', event => {
+          if (event.target === node && ['Enter', ' '].includes(event.key)) {
+            event.preventDefault();
+            action(node, index, event);
+          }
+        });
+      }
+      node.addEventListener('click', event => action(node, index, event));
+    });
+  }
+
+  function bindBack(fallback) {
+    activate('[aria-label="返回"], [aria-label="关闭"]', () => back(fallback));
+  }
+
+  let toastTimer;
+  function toast(message) {
+    let note = one('.demo-toast');
+    if (!note) {
+      note = element('div', 'demo-toast');
+      note.setAttribute('role', 'status');
+      document.body.append(note);
+    }
+    note.textContent = message;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { note.hidden = true; }, 2300);
+    note.hidden = false;
+  }
+
+  function dialog(title, content, extraClass = '') {
+    const dialog = element('dialog', 'demo-dialog ' + extraClass);
+    const panel = element('div', 'demo-dialog__panel');
+    const head = element('div', 'demo-dialog__head');
+    const heading = element('h2', '', title);
+    const close = button('关闭', () => dialog.close(), 'demo-dialog__close');
+    head.append(heading, close);
+    panel.append(head, content);
+    dialog.append(panel);
+    dialog.setAttribute('aria-label', title);
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) dialog.close();
+    });
+    const viewport = window.visualViewport;
+    const followKeyboard = () => {
+      if (!viewport) return;
+      const covered = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+      dialog.style.setProperty('--demo-keyboard', covered + 'px');
+    };
+    if (viewport && one('textarea', content)) {
+      viewport.addEventListener('resize', followKeyboard);
+      viewport.addEventListener('scroll', followKeyboard);
+    }
+    dialog.addEventListener('close', () => {
+      viewport?.removeEventListener('resize', followKeyboard);
+      viewport?.removeEventListener('scroll', followKeyboard);
+      dialog.remove();
+    }, { once: true });
+    document.body.append(dialog);
+    dialog.showModal();
+    return dialog;
+  }
+
+  async function share(path, title) {
+    const address = new URL(path, location.href).href;
+    const body = element('div', 'demo-share');
+    const field = element('input', 'demo-field');
+    field.value = address;
+    field.readOnly = true;
+    field.setAttribute('aria-label', '分享链接');
+    const copy = button('复制链接', async () => {
+      try {
+        await navigator.clipboard.writeText(address);
+      } catch {
+        field.select();
+        let copied = false;
+        try { copied = document.execCommand('copy'); } catch {}
+        if (!copied) {
+          copy.textContent = '请长按或手动复制';
+          return;
+        }
+      }
+      sheet.close();
+      toast('链接已复制');
+    });
+    body.append(field, copy);
+    if (navigator.share && location.protocol !== 'file:') {
+      body.append(button('系统分享', async () => {
+        try {
+          await navigator.share({ title, url: address });
+          sheet.close();
+        } catch (error) {
+          if (error.name !== 'AbortError') field.select();
+        }
+      }, 'demo-button demo-button--light'));
+    }
+    const sheet = dialog('分享', body);
+  }
+
+  function gallery(images, start) {
+    if (!images.length) return;
+    const body = element('div', 'demo-gallery');
+    const image = element('img');
+    const controls = element('div', 'demo-gallery__nav');
+    const status = element('span');
+    const previous = button('上一张', () => move(-1), 'demo-button demo-button--light');
+    const next = button('下一张', () => move(1), 'demo-button demo-button--light');
+    let index = start;
+    function move(delta) {
+      index = (index + delta + images.length) % images.length;
+      image.src = images[index];
+      image.alt = '图片 ' + (index + 1);
+      status.textContent = (index + 1) + ' / ' + images.length;
+    }
+    move(0);
+    controls.append(previous, status, next);
+    controls.hidden = images.length < 2;
+    body.append(image, controls);
+    const sheet = dialog('查看图片', body, 'demo-dialog--image');
+    sheet.addEventListener('keydown', event => {
+      if (event.key === 'ArrowLeft') move(-1);
+      if (event.key === 'ArrowRight') move(1);
+    });
+    let startX;
+    image.addEventListener('touchstart', event => { startX = event.touches[0].clientX; }, { passive: true });
+    image.addEventListener('touchend', event => {
+      const change = event.changedTouches[0].clientX - startX;
+      if (Math.abs(change) > 35) move(change < 0 ? 1 : -1);
+    });
+  }
+
+  function choose(title, rows, apply) {
+    const body = element('div', 'demo-options');
+    rows.forEach(([key, label]) => {
+      body.append(button(label, () => {
+        sheet.close();
+        apply(key, label);
+      }, 'demo-option'));
+    });
+    const sheet = dialog(title, body);
+    return sheet;
+  }
+
+  function setupScrollRestore() {
+    const storageKey = () => prefix + 'scroll.' + location.pathname + location.search;
+    window.addEventListener('pagehide', () => {
+      try { sessionStorage.setItem(storageKey(), String(scrollY)); } catch {}
+    });
+    const nav = performance.getEntriesByType('navigation')[0];
+    if (nav?.type !== 'back_forward' || location.hash) return;
+    try {
+      const top = Number(sessionStorage.getItem(storageKey()));
+      if (top) requestAnimationFrame(() => scrollTo(0, top));
+    } catch {}
+  }
+
+  setupScrollRestore();
+  window.PX = { one, all, element, button, read, write, page, params, url, go, setQuery, back, activate, bindBack, toast, dialog, share, gallery, choose };
+})();
+
+(() => {
+  'use strict';
+
+  const px = window.PX;
+  const { one, all, element, button, read, write, page, params, url, go, activate, bindBack, toast, dialog, share, gallery, choose } = px;
+  const { posts, topics, imageSizes } = window.PXID_DATA;
+  document.body.dataset.demoPage = page;
+
+  const localPosts = () => read('published', {});
+  function findPost(id) {
+    if (Object.hasOwn(posts, id)) return posts[id];
+    const stored = localPosts();
+    return Object.hasOwn(stored, id) ? stored[id] : null;
+  }
+  const postURL = (id, topic, comments = false) => url(
+    id === 'mountain-packing' ? 'article-detail.html' : 'post-detail.html',
+    { id, topic }, comments ? 'comments' : ''
+  );
+  const topicURL = id => url('topic-detail.html', { id });
+  const moneyPage = 'featured.html';
+  const state = id => read('post.' + id, { liked: false, saved: false, comments: [] });
+
+  function allComments(post, id) {
+    const seeded = post.comments.map(([author, text, parent], index) => ({
+      id: 'seed-' + index,
+      author, text,
+      parent: parent == null ? null : 'seed-' + parent,
+      time: index === 0 ? '昨天' : '今天',
+    }));
+    return [...seeded, ...state(id).comments];
+  }
+
+  function syncCards() {
+    all('[data-post]').forEach(card => {
+      const id = card.dataset.post;
+      const post = findPost(id);
+      const actions = all('.pc__act', card);
+      const current = state(id);
+      const count = allComments(post, id).length;
+      one('span', actions[2]).textContent = count || '评论';
+      one('span', actions[3]).textContent = post.likes + Number(current.liked) || '点赞';
+      actions[3].classList.toggle('demo-active', current.liked);
+      actions[3].setAttribute('aria-pressed', String(current.liked));
+    });
+  }
+
+  function wireCards(root = document, topic) {
+    all('[data-post]', root).forEach(card => {
+      const id = card.dataset.post;
+      const post = findPost(id);
+      activate(card, (node, index, event) => {
+        if (event.target.closest('a, button')) return;
+        go(postURL(id, topic));
+      });
+      card.setAttribute('aria-label', post.title);
+      const tag = one('.pc__topic', card);
+      if (tag && post.topic) {
+        const link = element('a', '', tag.textContent);
+        link.href = topicURL(post.topic);
+        link.style.color = 'inherit';
+        link.style.textDecoration = 'none';
+        tag.replaceChildren(link);
+      }
+      const actions = all('.pc__act', card);
+      ['分享', '浏览量', '评论', '点赞'].forEach((label, index) => actions[index].setAttribute('aria-label', label));
+      actions[0].onclick = () => share(postURL(id), post.title);
+      actions[1].onclick = () => go(postURL(id, topic));
+      actions[2].onclick = () => go(postURL(id, topic, true));
+      actions[3].onclick = () => {
+        const latest = state(id);
+        write('post.' + id, { ...latest, liked: !latest.liked });
+        syncCards();
+      };
+      const coupon = one('.coupon__btn', card);
+      if (coupon) {
+        const paint = () => {
+          coupon.disabled = read('winter-coupon', false);
+          coupon.textContent = coupon.disabled ? '已领取' : '立即领取';
+        };
+        coupon.onclick = () => {
+          write('winter-coupon', true);
+          paint();
+          toast('演示优惠券已领取');
+        };
+        paint();
+      }
+    });
+    syncCards();
+  }
+
+  function recommendationCarousel(slides) {
+    const hero = one('.hero');
+    const dots = all('.hero__dot', hero);
+    let picture = one('.hero__img--on', hero);
+    let buffer = one('.hero__img--buffer', hero);
+    const title = one('.hero__title', hero);
+    const subtitle = one('.hero__sub', hero);
+    const cta = one('.hero__btn', hero);
+    const pause = one('.hero__pause', hero);
+    if (!buffer || !pause) return;
+    const copy = [title, subtitle, cta];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const enter = 'cubic-bezier(.22,1,.36,1)';
+    let current = 0;
+    let timer;
+    let pending;
+    let playingTransition = false;
+    let inView = false;
+    let paused = false;
+    let touching = false;
+
+    function paint(index) {
+      const [, heading, subheading, label, action] = slides[index];
+      current = index;
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('hero__dot--on', i === index);
+        dot.setAttribute('aria-current', String(i === index));
+      });
+      title.textContent = heading;
+      subtitle.textContent = subheading;
+      cta.textContent = label;
+      cta.onclick = action;
+    }
+
+    async function swap(index, instant) {
+      if (index === current) return;
+      const source = './assets/v2/' + slides[index][0] + '.jpg';
+      buffer.src = source;
+      try { await buffer.decode(); } catch { return; }
+      picture.style.zIndex = '0';
+      buffer.style.zIndex = '1';
+      buffer.classList.add('hero__img--on');
+      if (instant || reduce.matches) paint(index);
+      else {
+        const distance = (index - current + slides.length) % slides.length;
+        const direction = distance <= slides.length / 2 ? 1 : -1;
+        const incoming = buffer.animate([{opacity:0},{opacity:1}], {duration:660,easing:enter});
+        const exit = copy.map(node => node.animate([
+          {opacity:1,transform:'translateX(0)'},
+          {opacity:0,transform:'translateX(' + (-direction * 8) + 'px)'},
+        ], {duration:180,easing:'cubic-bezier(.4,0,.64,1)',fill:'forwards'}));
+        await Promise.all(exit.map(animation => animation.finished));
+        paint(index);
+        exit.forEach(animation => animation.cancel());
+        const entry = copy.map((node, i) => node.animate([
+          {opacity:0,transform:'translateX(' + (direction * 9) + 'px)'},
+          {opacity:1,transform:'translateX(0)'},
+        ], {duration:350,delay:i * 30,easing:enter,fill:'backwards'}));
+        await Promise.all([incoming.finished, ...entry.map(animation => animation.finished)]);
+      }
+      picture.classList.remove('hero__img--on');
+      [picture, buffer] = [buffer, picture];
+    }
+
+    function schedule() {
+      clearTimeout(timer);
+      const focus = document.activeElement;
+      if (paused || reduce.matches || !inView || document.hidden || touching || playingTransition ||
+          (focus !== pause && hero.contains(focus))) return;
+      timer = setTimeout(() => show(current + 1), 4400);
+    }
+
+    async function show(index, instant = false) {
+      clearTimeout(timer);
+      pending = {index:(index + slides.length) % slides.length, instant};
+      if (playingTransition) return;
+      playingTransition = true;
+      while (pending) {
+        const next = pending;
+        pending = null;
+        await swap(next.index, next.instant);
+      }
+      playingTransition = false;
+      schedule();
+    }
+
+    function updatePause() {
+      pause.hidden = reduce.matches;
+      pause.dataset.paused = String(paused);
+      pause.setAttribute('aria-label', paused ? '继续轮播' : '暂停轮播');
+      schedule();
+    }
+
+    pause.onclick = () => {
+      paused = !paused;
+      updatePause();
+    };
+    dots.forEach((dot, index) => {
+      dot.setAttribute('aria-label', '第 ' + (index + 1) + ' 张');
+      activate(dot, (node, i, event) => show(index, event.type === 'keydown'));
+    });
+    let startX;
+    let startY;
+    hero.addEventListener('touchstart', event => {
+      touching = true;
+      ({ clientX: startX, clientY: startY } = event.touches[0]);
+      schedule();
+    }, { passive: true });
+    hero.addEventListener('touchend', event => {
+      touching = false;
+      const { clientX, clientY } = event.changedTouches[0];
+      const dx = clientX - startX;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(clientY - startY) * 1.3) show(current + (dx < 0 ? 1 : -1));
+      else schedule();
+    }, { passive:true });
+    hero.addEventListener('touchcancel', () => { touching = false; schedule(); });
+    hero.addEventListener('focusin', schedule);
+    hero.addEventListener('focusout', () => queueMicrotask(schedule));
+    document.addEventListener('visibilitychange', schedule);
+    window.addEventListener('pageshow', schedule);
+    reduce.addEventListener('change', updatePause);
+    new IntersectionObserver(([entry]) => {
+      inView = entry.intersectionRatio >= .35;
+      schedule();
+    }, {threshold:.35}).observe(hero);
+    paint(0);
+    updatePause();
+  }
+
+  function bookRide() {
+    const body = element('div', 'demo-options');
+    const model = element('select', 'demo-field');
+    model.setAttribute('aria-label', '试骑车型');
+    ['Mantis P6 · 山野路线', '城市通勤试骑'].forEach(text => model.append(element('option', '', text)));
+    const slot = element('select', 'demo-field');
+    slot.setAttribute('aria-label', '试骑时段');
+    ['上午 10:00', '下午 14:00', '下午 16:00'].forEach(text => slot.append(element('option', '', text)));
+    body.append(model, slot, button('确认演示预约', () => {
+      sheet.close();
+      toast('已记录 ' + model.value + ' · ' + slot.value);
+    }));
+    const sheet = dialog('预约试骑', body);
+  }
+
+  function recommend() {
+    activate(all('.nav__tab').slice(1), (node, i) => go(['community.html', 'activity.html'][i]));
+    activate('.topics__head', () => go('topics.html'));
+    activate('.topics__row', node => go(topicURL(node.dataset.topic)));
+    activate('.quick4__item', (node, i) => {
+      if (i === 0) bookRide();
+      if (i === 1) choose('选择车型', [['p6-fat', 'P6 胖胎'], ['p6-city', '城市通勤']], id => go(url('shop-category.html', { cat: id })));
+      if (i === 2) choose('了解车型', [['p6-fat', 'P6 胖胎'], ['p6-city', '城市通勤']], id => go(url('shop-category.html', { cat: id })));
+      if (i === 3) go(moneyPage);
+    });
+    const slides = [
+      ['p6-ride', '周末骑去山野', '和骑友发现新路线', '查看路线', () => go(topicURL('trail-guide'))],
+      ['p2-color-red', 'PXID P2 新配色', '红色还是亮绿色？', '查看动态', () => go(postURL('new-colors'))],
+      ['topic-hero', '山野穿越指南', '看看车友分享的路线', '查看话题', () => go(topicURL('trail-guide'))],
+      ['act1', '周末一起骑', '找到下一次出发', '浏览活动', () => go('activity.html')],
+      ['grid1', '把路线分享出来', '沿途风景值得记录', '查看动态', () => go(postURL('fire-road'))],
+      ['cat-hero', '冬季装备上新', '为下一段路做好准备', '探索更多', () => go(moneyPage)],
+      ['g10', '沿江夜骑', '从城市另一面回家', '查看动态', () => go(postURL('night-ride'))],
+      ['card3', '骑友聚场', '分享你的骑行瞬间', '浏览话题', () => go('topics.html')],
+    ];
+    recommendationCarousel(slides);
+    wireCards();
+  }
+
+  function community() {
+    const host = one('.feed');
+    const original = one('article', host);
+    Object.entries(localPosts()).reverse().forEach(([id, post]) => {
+      const card = original.cloneNode(true);
+      card.dataset.post = id;
+      one('.pc__name', card).textContent = post.author;
+      one('.pc__avatar', card).src = post.avatar;
+      one('.pc__badge', card).hidden = true;
+      one('.pc__topic', card).textContent = post.topic ? '#' + topics[post.topic][0] : '';
+      one('.pc__topic', card).hidden = !post.topic;
+      one('.pc__text', card).textContent = post.text;
+      const grid = one('.pc__grid', card);
+      grid.className = 'pc__grid' + (post.images.length === 1 ? ' pc__grid--1' : '');
+      grid.replaceChildren(...post.images.map((src, index) => {
+        const cell = element('div', 'pc__tile');
+        cell.append(postImage(src, index));
+        return cell;
+      }));
+      grid.hidden = !post.images.length;
+      one('.pc__act--eye span', card).textContent = '0';
+      original.before(card);
+    });
+    wireCards();
+    activate('.entry', (node, index) => go([topicURL('offroad-diary'), topicURL('trail-guide'), 'topics.html'][index]));
+    activate('.club', () => go(topicURL('my-pxid')));
+    activate('.hero__btn', () => go('activity.html'));
+    activate('.subbar__btn', node => {
+      const checked = !read('subscribed', false);
+      write('subscribed', checked);
+      one('span', node).textContent = checked ? '已订阅' : '订阅';
+      node.setAttribute('aria-pressed', String(checked));
+    });
+    const checked = read('subscribed', false);
+    one('.subbar__btn span').textContent = checked ? '已订阅' : '订阅';
+    one('.subbar__btn').setAttribute('aria-pressed', String(checked));
+  }
+
+  function topicIndex() {
+    bindBack('recommend.html');
+    activate('.topic', node => go(topicURL(node.dataset.topic)));
+    const search = one('input[type="search"]');
+    const empty = element('p', 'demo-empty', '没有找到相关话题');
+    empty.hidden = true;
+    one('.topics').after(empty);
+    const update = () => {
+      const term = search.value.trim().replace(/^#/, '').toLowerCase();
+      px.setQuery('q', term);
+      let visible = 0;
+      all('.topic').forEach(node => {
+        node.hidden = !node.textContent.toLowerCase().includes(term);
+        if (!node.hidden) visible++;
+      });
+      empty.hidden = visible > 0;
+    };
+    search.value = params.get('q') || '';
+    search.addEventListener('input', update);
+    if (search.value) update();
+  }
+
+  function topicDetail() {
+    const requested = params.get('id');
+    const id = Object.hasOwn(topics, requested) ? requested : 'mountain-ride';
+    const [name, total, cover, description, postIds] = topics[id];
+    const memberPosts = Object.entries(localPosts()).filter(([, post]) => post.topic === id).map(([key]) => key).reverse();
+    document.title = '品向智行 · #' + name;
+    one('.thead__bg').src = id === 'mountain-ride' ? './assets/v2/topic-hero.jpg' : './assets/v2/' + cover + '.jpg';
+    one('.thead__cover img').src = './assets/v2/' + cover + '.jpg';
+    one('.thead__name').textContent = '#' + name;
+    one('.thead__count').textContent = '动态 ' + (total + memberPosts.length);
+    const summary = one('.thead__desc');
+    summary.replaceChildren(document.createTextNode(description + ' '),
+      button('查看更多', () => dialog('#' + name, element('p', 'demo-muted', description)), 'thead__more demo-article-tag'));
+    bindBack('topics.html');
+    activate('[aria-label="分享"]', () => share(topicURL(id), '#' + name));
+
+    const host = one('[data-topic-feed]');
+    const template = one('#topic-card');
+    [...memberPosts, ...postIds].forEach(postId => {
+      const post = findPost(postId);
+      const card = template.content.firstElementChild.cloneNode(true);
+      card.dataset.post = postId;
+      one('.pc__name', card).textContent = post.author;
+      one('.pc__avatar', card).src = post.avatar;
+      one('.pc__official', card).hidden = !post.official;
+      one('.pc__text', card).textContent = post.text;
+      const photo = one('.pc__single', card);
+      photo.hidden = !post.images.length;
+      if (post.images.length) one('img', photo).src = post.images[0];
+      one('.pc__act span', card).textContent = '分享';
+      one('.pc__act--eye span', card).textContent = post.views;
+      host.append(card);
+    });
+    wireCards(host, id);
+  }
+
+  function postImage(src, index) {
+    const image = element('img');
+    image.src = src;
+    image.alt = '动态图片 ' + (index + 1);
+    const dimensions = imageSizes[src];
+    if (dimensions) [image.width, image.height] = dimensions;
+    return image;
+  }
+
+  function actionButton(node, label) {
+    const replacement = element('button', node.className + ' demo-actions-input', label);
+    replacement.type = 'button';
+    node.replaceWith(replacement);
+    return replacement;
+  }
+
+  function renderPost(isArticle) {
+    let id = params.get('id') || (isArticle ? 'mountain-packing' : 'fire-road');
+    if (!findPost(id)) id = 'fire-road';
+    const post = findPost(id);
+    const inputTopic = params.get('topic');
+    const topicId = Object.hasOwn(topics, inputTopic) ? inputTopic : post.topic;
+    document.title = '品向智行 · ' + post.title;
+    bindBack(topicId ? topicURL(topicId) : 'community.html');
+    const tagName = topicId ? '#' + topics[topicId][0] : '';
+    const tag = topicId && button(tagName, () => go(topicURL(topicId)), 'tag demo-article-tag');
+
+    if (isArticle) {
+      one('.art-title').textContent = post.title;
+      one('.who__name').textContent = post.author;
+      one('.who__ava').src = post.avatar;
+      one('.meta').textContent = '昨天 · ' + post.views + ' 浏览量';
+      if (post.images[0]) one('.cover img').src = post.images[0];
+      const body = one('.body');
+      const figures = all('.fig', body);
+      const opening = all(':scope > p', body);
+      opening[0].textContent = post.text;
+      opening[1].textContent = post.body;
+      opening.slice(2).forEach(node => node.remove());
+      one('.quote', body).hidden = true;
+      figures.forEach((figure, index) => {
+        const source = post.images[index + 1];
+        if (!source) {
+          figure.hidden = true;
+          return;
+        }
+        one('img', figure).src = source;
+        one('figcaption', figure).textContent = '骑行随拍';
+      });
+      if (tag) one('.tags').replaceChildren(tag);
+      const sharing = button('↗', () => share(postURL(id), post.title), 'demo-article-share');
+      sharing.setAttribute('aria-label', '分享');
+      one('.cover').append(sharing);
+    } else {
+      one('.author__avatar').src = post.avatar;
+      const author = one('.author__name');
+      author.firstChild.textContent = post.author;
+      one('.author__badge').hidden = !post.official;
+      one('.author__time').textContent = '昨天 · ' + post.views + ' 浏览量';
+      const text = one('.body-text');
+      text.style.whiteSpace = 'pre-line';
+      text.replaceChildren(document.createTextNode(post.text + (post.body ? '\n\n' + post.body : '')));
+      if (tag) text.append(document.createTextNode(' '), tag);
+      const images = one('.gallery');
+      images.classList.add('demo-tap-images');
+      images.replaceChildren(...post.images.map(postImage));
+      activate(all('img', images), (node, i) => gallery(post.images, i));
+      activate('.nav [aria-label="分享"]', () => share(postURL(id), post.title));
+    }
+
+    const commentSection = element('section', 'demo-detail-comments');
+    commentSection.id = 'comments';
+    const heading = element('h2');
+    const list = element('ul', 'demo-comment-list');
+    const originalEmpty = one('.empty');
+    const empty = originalEmpty || element('p', 'demo-empty', '暂无评论');
+    if (originalEmpty) one('.comments').replaceWith(commentSection);
+    else one('.tail').before(commentSection);
+    commentSection.append(heading, empty, list);
+
+    const bar = one(isArticle ? '.bar' : '.actions');
+    const [jump, like, save] = all('button', bar);
+    const input = actionButton(one(isArticle ? '.bar__input' : '.actions__input'), isArticle ? '写评论…' : '说点什么…');
+    if (!isArticle) {
+      jump.append(element('span', 'demo-label-count'));
+      like.append(element('span', 'demo-label-count'));
+    } else {
+      jump.replaceChild(element('span', 'demo-label-count'), jump.lastChild);
+      save.replaceChild(element('span', 'demo-label-count', '收藏'), save.lastChild);
+    }
+    bar.classList.add('demo-interaction-bar');
+    jump.setAttribute('aria-label', '评论');
+    like.setAttribute('aria-label', '点赞');
+    save.setAttribute('aria-label', '收藏');
+
+    function jumpToComments() {
+      commentSection.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+
+    function compose(parent) {
+      const form = element('form');
+      const field = element('textarea', 'demo-field');
+      field.placeholder = parent ? '写下你的回复…' : '说点什么…';
+      field.setAttribute('aria-label', parent ? '回复内容' : '评论内容');
+      field.maxLength = 240;
+      field.autofocus = true;
+      field.required = true;
+      const row = element('div', 'demo-submit-row');
+      const send = element('button', 'demo-button', '发送');
+      send.type = 'submit';
+      send.disabled = true;
+      row.append(element('span', '', '以访客身份发送'), send);
+      form.append(field, row);
+      field.addEventListener('input', () => { send.disabled = !field.value.trim(); });
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        const text = field.value.trim();
+        if (!text) return;
+        const value = state(id);
+        const commentId = typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2);
+        value.comments.push({ id:commentId, author:'访客', text, parent:parent?.id ?? null, time:'刚刚' });
+        write('post.' + id, value);
+        sheet.close();
+        renderComments();
+        const item = all('.demo-comment', list).find(node => node.dataset.comment === commentId);
+        item?.scrollIntoView({ block: 'center', behavior: 'instant' });
+        toast(parent ? '回复已发送' : '评论已发送');
+      });
+      const sheet = dialog(parent ? '回复 ' + parent.author : '发表评论', form);
+      field.focus();
+    }
+
+    function renderComments() {
+      const comments = allComments(post, id);
+      heading.textContent = '全部评论（' + comments.length + '）';
+      empty.hidden = comments.length > 0;
+      const index = new Map(comments.map(entry => [entry.id, entry]));
+      const groups = new Map();
+      const roots = new Map();
+      comments.forEach(entry => {
+        const rootId = roots.get(entry.parent) || entry.id;
+        roots.set(entry.id, rootId);
+        if (!groups.has(rootId)) groups.set(rootId, []);
+        groups.get(rootId).push(entry);
+      });
+      function makeComment(entry) {
+        const isReply = index.has(entry.parent);
+        const item = element('li', 'demo-comment' + (isReply ? ' demo-comment--reply' : ''));
+        item.dataset.comment = entry.id;
+        const avatar = element('div', 'demo-comment__avatar', entry.author.slice(0, 1));
+        const content = element('div');
+        const title = element('p', 'demo-comment__name', entry.author + (isReply ? ' 回复 ' + index.get(entry.parent).author : ''));
+        const foot = element('div', 'demo-comment__meta');
+        foot.append(element('span', '', entry.time), button('回复', () => compose(entry), ''));
+        content.append(title, element('p', 'demo-comment__text', entry.text), foot);
+        item.append(avatar, content);
+        return item;
+      }
+      list.replaceChildren(...[...groups.values()].flat().map(makeComment));
+      one('span', jump).textContent = comments.length;
+      refreshButtons();
+    }
+
+    function refreshButtons() {
+      const current = state(id);
+      like.classList.toggle('demo-active', current.liked);
+      save.classList.toggle('demo-active', current.saved);
+      like.setAttribute('aria-pressed', String(current.liked));
+      save.setAttribute('aria-pressed', String(current.saved));
+      one('span', like).textContent = post.likes + Number(current.liked);
+      const label = one('span', save);
+      if (label) label.textContent = current.saved ? '已收藏' : '收藏';
+    }
+
+    like.onclick = () => {
+      const value = state(id);
+      write('post.' + id, { ...value, liked: !value.liked });
+      refreshButtons();
+    };
+    save.onclick = () => {
+      const value = state(id);
+      write('post.' + id, { ...value, saved: !value.saved });
+      refreshButtons();
+      toast(value.saved ? '已取消收藏' : '已收藏');
+    };
+    jump.onclick = jumpToComments;
+    input.onclick = () => compose(null);
+    renderComments();
+    if (location.hash === '#comments') {
+      requestAnimationFrame(jumpToComments);
+      window.addEventListener('load', jumpToComments, { once:true });
+    }
+  }
+
+  function templates() {
+    bindBack('community.html');
+    activate('.tpl', node => go(url('post-compose.html', { title: one('.tpl__title', node).textContent })));
+  }
+
+  function composer() {
+    bindBack('community.html');
+    const input = one('#txt');
+    const title = params.get('title')?.slice(0, 80);
+    const initialTopic = params.get('topic');
+    let topic = Object.hasOwn(topics, initialTopic) ? initialTopic : '';
+    const set = one('.picked');
+    let place = '';
+
+    if (title && title !== '普通帖') {
+      one('.nav__title').textContent = '文章';
+      input.value = title + '\n';
+      input.dispatchEvent(new Event('input'));
+    }
+    function remove(node) {
+      one('.picked__del', node).onclick = () => node.remove();
+    }
+    all('.picked__item', set).forEach(remove);
+    const picker = element('input');
+    picker.type = 'file';
+    picker.accept = 'image/*';
+    picker.multiple = true;
+    picker.hidden = true;
+    set.after(picker);
+    picker.addEventListener('change', async () => {
+      for (const file of [...picker.files].slice(0, Math.max(0, 6 - set.children.length))) {
+        const source = URL.createObjectURL(file);
+        try {
+          const image = new Image();
+          image.src = source;
+          await image.decode();
+          const ratio = Math.min(1, 900 / Math.max(image.width, image.height));
+          const canvas = element('canvas');
+          canvas.width = Math.max(1, Math.round(image.width * ratio));
+          canvas.height = Math.max(1, Math.round(image.height * ratio));
+          canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+          const picked = element('div', 'picked__item');
+          const thumb = element('img');
+          thumb.src = canvas.toDataURL('image/jpeg', .74);
+          const del = element('button', 'picked__del', '×');
+          del.setAttribute('aria-label', '删除');
+          picked.append(thumb, del);
+          remove(picked);
+          set.append(picked);
+        } catch { toast('这张图片无法读取'); }
+        finally { URL.revokeObjectURL(source); }
+      }
+      picker.value = '';
+    });
+    const tools = all('.tool');
+    tools[0].onclick = () => { picker.removeAttribute('capture'); picker.click(); };
+    tools[1].onclick = () => { picker.setAttribute('capture', 'environment'); picker.click(); };
+    tools[2].onclick = () => choose('选择话题', Object.entries(topics).map(([id, value]) => [id, '#' + value[0]]), (id, name) => {
+      topic = id;
+      one('span', tools[2]).textContent = name;
+    });
+    tools[3].onclick = () => choose('添加位置', [['淮安', '淮安'], ['上海', '上海'], ['南京', '南京'], ['', '清除位置']], key => {
+      place = key;
+      one('span', tools[3]).textContent = place || '位置';
+    });
+    one('#publish').onclick = () => {
+      const text = input.value.trim();
+      if (!text) return;
+      const id = 'guest-' + Date.now().toString(36);
+      const record = {
+        title:text.split('\n')[0].slice(0, 30), author:'访客', avatar:'./assets/05-post-card/头像-示例.png',
+        text, body:place ? '发布地点 · ' + place : '', topic, images:all('.picked__item img', set).map(node => node.getAttribute('src')),
+        views:'0', likes:0, comments:[],
+      };
+      write('published', { ...localPosts(), [id]:record });
+      location.replace('community.html');
+    };
+  }
+
+  const initializers = {
+    recommend, community, topics:topicIndex, 'topic-detail':topicDetail,
+    'post-detail':() => renderPost(false), 'article-detail':() => renderPost(true),
+    'post-templates':templates, 'post-compose':composer,
+  };
+  initializers[page]?.();
+  if (page === 'recommend' || page === 'community') {
+    const hero = one('.hero');
+    const navigation = one('.nav');
+    const paintNavigation = () => navigation.classList.toggle('demo-nav-on-paper',
+      hero.getBoundingClientRect().bottom < navigation.offsetHeight);
+    window.addEventListener('scroll', paintNavigation, { passive:true });
+    window.addEventListener('pageshow', paintNavigation);
+    paintNavigation();
+  }
+  window.addEventListener('pageshow', () => { if (one('[data-post]')) syncCards(); });
+  window.addEventListener('storage', event => {
+    if (one('[data-post]') && event.key?.startsWith('pxid-h5-demo.v1.post.')) syncCards();
+  });
+  document.body.dataset.demoReady = 'true';
+})();
+
+(() => {
+  'use strict';
+
+  const px = window.PX;
+  const { one, all, element, button, read, write, page, params, url, go, setQuery, bindBack, activate, toast, dialog, share, gallery, choose } = px;
+  document.body.dataset.demoPage = page;
+
+  const catalog = [
+    ['front-wheel', 'Mantis P6 前轮碟刹套件', 499, 'p6-wheel', 'accessories', '胖胎 前轮 碟刹 车辆配件'],
+    ['long-seat', 'Mantis P6 加长坐垫', 229, 'p6-seat', 'contact-points', '骑行坐垫 车辆配件'],
+    ['rear-shock', 'Mantis P6 后避震组件', 369, 'p6-shock', 'accessories', '后避震 改装件 车辆配件'],
+    ['display', 'Mantis P6 LCD 骑行仪表', 399, 'p6-display', 'electrics', '仪表 电器 车辆配件'],
+    ['sponge', '车架清洁海绵', 29, 'l5', 'accessories', '清洁 养护'],
+    ['cloth', '微纤维擦车布 三条装', 39, 'l6', 'accessories', '清洁 养护'],
+    ['gloves', '骑行手套 防风保暖', 268, 'l7', 'protective', '护具 冬季装备'],
+    ['helmet', '轻量透气头盔 四季通用', 589, 'l8', 'helmets', '头盔 护具'],
+    ['waist-pack', '联名骑行腰包 防水', 199, 'cp1', 'limited', '骑行服 生活方式'],
+    ['shoes', '越野骑行鞋 男女同款', 429, 'cp2', 'limited', '骑行服 生活方式'],
+    ['tee', '速干骑行 T 恤', 179, 'cp3', 'limited', '骑行服 生活方式'],
+    ['hoodie', '连帽骑行卫衣 加绒', 299, 'cp4', 'limited', '骑行服 冬季装备'],
+    ['cap', '品向棒球帽 可调节', 119, 'cp5', 'limited', '骑行服 生活方式'],
+    ['simple-helmet', '防护头盔 通用款', 369, 'cp6', 'helmets', '头盔 护具'],
+    ['fat-tire', 'Mantis P6 胖胎外胎', 259, 'p6-wheel', 'p6-fat', '胖胎 轮胎 改装件'],
+    ['city-stand', '通勤骑行手机支架', 89, 'city-stand', 'p6-city', '支架 改装件'],
+    ['ride-light', 'Mantis P6 骑行前灯', 159, 'p6-light', 'electrics', '车灯 改装件'],
+    ['keys', '品向联名钥匙扣', 59, 'keys', 'limited', '钥匙扣 生活方式'],
+    ['hub-motor', 'Mantis P6 后轮毂组件', 689, 'p6-motor', 'accessories', '后轮 电机'],
+    ['battery', 'Mantis P6 可拆卸电池', 899, 'p6-battery', 'electrics', '电池 充电'],
+    ['test-ride', 'Mantis P6 试骑体验', 39, 'p6-ride', 'services', '预约试骑 体验 骑行'],
+    ['maintenance', '骑行前车辆检查服务', 69, 'p6-city', 'services', '检修 保养 服务'],
+    ['knee-pads', '骑行护膝 一对装', 169, 'g11', 'protective', '护膝 护具'],
+    ['decal', '品向车身贴纸套装', 39, 'decal', 'gear', '车贴 贴纸 周边'],
+    ['bottle', '骑行水壶架', 69, 'bottle', 'gear', '水壶架 周边'],
+    ['model-p6', 'Mantis P6 胖胎版', 4299, 'model-p6', 'models', '车型 胖胎 越野 林道'],
+    ['model-p2', 'Light P2 轻量折叠', 2999, 'model-p2', 'models', '车型 轻量 折叠 通勤'],
+    ['model-p4', 'Mantis P4 通勤折叠', 3599, 'model-p4', 'models', '车型 通勤 折叠 城市'],
+    ['model-p5', 'Mantis P5 全地形', 4599, 'model-p5', 'models', '车型 全地形 胖胎 长续航'],
+    ['model-p9', 'PXID P9 越野电摩', 12999, 'model-p9', 'models', '车型 电摩 越野 下坡'],
+    ['model-f1', 'FREEMILE F1 越野滑板', 3299, 'model-f1', 'models', '车型 滑板车 越野 通勤'],
+  ].map(([id, name, price, photo, category, keywords], order) => ({
+    id, name, price, photo, category, keywords, order,
+  }));
+  const products = new Map(catalog.map(item => [item.id, item]));
+  const categoryMap = {
+    all:'全部商品', 'p6-fat':'P6 胖胎', 'p6-city':'城市通勤', accessories:'配件耗材',
+    helmets:'骑行头盔', protective:'护具手套', electrics:'车灯电器', 'contact-points':'坐垫车把',
+    limited:'联名限定', services:'服务套餐', winter:'冬季骑行装备', everyday:'车辆配件',
+    lifestyle:'生活方式', new:'本周上新', popular:'热卖商品', 'p6-parts':'Mantis P6 配件', gear:'骑行周边', models:'全部车型',
+  };
+  const curated = {
+    winter:['hoodie','gloves','helmet','ride-light','cloth','shoes'],
+    everyday:['front-wheel','rear-shock','display','city-stand','cloth','sponge'],
+    lifestyle:['waist-pack','shoes','tee','hoodie','cap','keys'],
+    new:['ride-light','city-stand','keys','hub-motor','knee-pads','test-ride'],
+    popular:['front-wheel','long-seat','gloves','helmet','battery','waist-pack'],
+    'p6-fat':['fat-tire','front-wheel','rear-shock','simple-helmet','gloves','knee-pads'],
+    'p6-city':['city-stand','long-seat','helmet','cloth','ride-light','display'],
+    'p6-parts':['front-wheel','rear-shock','display','long-seat','ride-light','hub-motor','battery','fat-tire'],
+    gear:['city-stand','keys','decal','bottle','cap','waist-pack','knee-pads'],
+    models:['model-p6','model-p2','model-p4','model-p5','model-p9','model-f1'],
+  };
+  const categoryIds = Object.keys(categoryMap).slice(0, 10);
+  const preferred = ['waist-pack','shoes','tee','hoodie','cap','simple-helmet'];
+  const image = file => './assets/v2/' + file + '.jpg';
+  const price = number => '¥ ' + number.toLocaleString('zh-CN');
+  const listURL = (cat, extra = {}) => url('shop-list.html', { cat:cat !== 'all' ? cat : '', ...extra });
+  const productURL = id => url('shop-detail.html', { id });
+  const allowedCategory = key => Object.hasOwn(categoryMap, key) ? key : 'all';
+  const relevant = key => key === 'all' ? catalog : curated[key]
+    ? curated[key].map(id => products.get(id))
+    : catalog.filter(item => item.category === key);
+
+  function renderCard(template, product, withPrice) {
+    const card = template.cloneNode(true);
+    one('img', card).src = image(product.photo);
+    one('.prod__name', card).textContent = product.name;
+    if (withPrice) one('.prod__price', card).textContent = price(product.price);
+    if (card.matches('a')) card.href = productURL(product.id);
+    else {
+      card.setAttribute('aria-label', product.name);
+      activate(card, () => go(productURL(product.id)));
+    }
+    return card;
+  }
+
+  function featured() {
+    const hero = one('.hero');
+    const dots = all('.hero__dot', hero);
+    const slides = all('.hero__slide', hero);
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const states = [
+      ['冬季骑行装备','通勤和林道都用得上的装备','winter'],
+      ['品向骑行生活','通勤路上随手用的装备','lifestyle'],
+      ['车辆配件','日常保养和更换配件','everyday'],
+      ['本周上新','看看刚到的骑行好物','new'],
+      ['Mantis P6 配件','了解胖胎、电器和坐垫','p6-parts'],
+      ['预约试骑','选个时间，试骑体验','services'],
+    ];
+    let current = 0;
+    let timer;
+    function show(index) {
+      current = (index + states.length) % states.length;
+      slides.forEach((slide, i) => slide.classList.toggle('hero__slide--on', i === current));
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('hero__dot--on', i === current);
+        dot.setAttribute('aria-current', String(i === current));
+      });
+      const [title, subtitle, category] = states[current];
+      one('.hero__title').textContent = title;
+      one('.hero__sub').textContent = subtitle;
+      one('.hero__btn').onclick = () => go(listURL(category));
+      if (index && !reduced.matches) {
+        ['.hero__title','.hero__sub','.hero__btn'].forEach(selector => {
+          one(selector).animate([{ opacity:.45 }, { opacity:1 }], { duration:280, easing:'ease-out' });
+        });
+      }
+    }
+    function stop() { clearInterval(timer); }
+    function start() {
+      stop();
+      if (!reduced.matches && !document.hidden) timer = setInterval(() => show(current + 1), 5000);
+    }
+    dots.forEach((dot, i) => {
+      dot.setAttribute('aria-label', '第 ' + (i + 1) + ' 张');
+      activate(dot, () => { show(i); start(); });
+    });
+    let x;
+    let y;
+    hero.addEventListener('touchstart', event => {
+      ({ clientX:x, clientY:y } = event.touches[0]);
+      stop();
+    }, { passive:true });
+    hero.addEventListener('touchend', event => {
+      const { clientX, clientY } = event.changedTouches[0];
+      const dx = clientX - x;
+      if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(clientY - y) * 1.3) show(current + (dx < 0 ? 1 : -1));
+      start();
+    }, { passive:true });
+    hero.addEventListener('touchcancel', start);
+    document.addEventListener('visibilitychange', start);
+    reduced.addEventListener('change', start);
+    show(0);
+    start();
+    activate('.hero__search', () => go('search.html'));
+    activate(all('.hero__tab').slice(1), () => go('shop-category.html'));
+    activate('.quad', (node, i) => go(listURL(['everyday','lifestyle','p6-parts'][i])));
+    activate('.entry', (node, i) => go(listURL(['new','popular','services'][i])));
+    const card = one('#featured-product')?.content.firstElementChild;
+    if (card) {
+      all('[data-featured-products]').forEach(grid => {
+        const key = grid.dataset.featuredProducts;
+        // 车型是完整产品线，全部展示（6 款）；其余栏目保持 4 个
+        const limit = key === 'models' ? 6 : 4;
+        grid.replaceChildren(...relevant(key).slice(0, limit)
+          .map(product => renderCard(card, product, true)));
+      });
+    }
+  }
+
+  function category() {
+    bindBack('featured.html');
+    activate('.searchbar', () => go('search.html'));
+    const buttons = all('.sidenav__item');
+    const grid = one('.grid3');
+    const sample = one('.prod', grid).cloneNode(true);
+    const content = one('.content');
+    let selected = allowedCategory(params.get('cat'));
+    if (!categoryIds.includes(selected)) selected = 'all';
+    function show(key) {
+      selected = key;
+      buttons.forEach((node, i) => {
+        const active = key === categoryIds[i];
+        node.classList.toggle('sidenav__item--on', active);
+        node.setAttribute('aria-pressed', String(active));
+      });
+      const items = key === 'all' ? preferred.map(id => products.get(id)) : relevant(key);
+      grid.replaceChildren(...items.slice(0, 6).map(product => renderCard(sample, product, false)));
+      one('.banner__title').textContent = key === 'all' ? '品向骑行装备' : categoryMap[key];
+      one('.banner img').src = image(key === 'all' ? 'p6-bike' : items[0]?.photo || 'p6-bike');
+    }
+    buttons.forEach((node, index) => {
+      node.onclick = () => {
+        show(categoryIds[index]);
+        content.scrollTop = 0;
+        setQuery('cat', selected === 'all' ? '' : selected);
+      };
+    });
+    activate('.banner, .explore', () => go(listURL(selected)));
+    activate('.wide', () => go(listURL('services')));
+    show(selected);
+  }
+
+  function matching(term) {
+    const words = term.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    return catalog.filter(product => words.every(word => (product.name + ' ' + product.keywords + ' ' + categoryMap[product.category]).toLowerCase().includes(word)));
+  }
+
+  function listing() {
+    bindBack('featured.html');
+    const term = params.get('q') || '';
+    let category = allowedCategory(params.get('cat'));
+    let sort = ['new','hot','asc','desc'].includes(params.get('s')) ? params.get('s') : '';
+    const grid = one('.grid');
+    const sample = one('.prod', grid).cloneNode(true);
+    const sortButtons = all('.sort', one('.sorts')).slice(0,4);
+    const label = one('.searchbar span');
+    const available = () => term ? matching(term).filter(item => category === 'all' || relevant(category).includes(item))
+      : category === 'all' ? catalog.slice(0, 8) : relevant(category);
+
+    function update() {
+      const items = [...available()];
+      if (sort === 'new') items.sort((a,b) => b.order - a.order);
+      if (sort === 'hot') {
+        const popular = new Set(curated.popular);
+        items.sort((a,b) => Number(popular.has(b.id)) - Number(popular.has(a.id)) || a.order - b.order);
+      }
+      if (sort === 'asc' || sort === 'desc') items.sort((a,b) => (sort === 'asc' ? 1 : -1) * (a.price - b.price));
+      sortButtons.forEach((node, i) => {
+        const active = i === ['', 'new', 'hot', 'asc', 'desc'].indexOf(sort) || (i === 3 && sort === 'desc');
+        node.classList.toggle('sort--on', active);
+        node.setAttribute('aria-pressed', String(active));
+      });
+      sortButtons[3].setAttribute('aria-label', sort === 'asc' ? '价格从低到高' : sort === 'desc' ? '价格从高到低' : '按价格排序');
+      const sortText = sortButtons[3].firstChild;
+      sortText.textContent = sort === 'asc' ? '价格 ↑ ' : sort === 'desc' ? '价格 ↓ ' : '价格 ';
+      label.textContent = term || (category === 'all' ? '搜索商品' : categoryMap[category]);
+      const cards = items.map(product => renderCard(sample, product, true));
+      grid.replaceChildren(...(cards.length ? cards : [element('p','demo-empty','没有找到相关商品')]));
+    }
+
+    sortButtons.forEach((node, i) => {
+      node.onclick = () => {
+        sort = i === 3 ? (sort === 'asc' ? 'desc' : 'asc') : ['', 'new', 'hot'][i];
+        setQuery('s', sort);
+        update();
+      };
+    });
+    activate('.searchbar', () => go(url('search.html', { q:term })));
+    activate('.sort__filter', () => choose('按分类筛选', categoryIds.map(key => [key, categoryMap[key]]), key => {
+      category = key;
+      setQuery('cat', key === 'all' ? '' : key);
+      update();
+    }));
+    activate('[aria-label="购物车"]', cartDialog);
+    activate('[aria-label="客服"]', serviceDialog);
+    update();
+  }
+
+  function search() {
+    bindBack('featured.html');
+    const field = one('.searchbar input');
+    field.setAttribute('aria-label', '搜索');
+    const hot = one('.hot-head');
+    const chips = one('.chips');
+    const result = element('section', 'demo-result-list');
+    result.setAttribute('aria-label', '搜索结果');
+    chips.after(result);
+    const pools = [
+      ['Mantis P6','胖胎','护具','骑行坐垫','头盔','钥匙扣','车灯','手机支架','碟刹','骑行服'],
+      ['P6','收纳','手套','骑行鞋','清洁','骑行节','山野','前灯','养护','腰包'],
+    ];
+    let pool = 0;
+    const { topics } = window.PXID_DATA;
+
+    function addResult(title, path) {
+      const link = element('a', '', title);
+      link.href = path;
+      result.append(link);
+    }
+
+    function update() {
+      const query = field.value.trim();
+      setQuery('q', query);
+      result.replaceChildren();
+      hot.hidden = chips.hidden = Boolean(query);
+      result.hidden = !query;
+      if (!query) return;
+      const goods = matching(query);
+      const topicRows = Object.entries(topics).filter(([, entry]) => entry[0].includes(query.replace(/^#/, '')));
+      if (goods.length) addResult('查看全部商品（' + goods.length + '）', listURL('all', { q:query }));
+      goods.slice(0, 6).forEach(product => addResult(product.name + ' · ' + price(product.price), productURL(product.id)));
+      topicRows.slice(0, 4).forEach(([id, entry]) => addResult('#' + entry[0], url('topic-detail.html', { id })));
+      if (!result.children.length) result.append(element('p', 'demo-empty', '没有找到相关商品或话题'));
+    }
+
+    all('.chip').forEach((chip, i) => {
+      chip.onclick = () => {
+        field.value = pools[pool][i];
+        update();
+      };
+    });
+    one('.hot-refresh').onclick = () => {
+      pool = (pool + 1) % pools.length;
+      all('.chip').forEach((chip, i) => { chip.textContent = pools[pool][i]; });
+    };
+    field.value = params.get('q') || '';
+    field.addEventListener('input', update);
+    field.addEventListener('keydown', event => {
+      if (event.key !== 'Enter') return;
+      const first = one('a', result);
+      if (first) go(first.href);
+    });
+    update();
+  }
+
+  function serviceDialog() {
+    choose('服务咨询', [['fit','咨询商品适配'], ['order','咨询演示订单'], ['other','其他问题']], key => {
+      const answers = {
+        fit:'请在商品详情页查看适配说明和展示图片。',
+        order:'购物车内可以提交演示订单，提交后会显示本次订单金额。',
+        other:'你可以从精选首页继续浏览分类、商品与配件。',
+      };
+      dialog('服务咨询', element('p', 'demo-muted', answers[key]));
+    });
+  }
+
+  function quantityControl(initial, change, minimum = 1) {
+    let current = initial;
+    const line = element('div', 'demo-quantity');
+    const label = element('output', '', current);
+    label.setAttribute('aria-label', '数量');
+    const minus = button('−', () => move(-1), 'demo-button demo-button--light');
+    const plus = button('+', () => move(1), 'demo-button demo-button--light');
+    minus.setAttribute('aria-label','减少数量');
+    plus.setAttribute('aria-label','增加数量');
+    function paint() {
+      label.value = String(current);
+      minus.disabled = current <= minimum;
+      plus.disabled = current >= 20;
+    }
+    function move(delta) {
+      current += delta;
+      paint();
+      change(current);
+    }
+    line.append(minus, label, plus);
+    paint();
+    return line;
+  }
+
+  function orderDialog(lines, done) {
+    const fullPrice = lines.reduce((total, [item, count]) => total + item.price * count, 0);
+    const body = element('div', 'demo-options');
+    lines.forEach(([item, count]) => body.append(element('p','demo-muted', item.name + ' × ' + count)));
+    body.append(element('p', '', '合计 ' + price(fullPrice)),
+      button('提交演示订单', () => {
+        write('last-order', { lines:lines.map(([item, count]) => [item.id, count]), total:fullPrice, date:new Date().toISOString() });
+        done?.();
+        sheet.close();
+        dialog('演示订单已提交', element('p', 'demo-muted', '订单金额 ' + price(fullPrice) + '。本次为模拟下单。'));
+      }));
+    const sheet = dialog('确认订单', body);
+  }
+
+  function cartDialog() {
+    const body = element('div', 'demo-cart-list');
+    const sheet = dialog('购物车', body);
+    const contents = read('cart', {});
+    function save() { write('cart', contents); }
+    function draw() {
+      const active = Object.entries(contents).filter(([id, count]) => products.has(id) && count > 0);
+      body.replaceChildren();
+      if (!active.length) {
+        const text = element('p', 'demo-muted', '购物车还是空的');
+        body.append(text);
+        return;
+      }
+      const summary = element('p');
+      const total = () => {
+        const sum = active.reduce((value,[id]) => value + products.get(id).price * (contents[id] || 0),0);
+        summary.textContent = '合计 ' + price(sum);
+      };
+      active.forEach(([id, count]) => {
+        const item = products.get(id);
+        const row = element('div', 'demo-cart-item');
+        const photo = element('img');
+        photo.src = image(item.photo);
+        const info = element('div');
+        info.append(element('strong', '', item.name),
+          quantityControl(count, value => {
+            if (value === 0) {
+              delete contents[id];
+              save();
+              draw();
+            } else {
+              contents[id] = value;
+              save();
+              total();
+            }
+          }, 0));
+        row.append(photo, info);
+        body.append(row);
+      });
+      body.append(summary, button('去结算', () => {
+        sheet.close();
+        orderDialog(Object.entries(contents).filter(([id]) => products.has(id)).map(([id,count]) => [products.get(id),count]), () => write('cart', {}));
+      }));
+      total();
+    }
+    draw();
+  }
+
+  function detail() {
+    const item = products.get(params.get('id')) || products.get('front-wheel');
+    const original = item.id === 'front-wheel';
+    bindBack(listURL(original ? 'all' : item.category));
+    activate('.nav__search', () => go('search.html'));
+    document.title = '品向智行 · ' + item.name;
+    one('.info__title').textContent = item.name;
+    one('.info__price').textContent = price(item.price);
+    const main = one('.hero img');
+    const dots = all('.hero__dot');
+    const items = original ? ['p6-bike','p6-wheel','p6-ride','p6-city'] : [item.photo];
+    const pictures = items.map(image);
+    let current = original ? 1 : 0;
+    function show(index) {
+      current = (index + pictures.length) % pictures.length;
+      main.src = pictures[current];
+      dots.forEach((dot,i) => {
+        dot.hidden = i >= pictures.length;
+        dot.classList.toggle('hero__dot--on', i === current);
+        dot.setAttribute('aria-current', String(i === current));
+      });
+    }
+    dots.forEach((node,i) => {
+      node.setAttribute('aria-label', '商品图 ' + (i + 1));
+      activate(node, () => show(i));
+    });
+    activate(main, () => gallery(pictures, current));
+    show(current);
+
+    if (!original) {
+      const tags = all('.info .tag');
+      tags[0].textContent = categoryMap[item.category];
+      tags[1].textContent = '品向精选';
+      one('.brand-block h3').textContent = item.name;
+      one('.brand-block p').textContent = '浏览图片与商品信息，选择数量后可体验加入购物车和模拟下单。';
+      all('.desc-img').forEach(node => { node.src = image(item.photo); });
+      const fits = all('.feat span');
+      [categoryMap[item.category], '品向精选', '选购演示'].forEach((label,i) => { fits[i].textContent = label; });
+      const specs = one('.spec-table');
+      const match = all('tr', specs);
+      all('td', match[1])[1].textContent = item.name;
+      match[2].hidden = true;
+      match[3].hidden = true;
+      one('.det-imgs img').src = image(item.photo);
+      all('.det-imgs img')[1].hidden = true;
+      one('.wash').parentElement.hidden = true;
+    }
+
+    const recommended = products.get(item.id === 'rear-shock' ? 'front-wheel' : 'rear-shock');
+    const related = one('#pane-more article');
+    one('img', related).src = image(recommended.photo);
+    one('.prod__name', related).textContent = recommended.name;
+    one('.prod__price', related).textContent = price(recommended.price);
+    activate(related, () => go(productURL(recommended.id)));
+    activate('#pane-more button', () => go(listURL('popular')));
+
+    let count = 1;
+    const rows = all('.panel .row');
+    activate(rows[0], () => {
+      const text = element('div', 'demo-options');
+      text.append(element('p', 'demo-muted', '冬季养护演示券 · 满 ¥1,000 可用'),
+        button(read('winter-coupon', false) ? '已领取' : '领取演示券', () => {
+          write('winter-coupon', true);
+          sheet.close();
+          toast('演示优惠券已领取');
+        }));
+      const sheet = dialog('尊享权益', text);
+    });
+
+    function chooseCount() {
+      let pending = count;
+      const body = element('div', 'demo-options');
+      body.append(element('p','demo-muted', item.name + ' · ' + price(item.price)),
+        quantityControl(count, next => { pending = next; }),
+        button('确定', () => {
+          count = pending;
+          rows[1].querySelector('.row__right').firstChild.textContent = '数量 ' + count + ' ';
+          sheet.close();
+        }));
+      const sheet = dialog('选择数量', body);
+    }
+
+    activate(rows[1], chooseCount);
+    const [shareButton, service, favorite] = all('.bar__icon');
+    shareButton.onclick = () => share(productURL(item.id), item.name);
+    service.onclick = serviceDialog;
+    function paintFavorite() {
+      const enabled = read('saved-product.' + item.id, false);
+      favorite.classList.toggle('demo-active', enabled);
+      favorite.setAttribute('aria-pressed', String(enabled));
+      one('span', favorite).textContent = enabled ? '已收藏' : '收藏';
+    }
+    favorite.onclick = () => {
+      write('saved-product.' + item.id, !read('saved-product.' + item.id, false));
+      paintFavorite();
+    };
+    paintFavorite();
+    one('.bar__btn--cart').onclick = () => {
+      const cart = read('cart', {});
+      cart[item.id] = Math.min(20, (cart[item.id] || 0) + count);
+      write('cart', cart);
+      const body = element('div','demo-options');
+      body.append(element('p','demo-muted', item.name + ' · 购物车共 ' + cart[item.id] + ' 件'),
+        button('查看购物车', () => { sheet.close(); cartDialog(); }),
+        button('继续浏览', () => sheet.close(), 'demo-button demo-button--light'));
+      const sheet = dialog('已加入购物车', body);
+    };
+    one('.bar__btn--buy').onclick = () => orderDialog([[item, count]]);
+
+    const tabs = one('.tabs');
+    const tabButtons = all('.tab');
+    let tab = 'goods';
+    function paintTabs() {
+      const shown = tab !== 'goods' || scrollY > 60;
+      tabs.classList.toggle('demo-tabs-visible', shown);
+      tabButtons.forEach(node => { node.tabIndex = shown ? 0 : -1; });
+    }
+    tabButtons.forEach(node => {
+      node.onclick = () => {
+        tab = node.dataset.pane;
+        tabButtons.forEach(other => {
+          const active = other === node;
+          other.classList.toggle('tab--on', active);
+          other.setAttribute('aria-pressed', String(active));
+        });
+        all('.pane').forEach(pane => pane.classList.toggle('pane--on', pane.id === 'pane-' + tab));
+        scrollTo(0, tab === 'goods' ? 0 : 62);
+        paintTabs();
+      };
+    });
+    window.addEventListener('scroll', paintTabs, { passive:true });
+    paintTabs();
+  }
+
+  const pages = { featured, 'shop-category':category, 'shop-list':listing, 'shop-detail':detail, search };
+  pages[page]?.();
+  document.body.dataset.demoReady = 'true';
+})();

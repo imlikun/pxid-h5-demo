@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>品向智行 · 活动详情</title>
+<style>
+:root{
+  --native-tab:59px;  /* 原生底部 tab 高度：全屏页的固定底栏要抬到它上面 */
+--page-pad:22px;--bar-h:62px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','HarmonyOS Sans SC','Noto Sans CJK SC',sans-serif;
+  background:#111;color:#111;-webkit-font-smoothing:antialiased;
+}
+.app{
+  position:relative;width:min(420px,100%);margin:0 auto;
+  min-height:100vh;background:#111;overflow-x:hidden;
+  padding-bottom:calc(var(--bar-h) + var(--native-tab) + env(safe-area-inset-bottom,0px));
+}
+
+/* ===== 海报：左右出血铺满（坤哥 2026-12-03 要求全宽，去掉左右 22 留白） ===== */
+.poster{
+  position:relative;
+  margin:0;
+  height:calc(100vh - var(--bar-h) - var(--native-tab) - env(safe-area-inset-bottom,0px));
+  min-height:600px;
+  overflow:hidden;
+  background:#2A2622;
+}
+.poster__bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.poster__scrim{
+  position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(10,20,40,.55) 0%,rgba(10,20,40,.18) 32%,rgba(0,0,0,.30) 62%,rgba(0,0,0,.55) 100%);
+}
+/* 顶部品牌行 */
+.p-brand{
+  position:absolute;left:0;right:0;top:8.2%;
+  text-align:center;color:#fff;
+}
+.p-brand__name{
+  font-family:'DengXian Bold','PXID Sans',-apple-system,sans-serif;
+  font-size:21px;font-weight:700;letter-spacing:.30em;
+  text-indent:.30em;
+}
+.p-brand__line{width:96px;height:1px;background:rgba(255,255,255,.7);margin:9px auto}
+.p-brand__sub{font-size:12px;letter-spacing:.18em;opacity:.92}
+
+/* 主标题 */
+.p-title{
+  position:absolute;left:0;right:0;top:24%;
+  text-align:center;color:#fff;
+  font-size:19px;font-weight:600;letter-spacing:.10em;line-height:1.75;
+}
+.p-title span{display:block}
+.p-title-s{
+  position:absolute;left:0;right:0;top:33.5%;
+  text-align:center;color:#fff;opacity:.95;
+  font-size:14px;letter-spacing:.08em;
+}
+
+/* 斜切白带 */
+.p-ribbon{
+  position:absolute;left:6%;right:6%;top:37%;
+  height:70px;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;
+}
+.p-ribbon__bg{
+  position:absolute;inset:0;
+  background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.28));
+  transform:skewY(-4.5deg);
+  border-top:1px solid rgba(255,255,255,.55);
+  border-bottom:1px solid rgba(255,255,255,.55);
+}
+.p-ribbon__in{position:relative;text-align:center}
+.p-ribbon__s{font-size:12px;letter-spacing:.20em;opacity:.95}
+.p-ribbon__m{
+  font-size:20px;font-weight:700;letter-spacing:.06em;margin-top:4px;
+  text-shadow:0 2px 10px rgba(0,0,0,.35);
+}
+
+/* 招募信息 */
+.p-recruit{
+  position:absolute;left:0;right:0;top:51%;
+  text-align:center;color:#fff;
+}
+.p-recruit p{font-size:15px;letter-spacing:.10em;line-height:2;text-shadow:0 2px 12px rgba(0,0,0,.55)}
+.p-recruit p:last-child{opacity:.92;font-size:14px}
+
+/* 返回键（浮在海报上） */
+.back{
+  position:absolute;top:10px;left:14px;z-index:5;
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(0,0,0,.38);backdrop-filter:blur(6px);
+  border:none;display:grid;place-items:center;cursor:pointer;
+  color:#fff;
+}
+.back svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== 底部固定报名栏：高 62，按钮 376×42 ===== */
+.bar{
+  position:fixed;left:0;right:0;bottom:var(--native-tab);z-index:20;
+  width:min(420px,100%);margin:0 auto;
+  height:calc(var(--bar-h) + env(safe-area-inset-bottom,0px));
+  padding:10px var(--page-pad) calc(10px + env(safe-area-inset-bottom,0px));
+  background:#fff;
+  display:flex;align-items:flex-start;
+}
+.bar__btn{
+  width:100%;height:42px;border-radius:6px;
+  border:1px solid #111;background:#fff;color:#111;
+  font-size:16px;font-weight:500;font-family:inherit;cursor:pointer;
+}
+.bar__btn:active{background:#F3F3F1}
+</style>
+<link rel="stylesheet" href="./demo/fonts.css?v=1">
+</head>
+<body>
+<div class="app">
+
+  <div class="poster">
+    <img class="poster__bg" src="./assets/v2/poster-bg.jpg" alt="">
+    <div class="poster__scrim"></div>
+
+    <button class="back" onclick="history.back()" aria-label="返回">
+      <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+
+    <div class="p-brand">
+      <div class="p-brand__name">PXID</div>
+      <div class="p-brand__line"></div>
+      <div class="p-brand__sub">品向智行 · 车主俱乐部</div>
+    </div>
+
+    <div class="p-title">
+      <span>五年同心　纵贯山海</span>
+      <span>热爱集结，共赴 2027</span>
+    </div>
+
+    <div class="p-ribbon">
+      <div class="p-ribbon__bg"></div>
+      <div class="p-ribbon__in">
+        <div class="p-ribbon__s">品向智行</div>
+        <div class="p-ribbon__m">车主俱乐部 5 周年</div>
+      </div>
+    </div>
+
+    <div class="p-recruit">
+      <p>川西环线溯源之旅</p>
+      <p>正式开启全国车主招募</p>
+    </div>
+  </div>
+
+</div>
+
+<div class="bar">
+  <button class="bar__btn" id="signup">立即报名</button>
+</div>
+
+<script>
+document.getElementById('signup').addEventListener('click', function(){
+  this.textContent = '已提交，等待审核';
+  this.style.background = '#111';
+  this.style.color = '#fff';
+  this.disabled = true;
+});
+</script>
+<script>/* nav-patch */
+(function(){
+
+  var go = function(sel, url){ document.querySelectorAll(sel).forEach(function(e){ e.style.cursor='pointer'; e.addEventListener('click', function(ev){ ev.stopPropagation(); location.href=url; }); }); };
+  go('.back', 'activity.html');
+})();
+</script>
+<script src="./demo/fullscreen.js?v=2" defer></script>
+</body>
+</html>

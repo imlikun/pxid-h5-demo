@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>品向智行 · 社区</title>
+<style>
+/* ============================================================
+   字体：中英文统一 PXID Sans（思源黑体子集，四字重共约 610KB）
+   ============================================================ */
+/* ============================================================
+   设计令牌 —— 全部取自 annotate/标注数据表.md，单位 dp = CSS px
+   ============================================================ */
+:root{
+  --page-pad:23.3px;
+  --content-w:373.3px;
+  --radius-card:4px;
+  --radius-bar:3.5px;
+  --radius-pill:999px;
+
+  --text-primary:#1A1A1A;
+  --text-on-image:#FFFFFF;
+  --text-button:#141414;
+  --link-blue:#4062CC;
+  --brand-red:#BE2321;
+
+  --surface-sub:#EEF0F3;
+  --tag-hot-bg:#F8D0D0;
+  --tag-hot-fg:#C86868;
+
+  --fs-tab:17px;
+  --fs-hero-title:23px;
+  --fs-hero-sub:16px;
+  --fs-btn:15px;
+  --fs-caption:14px;
+  --fs-card-title:15px;
+  --fs-section:18px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','HarmonyOS Sans','Noto Sans CJK SC',sans-serif;
+  background:#E9EBEF;          /* 桌面预览时的手机框外底色；真机上被 app 满宽覆盖 */
+  color:var(--text-primary);
+  -webkit-font-smoothing:antialiased;
+}
+/* 英文与数字走 PXID Sans（含拉丁子集） */
+:lang(en),.en{font-family:'DengXian Bold','PXID Sans',-apple-system,'PingFang SC',sans-serif;font-weight:700}
+
+.app{
+  position:relative;
+  width:min(420px,100%);
+  margin:0 auto;
+  min-height:100vh;
+  background:#FFFFFF;
+  overflow-x:hidden;
+}
+
+/* ============ 1. 导航（浮在 Hero 上，透明） ============ */
+/* 按标注绝对坐标定位：文字 top 距状态栏底 8（标注 y=58，状态栏 50） */
+.nav{
+  position:fixed;
+  top:0;left:0;right:0;
+  z-index:20;
+  height:43.3px;
+  max-width:min(420px,100%);
+  margin:0 auto;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .18s ease, box-shadow .18s ease;
+}
+.nav__tab{
+  pointer-events:auto;
+  position:absolute;
+  top:18px;
+  font-size:var(--fs-tab);
+  font-weight:400;
+  line-height:17px;
+  color:var(--text-on-image);
+  background:none;border:none;
+  padding:0;
+  cursor:pointer;
+}
+.nav__tab:nth-child(1){left:22.7%;transform:translateX(-50%)}
+.nav__tab:nth-child(2){left:50%;transform:translateX(-50%)}
+.nav__tab:nth-child(3){left:77.2%;transform:translateX(-50%)}
+.nav__tab--on{font-weight:600}
+/* 下划线独立一层：宽 36.7×2.3，距文字底 12.3 */
+.nav__underline{
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  top:22px;              /* 17(文字高) + 12.3 */
+  width:36.7px;height:2.3px;
+  border-radius:1.15px;
+  background:#FFFFFF;
+}
+
+/* ============ 2. Hero（0 ~ 560） ============ */
+.hero{
+  position:relative;
+  width:100%;
+  height:520px;
+  overflow:hidden;
+  background:#111;
+}
+.hero__img{
+  position:absolute;inset:0;
+  width:100%;height:100%;
+  object-fit:cover;
+  display:block;
+}
+/* 渐变遮罩：从 y=330 开始，高 230 */
+.hero__topshade{position:absolute;left:0;right:0;top:0;height:110px;z-index:2;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,0) 100%)}
+.hero__mask{
+  position:absolute;
+  left:0;right:0;top:290px;height:230px;
+  background:linear-gradient(180deg,#00000000 0%,#00000033 50%,#0000008F 100%);
+}
+.hero__title{
+  position:absolute;
+  left:60px;top:332px;
+  width:300px;
+  font-size:var(--fs-hero-title);
+  font-weight:600;
+  line-height:1.2;
+  color:var(--text-on-image);
+}
+.hero__sub{
+  position:absolute;
+  left:137.7px;top:369px;
+  width:145px;
+  font-size:var(--fs-hero-sub);
+  font-weight:400;
+  color:var(--text-on-image);
+  text-align:center;
+}
+/* 主按钮 373.3×42，圆角 6 */
+.hero__btn{
+  position:absolute;
+  left:var(--page-pad);right:var(--page-pad);top:421px;
+  height:42px;
+  border:none;border-radius:6px;
+  background:#FFFFFF;color:var(--text-button);
+  font-size:var(--fs-btn);font-weight:500;
+  font-family:inherit;
+  cursor:pointer;
+}
+/* 轮播：1 长条 + 4 点 */
+.hero__dots{  position:absolute;  left:50%;transform:translateX(-50%);top:490.7px;  display:flex;align-items:center;gap:8px;  list-style:none;width:max-content}
+.hero__dot{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.6)}
+.hero__dot--on{width:23.3px;height:6px;border-radius:3px;background:#FFFFFF}
+
+/* ============ 3. 订阅条（y=576） ============ */
+.subbar{
+  position:relative;
+  margin:16px var(--page-pad) 0;   /* 560 → 576 = 16 */
+  height:49.3px;
+  border-radius:var(--radius-bar);
+  background:var(--surface-sub);
+  display:flex;align-items:center;justify-content:space-between;
+  padding-left:15px;
+  padding-right:14px;
+}
+.subbar__text{font-size:var(--fs-caption);font-weight:400;color:var(--text-primary)}
+.subbar__btn{
+  width:98px;height:32.7px;
+  border:none;border-radius:var(--radius-pill);
+  background:#FFFFFF;
+  display:flex;align-items:center;
+  padding-left:13.7px;
+  gap:0;
+  font-family:inherit;cursor:pointer;
+}
+.subbar__btn svg{width:16px;height:16px;flex:none;margin-right:4.3px}
+.subbar__btn span{font-size:13px;font-weight:500;color:var(--text-primary)}
+
+/* ============ 4. 三入口卡（y=642.7） ============ */
+.entries{
+  display:flex;
+  gap:13.7px;
+  margin:17.4px var(--page-pad) 0;   /* 订阅条底 625.3 → 642.7 */
+}
+.entry{
+  position:relative;
+  width:calc((100% - 27.4px) / 3);aspect-ratio:115.3 / 116.7;
+  border-radius:var(--radius-card);
+  overflow:hidden;
+  flex:none;
+}
+.entry img{width:100%;height:100%;object-fit:cover;display:block}
+/* 底部压暗，保证白字清晰（与保时捷三卡一致） */
+.entry::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,0) 42%,rgba(0,0,0,.55) 100%);
+}
+.entry__title,.tag-new{z-index:2}
+/* 标题层：底图带字时先隐藏，换底图后打开 */
+.entry__title{
+  position:absolute;
+  left:0;right:0;bottom:19.7px;
+  text-align:center;
+  font-size:var(--fs-card-title);
+  color:var(--text-on-image);
+  display:block;
+}
+.tag-new{
+  position:absolute;
+  top:5.3px;right:5px;
+  width:31.7px;height:11px;
+  border-radius:5.5px;
+  background:var(--brand-red);
+  color:#fff;font-size:11px;line-height:11px;text-align:center;
+  font-weight:400;
+}
+
+/* 滚过主图后导航变白底实心条 */
+.nav--solid{background:#fff;box-shadow:0 1px 0 #EDEEF1}
+.nav--solid .nav__tab{color:#6B6E75}
+.nav--solid .nav__tab--on{color:#010206}
+.nav--solid .nav__underline{background:#010206}
+
+/* ============ 5. 俱乐部横幅（三卡之后） ============ */
+.club{
+  position:relative;
+  margin:24px var(--page-pad) 0;
+  border-radius:var(--radius-card);
+  overflow:hidden;
+}
+.club img{
+  width:100%;
+  aspect-ratio:373.3/141.3;
+  object-fit:cover;
+  display:block;
+}
+/* 左侧压暗，保证文字可读 */
+.club::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,.34) 42%,rgba(0,0,0,.04) 78%);
+}
+.club__txt{
+  position:absolute;left:16px;top:50%;transform:translateY(-50%);
+  z-index:2;color:#fff;
+}
+.club__t{font-size:19px;font-weight:600;line-height:1.2;letter-spacing:.06em}
+.club__s{margin-top:7px;font-size:12.5px;font-weight:400;line-height:1.3;opacity:.92;letter-spacing:.02em}
+
+/* ============ 6. 动态卡（标注数据表 §8） ============ */
+/* 卡片宽 373.3，左右 23.3；卡片之间无分割线，纯 24.7 间距 */
+.feed{
+  margin:24.7px var(--page-pad) 0;
+  display:flex;
+  flex-direction:column;
+  gap:24.7px;
+  padding-bottom:calc(40px + 59px + env(safe-area-inset-bottom,0px))  /* 40 设计留白 + 59 原生 tab */;
+}
+.pc{position:relative}
+
+/* 头部：头像 47，昵称距右 10.7，徽章距昵称 12.7 */
+.pc__head{display:flex;align-items:center;height:47px}
+.pc__avatar{
+  width:47px;height:47px;border-radius:50%;object-fit:cover;flex:none;display:block;
+}
+.pc__name{
+  margin-left:10.7px;
+  font-size:16px;font-weight:500;color:#000000;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.pc__badge{width:21px;height:21px;flex:none;margin-left:12.7px;display:block}
+
+/* 话题：头像底 47 → 话题顶 65.3 = 18.3 */
+.pc__topic{
+  margin-top:18.3px;
+  font-size:15px;font-weight:400;
+  color:#3C61D4;
+  line-height:21px;
+}
+/* 话题底 86 → 正文顶 91 = 5 */
+.pc__text{
+  margin-top:5px;
+  font-size:16px;font-weight:400;color:#000000;
+  line-height:27px;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+
+/* 图片网格：3 列等分，格 121.3×122，间距 4.67 */
+.pc__grid{
+  margin-top:19.4px;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:4.67px;
+  width:100%;
+}
+.pc__tile{
+  position:relative;
+  aspect-ratio:121.3/122;
+  border-radius:2px;
+  overflow:hidden;
+  background:#F2F3F5;
+}
+.pc__tile img{width:100%;height:100%;object-fit:cover;display:block}
+/* 6 图 / 3 图布局：首图占 2×2 */
+.pc__grid--6 .pc__tile:first-child,
+.pc__grid--3 .pc__tile:first-child{grid-column:span 2;grid-row:span 2}
+/* 单图：满宽正方形 */
+.pc__grid--1{grid-template-columns:1fr}
+.pc__grid--1 .pc__tile{aspect-ratio:1/1}
+/* 右下角角标 +N */
+.pc__more{
+  position:absolute;right:8px;bottom:8px;
+  font-size:14px;color:#fff;font-weight:500;
+  text-shadow:0 1px 2px rgba(0,0,0,.5);
+}
+
+/* 优惠券卡（标注 §8.3：网格位置替换为券面，下方接使用说明） */
+.coupon{
+  margin-top:19.4px;
+  width:100%;
+  border-radius:4px;
+  background:linear-gradient(135deg,#20242E 0%,#2C3346 100%);
+  color:#fff;
+  padding:18px 20px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.coupon__left{display:flex;flex-direction:column;gap:6px}
+.coupon__amount{font-size:26px;font-weight:700;line-height:1;font-family:'DengXian Bold','PXID Sans',-apple-system,sans-serif}
+.coupon__amount small{font-size:14px;font-weight:400;margin-left:2px}
+.coupon__cond{font-size:13px;color:#B9BFCB}
+.coupon__right{text-align:right;display:flex;flex-direction:column;gap:6px}
+.coupon__exp{font-size:12px;color:#B9BFCB}
+.coupon__btn{
+  font-size:13px;color:#20242E;background:#fff;
+  border:none;border-radius:999px;padding:6px 14px;font-family:inherit;cursor:pointer;
+}
+.pc__notice{margin-top:12px;font-size:14px;color:#666;line-height:22px}
+
+/* 互动栏：4 等分，图标 17、文字 14、间距 9、色 #535458 */
+.pc__actions{
+  margin-top:22.3px;
+  display:flex;
+  align-items:center;
+  height:14px;
+}
+.pc__act{
+  flex:1;
+  display:flex;align-items:center;justify-content:center;
+  gap:9px;
+  font-size:14px;color:#535458;
+  background:none;border:none;font-family:inherit;cursor:pointer;
+  padding:0;
+}
+.pc__act svg{width:17px;height:17px;flex:none;fill:none;stroke:#535458;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.pc__act--eye svg{width:19px;height:15px}
+
+/* ============ 7. 发帖：FAB + 底部弹层 ============ */
+.fab{
+  position:fixed;
+  right:16px;
+  bottom:calc(24px + 59px + env(safe-area-inset-bottom,0px));  /* 24 气泡距 + 59 原生 tab */
+  width:52px;height:52px;
+  border-radius:50%;
+  border:none;
+  background:var(--text-primary, #010206);
+  color:#fff;
+  display:grid;place-items:center;
+  box-shadow:0 4px 16px rgba(0,0,0,.18);
+  cursor:pointer;
+  z-index:40;
+  max-width:calc(min(420px,100vw) - 32px);
+}
+.fab svg{width:24px;height:24px;stroke:#fff;stroke-width:2;fill:none;stroke-linecap:round}
+.fab:active{transform:scale(.96)}
+
+.sheet-mask{
+  position:fixed;inset:0;z-index:50;
+  background:rgba(0,0,0,.4);
+  opacity:0;pointer-events:none;
+  transition:opacity .2s;
+}
+.sheet-mask--on{opacity:1;pointer-events:auto}
+
+.post-sheet{
+  position:fixed;
+  left:0;right:0;bottom:0;z-index:51;
+  max-width:min(420px,100%);
+  margin:0 auto;
+  background:#fff;
+  border-radius:16px 16px 0 0;
+  padding:8px 0 calc(16px + env(safe-area-inset-bottom,0px));
+  transform:translateY(100%);
+  transition:transform .24s cubic-bezier(.32,.72,0,1);
+}
+.post-sheet--on{transform:translateY(0)}
+.post-sheet__bar{
+  width:36px;height:4px;border-radius:2px;
+  background:#E0E2E7;margin:0 auto 16px;
+}
+.post-sheet__row{
+  display:flex;align-items:center;
+}
+.post-sheet__item{
+  flex:1;
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+  background:none;border:none;padding:14px 0;
+  cursor:pointer;font-family:inherit;
+}
+.post-sheet__item svg{width:30px;height:30px;fill:none;stroke:#010206;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.post-sheet__item span{font-size:14px;color:#010206}
+.post-sheet__divider{width:1px;height:64px;background:#EDEEF1;flex:none}
+
+</style>
+<link rel="stylesheet" href="./demo/base.css?v=3">
+<link rel="stylesheet" href="./demo/fonts.css?v=1">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- 导航：浮在 Hero 上 -->
+  <nav class="nav">
+    <button class="nav__tab">推荐</button>
+    <button class="nav__tab nav__tab--on">社区<span class="nav__underline"></span></button>
+    <button class="nav__tab">活动</button>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <video class="hero__img hero__img--on" src="./assets/video/hero-r9.mp4" autoplay muted loop playsinline webkit-playsinline preload="auto"></video>
+    <img class="hero__img" src="./assets/v2/hero/hero-05.jpg" alt="">
+    <video class="hero__img" src="./assets/video/hero-r10.mp4" muted loop playsinline webkit-playsinline preload="metadata"></video>
+    <img class="hero__img" src="./assets/v2/hero/hero-01.jpg" alt="">
+    <img class="hero__img" src="./assets/v2/hero/hero-07.jpg" alt="">
+    <img class="hero__img" src="./assets/v2/hero/hero-08.jpg" alt="">
+    <video class="hero__img" src="./assets/video/hero-r2.mp4" muted loop playsinline webkit-playsinline preload="metadata"></video>
+    <div class="hero__topshade"></div>
+    <div class="hero__mask"></div>
+    <h1 class="hero__title">向野而生</h1>
+    <p class="hero__sub">每一段路都是新地形</p>
+    <button class="hero__btn">加入骑行</button>
+    <ul class="hero__dots">
+      <li class="hero__dot hero__dot--on"></li>
+      <li class="hero__dot"></li>
+      <li class="hero__dot"></li>
+      <li class="hero__dot"></li>
+      <li class="hero__dot"></li>
+      <li class="hero__dot"></li>
+      <li class="hero__dot"></li>
+    </ul>
+  </section>
+
+  <!-- 订阅条 -->
+  <div class="subbar">
+    <span class="subbar__text">订阅社区动态，不错过每一次出发</span>
+    <button class="subbar__btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+      <span>订阅</span>
+    </button>
+  </div>
+
+  <!-- 三入口卡 -->
+  <div class="entries">
+    <div class="entry">
+      <img src="./assets/v2/card1.jpg" alt="">
+      <div class="entry__title">林道骑行</div>
+    </div>
+    <div class="entry">
+      <img src="./assets/v2/card2.jpg" alt="">
+      <span class="tag-new">上新</span>
+      <div class="entry__title">骑行路线</div>
+    </div>
+    <div class="entry">
+      <img src="./assets/v2/card3.jpg" alt="">
+      <div class="entry__title">骑友聚场</div>
+    </div>
+  </div>
+
+  <!-- 俱乐部横幅 -->
+  <div class="club" onclick="location.href='topic-detail.html'" style="cursor:pointer">
+    <img src="./assets/v2/club_bg.jpg" alt="品向智行俱乐部">
+    <div class="club__txt">
+      <div class="club__t">俱乐部</div>
+      <div class="club__s">品向智行俱乐部</div>
+    </div>
+  </div>
+
+  <!-- 动态流 -->
+  <div class="feed">
+
+    <!-- 卡片 1：6 图（左大图 + 右二 + 下排三张） -->
+    <article class="pc" data-post="fire-road" style="cursor:pointer">
+      <div class="pc__head">
+        <img class="pc__avatar" src="./assets/v2/p01.png" alt="">
+        <span class="pc__name">阿野</span>
+        <img class="pc__badge" src="./assets/05-post-card/认证徽章.png" alt="">
+      </div>
+      <div class="pc__topic">#山野穿越</div>
+      <p class="pc__text">周末骑 Mantis P6 走了一段林道。过了碎石路，视野一下子打开，山谷全在脚下。</p>
+      <div class="pc__grid pc__grid--6">
+        <div class="pc__tile"><img src="./assets/v2/p6-ride.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/p6-bike.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/p6-wheel.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/p6-display.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/p6-shock.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/p6-city.jpg" alt=""></div>
+      </div>
+      <div class="pc__actions">
+        <button class="pc__act">
+          <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+          <span>21</span>
+        </button>
+        <button class="pc__act pc__act--eye">
+          <svg viewBox="0 0 24 18"><path d="M1 9s4-7 11-7 11 7 11 7-4 7-11 7S1 9 1 9z"/><circle cx="12" cy="9" r="3"/></svg>
+          <span>213</span>
+        </button>
+        <button class="pc__act">
+          <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.4 9.4 0 0 1-3.4-.6L3 21l1.7-4.6A8.4 8.4 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></svg>
+          <span>评论</span>
+        </button>
+        <button class="pc__act">
+          <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+          <span>点赞</span>
+        </button>
+      </div>
+    </article>
+
+    <!-- 卡片 2：单图 + 角标 -->
+    <article class="pc" data-post="new-colors" style="cursor:pointer">
+      <div class="pc__head">
+        <img class="pc__avatar" src="./assets/v2/av-brand.png" alt="">
+        <span class="pc__name">品向官方</span>
+        <img class="pc__badge" src="./assets/05-post-card/认证徽章.png" alt="">
+      </div>
+      <div class="pc__topic">#新车发布</div>
+      <p class="pc__text">来看看 PXID P2 的红色和亮绿色车架。配色、折叠状态和车架细节都在这一组图里。</p>
+      <div class="pc__grid pc__grid--1">
+        <div class="pc__tile">
+          <img src="./assets/v2/p2-color-red.jpg" alt="">
+          <span class="pc__more">+3</span>
+        </div>
+      </div>
+      <div class="pc__actions">
+        <button class="pc__act">
+          <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+          <span>8</span>
+        </button>
+        <button class="pc__act pc__act--eye">
+          <svg viewBox="0 0 24 18"><path d="M1 9s4-7 11-7 11 7 11 7-4 7-11 7S1 9 1 9z"/><circle cx="12" cy="9" r="3"/></svg>
+          <span>96</span>
+        </button>
+        <button class="pc__act">
+          <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.4 9.4 0 0 1-3.4-.6L3 21l1.7-4.6A8.4 8.4 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></svg>
+          <span>评论</span>
+        </button>
+        <button class="pc__act">
+          <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+          <span>点赞</span>
+        </button>
+      </div>
+    </article>
+
+    <!-- 卡片 3：纯文本 -->
+    <article class="pc" data-post="daily-commute" style="cursor:pointer">
+      <div class="pc__head">
+        <img class="pc__avatar" src="./assets/v2/p02.png" alt="">
+        <span class="pc__name">老车主老周</span>
+        <img class="pc__badge" src="./assets/05-post-card/认证徽章.png" alt="">
+      </div>
+      <div class="pc__topic">#用车心得</div>
+      <p class="pc__text">骑了两年，电池衰减比预期小很多，日常通勤完全够用。</p>
+      <div class="pc__actions">
+        <button class="pc__act">
+          <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+          <span>3</span>
+        </button>
+        <button class="pc__act pc__act--eye">
+          <svg viewBox="0 0 24 18"><path d="M1 9s4-7 11-7 11 7 11 7-4 7-11 7S1 9 1 9z"/><circle cx="12" cy="9" r="3"/></svg>
+          <span>41</span>
+        </button>
+        <button class="pc__act">
+          <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.4 9.4 0 0 1-3.4-.6L3 21l1.7-4.6A8.4 8.4 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></svg>
+          <span>评论</span>
+        </button>
+        <button class="pc__act">
+          <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+          <span>点赞</span>
+        </button>
+      </div>
+    </article>
+
+    <!-- 卡片 3：3 图（左大 + 右二） -->
+    <article class="pc" data-post="night-ride" style="cursor:pointer">
+      <div class="pc__head">
+        <img class="pc__avatar" src="./assets/v2/p03.png" alt="">
+        <span class="pc__name">夜行组</span>
+        <img class="pc__badge" src="./assets/05-post-card/认证徽章.png" alt="">
+      </div>
+      <div class="pc__topic">#夜骑</div>
+      <p class="pc__text">今晚沿江 20 公里，风不大，路灯很亮。</p>
+      <div class="pc__grid pc__grid--3">
+        <div class="pc__tile"><img src="./assets/v2/g10.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/g11.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/g12.jpg" alt=""></div>
+      </div>
+      <div class="pc__actions">
+        <button class="pc__act">
+          <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+          <span>12</span>
+        </button>
+        <button class="pc__act pc__act--eye">
+          <svg viewBox="0 0 24 18"><path d="M1 9s4-7 11-7 11 7 11 7-4 7-11 7S1 9 1 9z"/><circle cx="12" cy="9" r="3"/></svg>
+          <span>87</span>
+        </button>
+        <button class="pc__act">
+          <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.4 9.4 0 0 1-3.4-.6L3 21l1.7-4.6A8.4 8.4 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></svg>
+          <span>评论</span>
+        </button>
+        <button class="pc__act">
+          <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+          <span>点赞</span>
+        </button>
+      </div>
+    </article>
+
+    <!-- 卡片 4：9 图 -->
+    <article class="pc" data-post="custom-build" style="cursor:pointer">
+      <div class="pc__head">
+        <img class="pc__avatar" src="./assets/v2/p04.png" alt="">
+        <span class="pc__name">老张改装</span>
+        <img class="pc__badge" src="./assets/05-post-card/认证徽章.png" alt="">
+      </div>
+      <div class="pc__topic">#改装实录</div>
+      <p class="pc__text">整车升级完毕，这组照片留个纪念。</p>
+      <div class="pc__grid pc__grid--9">
+        <div class="pc__tile"><img src="./assets/v2/g14.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/g15.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/g16.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/g17.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/g18.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/p6-display.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/grid7.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/p6-city.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/grid8.jpg" alt=""></div>
+      </div>
+      <div class="pc__actions">
+        <button class="pc__act">
+          <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+          <span>34</span>
+        </button>
+        <button class="pc__act pc__act--eye">
+          <svg viewBox="0 0 24 18"><path d="M1 9s4-7 11-7 11 7 11 7-4 7-11 7S1 9 1 9z"/><circle cx="12" cy="9" r="3"/></svg>
+          <span>402</span>
+        </button>
+        <button class="pc__act">
+          <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.4 9.4 0 0 1-3.4-.6L3 21l1.7-4.6A8.4 8.4 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></svg>
+          <span>评论</span>
+        </button>
+        <button class="pc__act">
+          <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+          <span>点赞</span>
+        </button>
+      </div>
+    </article>
+
+    <!-- 卡片 5：优惠券 -->
+    <article class="pc" data-post="winter-kit" style="cursor:pointer">
+      <div class="pc__head">
+        <img class="pc__avatar" src="./assets/v2/av-brand-red.png" alt="">
+        <span class="pc__name">品向福利官</span>
+        <img class="pc__badge" src="./assets/05-post-card/认证徽章.png" alt="">
+      </div>
+      <div class="pc__topic">#会员福利</div>
+      <p class="pc__text">冬季养护礼包已到账，全场配件可用。</p>
+      <div class="coupon">
+        <div class="coupon__left">
+          <div class="coupon__amount">¥200<small>OFF</small></div>
+          <div class="coupon__cond">满 1000 元可用</div>
+        </div>
+        <div class="coupon__right">
+          <div class="coupon__exp">有效期至 12-31</div>
+          <button class="coupon__btn">立即领取</button>
+        </div>
+      </div>
+      <p class="pc__notice">使用说明：仅限品向商城配件类商品，单个订单限用一张，不与其它优惠同享。</p>
+      <div class="pc__actions">
+        <button class="pc__act">
+          <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+          <span>56</span>
+        </button>
+        <button class="pc__act pc__act--eye">
+          <svg viewBox="0 0 24 18"><path d="M1 9s4-7 11-7 11 7 11 7-4 7-11 7S1 9 1 9z"/><circle cx="12" cy="9" r="3"/></svg>
+          <span>733</span>
+        </button>
+        <button class="pc__act">
+          <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.4 9.4 0 0 1-3.4-.6L3 21l1.7-4.6A8.4 8.4 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></svg>
+          <span>评论</span>
+        </button>
+        <button class="pc__act">
+          <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+          <span>点赞</span>
+        </button>
+      </div>
+    </article>
+
+    <article class="pc" data-post="long-trip" style="cursor:pointer">
+      <div class="pc__head">
+        <img class="pc__avatar" src="./assets/v2/p07.png" alt="">
+        <span class="pc__name">米粒</span>
+        <img class="pc__badge" alt="" hidden>
+      </div>
+      <div class="pc__topic">#山野穿越</div>
+      <p class="pc__text">从淮安出发绕了洪泽湖一圈，三天两夜，一路换了三种路况。第三天逆风回程，腿是真的酸。</p>
+      <div class="pc__grid pc__grid--3">
+        <div class="pc__tile"><img src="./assets/v2/post/post07.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post08.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post09.jpg" alt=""></div>
+      </div>
+      <div class="pc__actions">
+        <button class="pc__act">
+          <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+          <span>9</span>
+        </button>
+        <button class="pc__act pc__act--eye">
+          <svg viewBox="0 0 24 18"><path d="M1 9s4-7 11-7 11 7 11 7-4 7-11 7S1 9 1 9z"/><circle cx="12" cy="9" r="3"/></svg>
+          <span>186</span>
+        </button>
+        <button class="pc__act">
+          <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.4 9.4 0 0 1-3.4-.6L3 21l1.7-4.6A8.4 8.4 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></svg>
+          <span>评论</span>
+        </button>
+        <button class="pc__act">
+          <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+          <span>点赞</span>
+        </button>
+      </div>
+    </article>
+
+    <article class="pc" data-post="gear-unbox" style="cursor:pointer">
+      <div class="pc__head">
+        <img class="pc__avatar" src="./assets/v2/p04.png" alt="">
+        <span class="pc__name">小满</span>
+        <img class="pc__badge" alt="" hidden>
+      </div>
+      <div class="pc__topic">#冬季装备</div>
+      <p class="pc__text">今年的冬季装备到了，护膝、手套、骑行服一次配齐，先拍一张开箱。</p>
+      <div class="pc__grid pc__grid--4">
+        <div class="pc__tile"><img src="./assets/v2/post/post10.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post11.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post12.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post13.jpg" alt=""></div>
+      </div>
+      <div class="pc__actions">
+        <button class="pc__act">
+          <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+          <span>6</span>
+        </button>
+        <button class="pc__act pc__act--eye">
+          <svg viewBox="0 0 24 18"><path d="M1 9s4-7 11-7 11 7 11 7-4 7-11 7S1 9 1 9z"/><circle cx="12" cy="9" r="3"/></svg>
+          <span>88</span>
+        </button>
+        <button class="pc__act">
+          <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.4 9.4 0 0 1-3.4-.6L3 21l1.7-4.6A8.4 8.4 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></svg>
+          <span>评论</span>
+        </button>
+        <button class="pc__act">
+          <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+          <span>点赞</span>
+        </button>
+      </div>
+    </article>
+
+    <article class="pc" data-post="build-log" style="cursor:pointer">
+      <div class="pc__head">
+        <img class="pc__avatar" src="./assets/v2/p03.png" alt="">
+        <span class="pc__name">小石骑行</span>
+        <img class="pc__badge" alt="" hidden>
+      </div>
+      <div class="pc__topic">#我的改装</div>
+      <p class="pc__text">从通勤状态改成林道状态，换了胎、加了护板、调了避震，前后对比拍了一组。</p>
+      <div class="pc__grid pc__grid--6">
+        <div class="pc__tile"><img src="./assets/v2/post/post14.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post15.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post16.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post17.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post18.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post19.jpg" alt=""></div>
+      </div>
+      <div class="pc__actions">
+        <button class="pc__act">
+          <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+          <span>18</span>
+        </button>
+        <button class="pc__act pc__act--eye">
+          <svg viewBox="0 0 24 18"><path d="M1 9s4-7 11-7 11 7 11 7-4 7-11 7S1 9 1 9z"/><circle cx="12" cy="9" r="3"/></svg>
+          <span>312</span>
+        </button>
+        <button class="pc__act">
+          <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.4 9.4 0 0 1-3.4-.6L3 21l1.7-4.6A8.4 8.4 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></svg>
+          <span>评论</span>
+        </button>
+        <button class="pc__act">
+          <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+          <span>点赞</span>
+        </button>
+      </div>
+    </article>
+
+    <article class="pc" data-post="night-lights" style="cursor:pointer">
+      <div class="pc__head">
+        <img class="pc__avatar" src="./assets/v2/p02.png" alt="">
+        <span class="pc__name">老陈</span>
+        <img class="pc__badge" alt="" hidden>
+      </div>
+      <div class="pc__topic">#越野日记</div>
+      <p class="pc__text">把前灯、尾灯、车把灯全装上了，晚上跑了一圈江边，五个角度的实拍。</p>
+      <div class="pc__grid pc__grid--5">
+        <div class="pc__tile"><img src="./assets/v2/post/post20.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post21.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post22.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post23.jpg" alt=""></div>
+        <div class="pc__tile"><img src="./assets/v2/post/post24.jpg" alt=""></div>
+      </div>
+      <div class="pc__actions">
+        <button class="pc__act">
+          <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+          <span>11</span>
+        </button>
+        <button class="pc__act pc__act--eye">
+          <svg viewBox="0 0 24 18"><path d="M1 9s4-7 11-7 11 7 11 7-4 7-11 7S1 9 1 9z"/><circle cx="12" cy="9" r="3"/></svg>
+          <span>156</span>
+        </button>
+        <button class="pc__act">
+          <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.4 9.4 0 0 1-3.4-.6L3 21l1.7-4.6A8.4 8.4 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></svg>
+          <span>评论</span>
+        </button>
+        <button class="pc__act">
+          <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+          <span>点赞</span>
+        </button>
+      </div>
+    </article>
+
+
+  </div>
+
+
+  <!-- 发帖：FAB -->
+  <button class="fab" id="fab" aria-label="发布">
+    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+  </button>
+
+  <!-- 发帖：底部弹层 -->
+  <div class="sheet-mask" id="sheetMask"></div>
+  <div class="post-sheet" id="postSheet">
+    <div class="post-sheet__bar"></div>
+    <div class="post-sheet__row">
+      <button class="post-sheet__item" data-go="post-compose.html">
+        <svg viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>
+        <span>发动态</span>
+      </button>
+      <div class="post-sheet__divider"></div>
+      <button class="post-sheet__item" data-go="post-templates.html">
+        <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+        <span>发文章</span>
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  var fab = document.getElementById('fab');
+  var mask = document.getElementById('sheetMask');
+  var sheet = document.getElementById('postSheet');
+  if (!fab || !sheet) return;
+  function open(){ mask.classList.add('sheet-mask--on'); sheet.classList.add('post-sheet--on'); }
+  function close(){ mask.classList.remove('sheet-mask--on'); sheet.classList.remove('post-sheet--on'); }
+  fab.addEventListener('click', open);
+  mask.addEventListener('click', close);
+  sheet.querySelectorAll('[data-go]').forEach(function(b){
+    b.addEventListener('click', function(){ location.href = b.getAttribute('data-go'); });
+  });
+  var t=document.querySelectorAll('.nav__tab');
+  if(t[0]) t[0].onclick=function(){location.href='recommend.html'};
+  if(t[1]) t[1].onclick=function(){location.href='community.html'};
+  if(t[2]) t[2].onclick=function(){location.href='activity.html'};
+})();
+</script>
+<script src="./demo/fullscreen.js?v=2" defer></script>
+<script src="./demo/app.js?v=11" defer></script>
+<script src="./demo/api.js?v=1" defer></script>
+<script>/* nav-solid */
+(function(){
+  var nav=document.querySelector('.nav'); if(!nav) return;
+  function f(){ nav.classList.toggle('nav--solid', window.scrollY > 80); }
+  window.addEventListener('scroll', f, {passive:true}); f();
+})();
+</script>
+<script src="./demo/hero-swipe.js?v=1" defer></script>
+</body>
+</html>

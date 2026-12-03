@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>品向智行 · 文章详情</title>
+<style>
+:root{
+  --native-tab:59px;  /* 原生底部 tab 高度：全屏页的固定底栏要抬到它上面 */
+
+  --bg-page:#FFFFFF;
+  --text-primary:#010206;
+  --text-secondary:#8A8A8A;
+  --line-border:#EDEEF1;
+  --page-pad:23.3px;
+  --bar-h:61px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','HarmonyOS Sans SC','Noto Sans CJK SC',sans-serif;
+  background:#E9EBEF;color:var(--text-primary);-webkit-font-smoothing:antialiased;
+}
+.app{
+  position:relative;width:min(420px,100%);margin:0 auto;min-height:100vh;
+  background:var(--bg-page);overflow-x:hidden;
+  padding-bottom:calc(var(--bar-h) + var(--native-tab) + env(safe-area-inset-bottom,0px));
+}
+
+/* ===== 封面：全出血，比例 430:233（实测） ===== */
+.cover{position:relative;width:100%;aspect-ratio:430/233;overflow:hidden;background:#2A2622}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.back{
+  position:absolute;top:10px;left:14px;z-index:5;
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(0,0,0,.36);backdrop-filter:blur(6px);
+  border:none;display:grid;place-items:center;cursor:pointer;color:#fff;
+}
+.back svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== 标题：距封面 40 ===== */
+.art-title{
+  margin:40px var(--page-pad) 0;
+  font-size:23px;font-weight:600;line-height:1.32;letter-spacing:-.2px;
+}
+
+/* ===== 作者行：距标题 33 ===== */
+.who{
+  display:flex;align-items:center;gap:11px;
+  margin:32.5px var(--page-pad) 0;
+}
+.who__ava{width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none;background:#EEE}
+.who__name{font-size:15px;font-weight:500;line-height:1.3}
+
+/* ===== 元信息：距作者 23 ===== */
+.meta{
+  margin:23px var(--page-pad) 0;
+  font-size:13px;color:var(--text-secondary);line-height:1;
+}
+
+/* ===== 正文：首行距元信息 28，行高 25.5 ===== */
+.body{margin-top:28px}
+.body p{
+  margin:0 var(--page-pad);
+  font-size:16px;line-height:25.5px;color:#23262B;
+}
+.body p + p{margin-top:14px}
+.body .fig{margin-top:18px}
+.body .fig img{width:calc(100% - 46.6px);margin:0 auto;border-radius:6px;display:block}
+.body .fig figcaption{
+  font-size:12px;color:var(--text-secondary);line-height:1.6;
+  margin-top:8px;text-align:center;padding:0 var(--page-pad);
+}
+.body .quote{
+  margin:20px var(--page-pad) 0;padding:14px 16px;
+  background:#F6F6F8;border-left:3px solid #111;border-radius:0 6px 6px 0;
+  font-size:15px;line-height:1.7;color:#33363B;
+}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:22px var(--page-pad) 0}
+.tags span{
+  font-size:13px;line-height:20px;padding:3px 10px;border-radius:4px;
+  background:#F6F6F8;color:#4A4D52;
+}
+.tail{height:26px}
+
+/* ===== 底部：输入框 + 评论/点赞/收藏（实测高 61） ===== */
+.bar{
+  position:fixed;left:0;right:0;bottom:var(--native-tab);z-index:30;
+  width:min(420px,100%);margin:0 auto;
+  height:calc(var(--bar-h) + env(safe-area-inset-bottom,0px));
+  padding:10px var(--page-pad) calc(10px + env(safe-area-inset-bottom,0px));
+  background:#fff;border-top:1px solid #F0F0ED;
+  display:flex;align-items:center;gap:14px;
+}
+.bar__input{
+  flex:1;min-width:0;height:38px;border-radius:19px;background:#F4F4F2;
+  display:flex;align-items:center;padding:0 14px;
+  font-size:14px;color:var(--text-secondary);
+}
+.bar__act{
+  display:flex;align-items:center;gap:5px;flex:none;
+  background:none;border:none;font-family:inherit;cursor:pointer;
+  font-size:13px;color:#535458;
+}
+.bar__act svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.bar__act--on{color:#D0021B}
+.bar__act--on svg{fill:currentColor}
+</style>
+<link rel="stylesheet" href="./demo/base.css?v=3">
+<link rel="stylesheet" href="./demo/fonts.css?v=1">
+</head>
+<body>
+<div class="app">
+
+  <div class="cover">
+    <img src="./assets/v2/art-cover2.jpg" alt="">
+    <button class="back" aria-label="返回">
+      <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+  </div>
+
+  <h1 class="art-title">第一次跑防火道，我把 P5 骑上了山顶</h1>
+
+  <div class="who">
+    <img class="who__ava" src="./assets/v2/art-avatar.jpg" alt="">
+    <span class="who__name">阿野</span>
+  </div>
+
+  <div class="meta">3小时前 | 江苏省 | 4312 浏览量</div>
+
+  <div class="body">
+    <p>#山野穿越 #P5 早上六点出门，天还没亮透。这条防火道本地车友提过好几次，说坡度最陡的地方接近 28%，也有人说电动车根本别想上去。</p>
+
+    <p>前半段是碎石加土路，P5 的低扭优势很明显，基本没怎么降速。真正的难点在中段那段连续的之字形爬坡，路基被雨水冲出一道道沟，后轮很容易打滑。我的做法是把胎压放到 1.6，重心前压，靠电机的线性输出一点点磨上去。</p>
+
+    <figure class="fig">
+      <img src="./assets/v2/art-b1.jpg" alt="">
+      <figcaption>山顶的开阔地带，整条山谷都在脚下</figcaption>
+    </figure>
+
+    <p>三个实用经验：一是别在坡中间停，重新起步比一直骑更费电；二是下坡不要全靠刹车，用能量回收拖速度反而更稳；三是手套一定戴，碎石路段震动会把手掌震麻。</p>
+
+    <div class="quote">越野不是硬碰硬，是知道什么地形用什么节奏。</div>
+
+    <figure class="fig">
+      <img src="./assets/v2/art-b2.jpg" alt="">
+      <figcaption>上山前最后一段铺装路，海拔 800 米</figcaption>
+    </figure>
+
+    <p>到顶的时候是八点四十，风很大，云压得很低。站在那儿看整条山谷，会觉得前面那两个小时的推推搡搡都值了。下山用了不到二十分钟，一路没敢快，碎石路下坡是真的滑。</p>
+
+    <p>如果你也想去，建议两人以上同行，带一条备用内胎。路线我放在评论区第一条。</p>
+
+    <div class="tags">
+      <span>#山野穿越</span>
+      <span>#P5</span>
+      <span>#路线分享</span>
+    </div>
+
+    <div class="tail"></div>
+  </div>
+
+</div>
+
+<div class="bar">
+  <div class="bar__input">写评论…</div>
+  <button class="bar__act">
+    <svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 01-8 8H7l-4 3v-6.5A8 8 0 1121 12z"/></svg>32
+  </button>
+  <button class="bar__act" id="likeBtn">
+    <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-7-9.2A4 4 0 0112 8a4 4 0 017 2.8C19 15.4 12 20 12 20z"/></svg><span id="likeNum">128</span>
+  </button>
+  <button class="bar__act" id="favBtn">
+    <svg viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8L3.6 9.7l5.8-.8z"/></svg>收藏
+  </button>
+</div>
+
+<script src="./demo/fullscreen.js?v=2" defer></script>
+<script src="./demo/app.js?v=7" defer></script>
+</body>
+</html>

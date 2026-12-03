@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>品向智行 · 社群路线详情</title>
+<style>
+:root{
+  --page-pad:23.3px;
+  --text-primary:#1A1A1A;
+  --text-secondary:#8A8F98;
+  --line:#EDEEF0;
+  --brand-red:#BE2321;
+  --gold:#C8A45C;
+  --dark:#1B1A18;
+  --bar-h:64px;
+  --native-tab:59px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','HarmonyOS Sans','Noto Sans CJK SC',sans-serif;
+  background:#E9EBEF;color:var(--text-primary);-webkit-font-smoothing:antialiased}
+.app{position:relative;width:min(420px,100%);margin:0 auto;min-height:100vh;background:#FFFFFF;
+  overflow-x:hidden;padding-bottom:calc(var(--bar-h) + var(--native-tab) + env(safe-area-inset-bottom,0px))}
+
+/* 顶部浮层 */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:40;height:56px;
+  max-width:min(420px,100%);margin:0 auto;display:flex;align-items:center;justify-content:space-between;
+  padding:0 8px;pointer-events:none;align-items:flex-start;
+  background:linear-gradient(180deg,rgba(255,255,255,.96) 0%,rgba(255,255,255,.82) 62%,rgba(255,255,255,0) 100%);
+  opacity:0;transition:opacity .2s}
+.topbar.is-solid{opacity:1}
+.topbar.is-solid button{background:rgba(0,0,0,.06);backdrop-filter:none}
+.topbar.is-solid svg{stroke:#1A1A1A}
+.topbar button{pointer-events:auto;width:44px;height:44px;border:0;border-radius:50%;
+  background:rgba(0,0,0,.28);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.topbar svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Hero */
+.hero{position:relative;width:100%;height:250px;overflow:hidden;background:#111}
+.hero img{width:100%;height:100%;object-fit:cover;display:block}
+.hero__shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.42) 0%,rgba(0,0,0,0) 42%,rgba(0,0,0,.55) 100%)}
+.hero__copy{position:absolute;left:var(--page-pad);right:var(--page-pad);bottom:26px;color:#fff}
+.hero__city{display:inline-block;padding:2px 7px;border-radius:3px;background:rgba(255,255,255,.9);
+  color:#1A1A1A;font-size:11px;line-height:16px;font-weight:500}
+.hero__title{margin-top:9px;font-size:24px;font-weight:600;line-height:31px;letter-spacing:-.2px}
+.hero__stats{margin-top:9px;display:flex;align-items:center;gap:14px;font-size:12.5px;opacity:.9}
+.hero__stats b{font-weight:600}
+
+/* 订阅条 */
+.subwrap{position:relative;margin-top:-12px;padding:0 var(--page-pad) 0;z-index:2}
+.subbar{position:relative;border-radius:10px;background:linear-gradient(180deg,#FFD75E 0%,#FFC42E 100%);
+  padding:11px 12px 12px;overflow:visible}
+.subbar__tags{display:flex;align-items:center;gap:0;font-size:11px;font-weight:600;color:#4A3608;letter-spacing:.2px}
+.subbar__tags span{white-space:nowrap}
+.subbar__tags i{font-style:normal;margin:0 5px;opacity:.55}
+.subbar__mascot{position:absolute;right:10px;top:-22px;width:46px;height:46px;object-fit:contain}
+.subcard{margin-top:9px;display:flex;align-items:center;justify-content:space-between;
+  background:#FFFFFF;border-radius:7px;padding:11px 13px}
+.subcard__text{font-size:13.5px;font-weight:500;color:#1A1A1A}
+.subcard__btn{display:flex;align-items:center;gap:6px;border:0;background:none;cursor:pointer;
+  font-size:13px;font-weight:600;color:#1A1A1A;font-family:inherit;padding:0}
+.subcard__btn svg{width:16px;height:16px;stroke:#1A1A1A;fill:none;stroke-width:1.8;stroke-linecap:round}
+
+/* 通用分区 */
+.sec{margin:28px var(--page-pad) 0}
+.sec__title{font-size:20px;font-weight:600;letter-spacing:-.2px}
+.sec__head{display:flex;align-items:center;justify-content:space-between}
+
+/* 必驾推荐大卡 */
+.routecard{margin-top:14px;border-radius:10px;background:var(--dark);overflow:hidden;color:#fff}
+.routecard__top{padding:16px 15px 0}
+.routecard__row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.routecard__name{font-size:17px;font-weight:600;line-height:24px}
+.routecard__city{padding:2px 7px;border-radius:3px;background:#FFC42E;color:#3A2A05;
+  font-size:11px;line-height:16px;font-weight:600}
+.routecard__points{margin-top:11px;font-size:12px;line-height:19px;color:#C9C4B8}
+.routecard__label{display:block;font-size:11.5px;color:#8C8578;margin-bottom:3px;letter-spacing:.3px}
+.routecard__pt{white-space:nowrap}
+.routecard__points em{font-style:normal;color:#D9B368;margin:0 4px}
+.routecard__map{margin-top:10px;width:100%;display:block}
+.routecard__pic{position:relative;margin:0;height:126px;overflow:hidden}
+.routecard__pic img{width:100%;height:100%;object-fit:cover;display:block;opacity:.94}
+.routecard__badges{position:absolute;left:13px;top:13px;display:flex;gap:8px}
+.badge{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:52px;height:50px;border-radius:5px;background:rgba(255,255,255,.94);color:#1A1A1A}
+.badge b{font-size:14px;font-weight:700;line-height:17px}
+.badge span{font-size:9.5px;color:#6B7078;line-height:12px;margin-top:1px}
+.routecard__level{position:absolute;right:13px;top:13px;display:flex;flex-direction:column;align-items:center;
+  gap:2px;width:46px;height:48px;border-radius:5px;background:rgba(255,196,46,.95);color:#3A2A05}
+.routecard__level svg{width:16px;height:16px;stroke:#3A2A05;fill:none;stroke-width:1.7;margin-top:6px}
+.routecard__level span{font-size:9.5px;line-height:12px;font-weight:600;margin-bottom:5px}
+.routecard__foot{position:absolute;left:0;right:0;bottom:0;padding:24px 14px 12px;
+  background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.72) 100%)}
+.routecard__foot h3{font-size:15px;font-weight:600;line-height:21px;color:#fff}
+.routecard__owner{margin-top:4px;display:flex;align-items:center;gap:5px;font-size:11.5px;color:#D8D5CE}
+.routecard__owner img{width:15px;height:15px;border-radius:50%;object-fit:cover}
+
+/* 臻选路线 */
+.pair{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pair__card{position:relative;aspect-ratio:1/1.16;border-radius:8px;overflow:hidden;display:block;text-decoration:none}
+.pair__card img{width:100%;height:100%;object-fit:cover;display:block}
+.pair__card::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.66) 100%)}
+.pair__copy{position:absolute;left:11px;right:11px;bottom:11px;z-index:2;color:#fff}
+.pair__city{font-size:14.5px;font-weight:600;line-height:20px}
+.pair__name{margin-top:3px;font-size:11.5px;opacity:.86}
+
+/* 话题条 */
+.topicbar{margin-top:24px;display:flex;align-items:center;gap:9px;padding:9px 10px;
+  border-radius:6px;background:#F4F5F7}
+.topicbar__text{flex:1;font-size:12px;line-height:17px;color:#3C4148;overflow:hidden;
+  display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
+.topicbar__text b{color:var(--brand-red);font-weight:600}
+.topicbar__btn{flex:none;padding:6px 13px;border:0;border-radius:4px;background:#1A1A1A;color:#fff;
+  font-size:12px;font-family:inherit;cursor:pointer}
+
+/* 更多路线列表 */
+.morelist{margin-top:6px}
+.more{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);
+  align-items:center;text-decoration:none;color:inherit}
+.more:last-child{border-bottom:0}
+.more__thumb{flex:none;width:62px;height:62px;border-radius:5px;overflow:hidden;background:#F2F3F5}
+.more__thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.more__body{flex:1;min-width:0}
+.more__name{display:flex;align-items:center;gap:5px;font-size:14px;font-weight:600;line-height:20px;letter-spacing:-.2px}
+.more__name span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.more__owner{margin-top:4px;font-size:11.5px;color:var(--text-secondary)}
+.more__meta{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:10.5px;line-height:14px;color:#5B6068}
+.meta-row{display:flex;align-items:center;gap:9px}
+.meta-row i{display:inline-flex;align-items:center;gap:3px;font-style:normal}
+.meta-row svg{width:11px;height:11px;stroke:#9AA0A8;fill:none;stroke-width:1.6}
+.level{font-size:10px;padding:1px 5px;border-radius:2px;background:#F1F2F4;color:#6B7078}
+.level--hard{background:#FDEFE4;color:#B5651F}
+.badge-new{flex:none;padding:1px 4px;border-radius:2px;background:#FBE3E3;color:#C2453F;font-size:10px;line-height:14px;font-weight:400}
+
+/* 底部固定按钮 */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;
+  max-width:min(420px,100%);margin:0 auto;background:#fff;
+  padding:9px var(--page-pad) calc(11px + var(--native-tab) + env(safe-area-inset-bottom,0px));
+  border-top:1px solid #F2F3F5}
+.bar__btn{display:block;width:100%;height:46px;border:0;border-radius:6px;background:var(--brand-red);
+  color:#fff;font-size:16px;font-weight:600;font-family:inherit;cursor:pointer;letter-spacing:.5px}
+</style>
+<link rel="stylesheet" href="./demo/fonts.css?v=1">
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <button onclick="history.length>1?history.back():location.href='./routes.html'" aria-label="返回">
+      <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <button aria-label="分享">
+      <svg viewBox="0 0 24 24"><path d="M12 16V4"/><path d="M8 8l4-4 4 4"/><path d="M5 14v5a1 1 0 001 1h12a1 1 0 001-1v-5"/></svg>
+    </button>
+  </div>
+
+  <section class="hero">
+    <img id="heroImg" src="./assets/v2/post/post23.jpg" alt="">
+    <div class="hero__shade"></div>
+    <div class="hero__copy">
+      <span class="hero__city" id="heroCity">浙江·宁波</span>
+      <h1 class="hero__title" id="heroTitle">四明山云雾跑山线</h1>
+      <div class="hero__stats">
+        <span><b id="heroHr">2.0 hr</b> 用时</span>
+        <span><b id="heroKm">125 km</b> 里程</span>
+        <span><b id="heroLevel">挑战</b></span>
+      </div>
+    </div>
+  </section>
+
+  <div class="subwrap">
+    <div class="subbar">
+      <img class="subbar__mascot" src="./assets/05-post-card/认证徽章.png" alt="">
+      <div class="subbar__tags">
+        <span>丰富活动</span><i>|</i><span>专属聚点</span><i>|</i><span>因车而聚</span><i>|</i><span>驭见同好</span>
+      </div>
+      <div class="subcard">
+        <div class="subcard__text">订阅品向社群，与热爱同行</div>
+        <button class="subcard__btn" onclick="location.href='./community.html'">
+          <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+          即刻订阅
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <section class="sec">
+    <h2 class="sec__title">必驾推荐</h2>
+    <article class="routecard">
+      <div class="routecard__top">
+        <div class="routecard__row">
+          <div class="routecard__name" id="cardName">四明山云雾跑山线</div>
+          <span class="routecard__city" id="cardCity">浙江·宁波</span>
+        </div>
+        <div class="routecard__points" id="cardPoints"></div>
+        <img class="routecard__map" id="cardMap" src="./assets/v2/routes/map-siming.svg" alt="">
+      </div>
+      <div class="routecard__pic">
+        <img id="cardPic" src="./assets/v2/post/post25.jpg" alt="">
+        <div class="routecard__badges">
+          <div class="badge"><b id="bHr">2.0</b><span>hr</span></div>
+          <div class="badge"><b id="bKm">125</b><span>km</span></div>
+        </div>
+        <div class="routecard__level">
+          <svg viewBox="0 0 24 24"><path d="M3 19l5-9 4 5 3-4 6 8z"/></svg>
+          <span id="bLevel">挑战</span>
+        </div>
+        <div class="routecard__foot">
+          <h3 id="footName">四明山云雾跑山线</h3>
+          <div class="routecard__owner">
+            <img src="./assets/v2/p05.png" alt="">
+            创建者：<span id="footOwner">品向宁波骑行社</span>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="sec">
+    <div class="sec__head"><h2 class="sec__title">臻选路线</h2></div>
+    <div class="pair">
+      <a class="pair__card" href="./route-detail.html?id=qiandao">
+        <img src="./assets/v2/hero/hero-01.jpg" alt="">
+        <div class="pair__copy">
+          <div class="pair__city">浙江湖州</div>
+          <div class="pair__name">莫干山大环线</div>
+        </div>
+      </a>
+      <a class="pair__card" href="./route-detail.html?id=hongze">
+        <img src="./assets/v2/hero/hero-04.jpg" alt="">
+        <div class="pair__copy">
+          <div class="pair__city">广东河源</div>
+          <div class="pair__name">桂山万绿谷</div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="topicbar">
+      <div class="topicbar__text"><b>#品向跑山</b> | 分享您的珍藏线路与骑行乐趣</div>
+      <button class="topicbar__btn" onclick="location.href='./post-compose.html'">去发布</button>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2 class="sec__title">探索更多路线</h2>
+    <div class="morelist" id="morelist"></div>
+  </section>
+
+  <div class="bar">
+    <button class="bar__btn" onclick="location.href='./community.html'">前往订阅社群精彩内容</button>
+  </div>
+
+</div>
+
+<script>
+window.ROUTES = {
+  siming:   { name:'四明山云雾跑山线', city:'浙江·宁波', hr:'2.0', km:'125', level:'挑战', hard:true,
+              points:['发卡弯爬坡乐趣','千年古村','山湖观景'],
+              map:'./assets/v2/routes/map-siming.svg', pic:'./assets/v2/post/post23.jpg', owner:'品向宁波骑行社' },
+  chuangxi: { name:'川西 2 日雪山穿越线', city:'四川·成都', hr:'4.5', km:'186', level:'挑战', hard:true,
+              points:['高原垭口','雪山观景','藏寨补给'],
+              map:'./assets/v2/routes/map-chuanxi.svg', pic:'./assets/v2/post/post25.jpg', owner:'品向成都车友会' },
+  sailimu:  { name:'赛里木湖 1 日风光线', city:'新疆·博州', hr:'3.5', km:'90', level:'休闲', hard:false,
+              points:['环湖平路','草原风光','日落机位'],
+              map:'./assets/v2/routes/map-sailimu.svg', pic:'./assets/v2/post/post17.jpg', owner:'凌丹果子' },
+  qiandao:  { name:'千岛湖环湖风景线', city:'浙江·杭州', hr:'3.0', km:'96', level:'休闲', hard:false,
+              points:['环湖绿道','岛屿观景','驿站补给'],
+              map:'./assets/v2/routes/map-qiandao.svg', pic:'./assets/v2/post/post18.jpg', owner:'兰云' },
+  hongze:   { name:'洪泽湖大堤环线', city:'江苏·淮安', hr:'2.8', km:'82', level:'休闲', hard:false,
+              points:['大堤长直道','湖鲜补给','古堰观景'],
+              map:'./assets/v2/routes/map-hongze.svg', pic:'./assets/v2/post/post13.jpg', owner:'品向淮安总部' },
+  fuqing:   { name:'福清-屏南古村山野线', city:'福建·福州', hr:'4.7', km:'86', level:'挑战', hard:true,
+              points:['古村石板路','连续爬坡','山泉补给'],
+              map:'./assets/v2/routes/map-chuanxi.svg', pic:'./assets/v2/post/post07.jpg', owner:'果粒陈' },
+  qinling:  { name:'秦岭大敷峪环线', city:'陕西·西安', hr:'4.0', km:'76', level:'挑战', hard:true,
+              points:['峪口长坡','林道穿行','山顶视野'],
+              map:'./assets/v2/routes/map-siming.svg', pic:'./assets/v2/post/post08.jpg', owner:'曲江王嘉尔' },
+  tianmu:   { name:'天目湖竹海慢游线', city:'江苏·常州', hr:'3.2', km:'58', level:'休闲', hard:false,
+              points:['环湖平路','竹林绿道','农家补给'],
+              map:'./assets/v2/routes/map-qiandao.svg', pic:'./assets/v2/post/post09.jpg', owner:'RoyalWoo' },
+  conghua:  { name:'从化竹海山野线', city:'广东·广州', hr:'1.0', km:'28', level:'休闲', hard:false,
+              points:['竹海林道','缓坡起伏','溪边休息'],
+              map:'./assets/v2/routes/map-hongze.svg', pic:'./assets/v2/post/post10.jpg', owner:'porche_董' },
+  daling:   { name:'大岭山森林穿越线', city:'广东·东莞', hr:'0.6', km:'12', level:'休闲', hard:false,
+              points:['林荫土路','短距爬坡','适合新手'],
+              map:'./assets/v2/routes/map-hongze.svg', pic:'./assets/v2/post/post11.jpg', owner:'MoveTOADwarD' },
+  yiliang:  { name:'宜良小狗公路线', city:'云南·昆明', hr:'1.0', km:'39', level:'休闲', hard:false,
+              points:['公路缓坡','乡野风光','路边补给'],
+              map:'./assets/v2/routes/map-sailimu.svg', pic:'./assets/v2/post/post12.jpg', owner:'PDK' },
+};
+
+window.MORE = [
+  { id:'fuqing',  name:'福清-屏南古村山野线', hr:'4.7 hr', km:'86 km', level:'挑战', hard:true,  owner:'果粒陈',     isNew:true,  thumb:'./assets/v2/post/post07.jpg' },
+  { id:'qinling', name:'秦岭大敷峪环线',       hr:'4.0 hr', km:'76 km', level:'挑战', hard:true,  owner:'曲江王嘉尔', isNew:true,  thumb:'./assets/v2/post/post08.jpg' },
+  { id:'tianmu',  name:'天目湖竹海慢游线',     hr:'3.2 hr', km:'58 km', level:'休闲', hard:false, owner:'RoyalWoo',   isNew:false, thumb:'./assets/v2/post/post09.jpg' },
+  { id:'conghua', name:'从化竹海山野线',       hr:'1.0 hr', km:'28 km', level:'休闲', hard:false, owner:'porche_董',  isNew:true,  thumb:'./assets/v2/post/post10.jpg' },
+];
+
+(function(){
+  var tb = document.querySelector('.topbar');
+  function onScroll(){ tb.classList.toggle('is-solid', window.scrollY > 120); }
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  var id = (location.search.match(/[?&]id=([^&]+)/) || [])[1] || 'siming';
+  var r = window.ROUTES[id] || window.ROUTES.siming;
+
+  document.title = '品向智行 · ' + r.name;
+  document.getElementById('heroImg').src = r.pic;
+  document.getElementById('heroCity').textContent = r.city;
+  document.getElementById('heroTitle').textContent = r.name;
+  document.getElementById('heroHr').textContent = r.hr + ' hr';
+  document.getElementById('heroKm').textContent = r.km + ' km';
+  document.getElementById('heroLevel').textContent = r.level;
+
+  document.getElementById('cardName').textContent = r.name;
+  document.getElementById('cardCity').textContent = r.city;
+  document.getElementById('cardMap').src = r.map;
+  document.getElementById('cardPic').src = r.pic;
+  document.getElementById('bHr').textContent = r.hr;
+  document.getElementById('bKm').textContent = r.km;
+  document.getElementById('bLevel').textContent = r.level;
+  document.getElementById('footName').textContent = r.name;
+  document.getElementById('footOwner').textContent = r.owner;
+
+  document.getElementById('cardPoints').innerHTML =
+    '<span class="routecard__label">路线亮点</span>' +
+    r.points.map(function(p){ return '<div class="routecard__pt">· ' + p + '</div>'; }).join('');
+
+  var clock = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  var ruler = '<svg viewBox="0 0 24 24"><path d="M3 15l6-6 3 3 3-3 6 6"/><path d="M3 19h18"/></svg>';
+  document.getElementById('morelist').innerHTML = window.MORE.map(function(m){
+    return '<a class="more" href="./route-detail.html?id=' + m.id + '">'
+      + '<div class="more__thumb"><img src="' + m.thumb + '" alt=""></div>'
+      + '<div class="more__body">'
+      +   '<div class="more__name"><span>' + m.name + '</span>' + (m.isNew ? '<em class="badge-new">新</em>' : '') + '</div>'
+      +   '<div class="more__owner">创建者：' + m.owner + '</div>'
+      + '</div>'
+      + '<div class="more__meta">'
+      +   '<div class="meta-row"><i>' + m.hr + '</i><i>' + m.km + '</i></div>'
+      +   '<span class="level' + (m.hard ? ' level--hard' : '') + '">' + m.level + '</span>'
+      + '</div></a>';
+  }).join('');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+/* 品向智行 H5 中文字体（2026-12-03）
+   思源黑体 / Noto Sans SC，OFL 免费商用，观感对齐保时捷 App 的中文（苹方一脉：字面方正、笔画均匀、中宫收紧）。
+   已按全站实际用字子集化：每字重约 145KB，四个字重合计 580KB，font-display:swap 不阻塞首屏。
+   若要新增文案出现缺字，重跑子集脚本即可（脚本见项目记忆）。 */
+
+@font-face {
+  font-family: 'PXID Sans';
+  src: url('../assets/fonts/noto-sans-sc-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'PXID Sans';
+  src: url('../assets/fonts/noto-sans-sc-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'PXID Sans';
+  src: url('../assets/fonts/noto-sans-sc-600.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'PXID Sans';
+  src: url('../assets/fonts/noto-sans-sc-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+
+/* 英文与数字：沿用之前定的等线 Bold（只覆盖 ASCII，中文不受影响） */
+@font-face {
+  font-family: 'DengXian Bold';
+  src: url('../assets/fonts/dengxian-bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-007E;
+}
+
+/* 放在各页 <style> 之后加载，覆盖页面里的系统字体栈 */
+body,
+button,
+input,
+textarea,
+select {
+  font-family: 'PXID Sans', -apple-system, BlinkMacSystemFont, 'PingFang SC',
+    'HarmonyOS Sans', 'Noto Sans CJK SC', sans-serif;
+}

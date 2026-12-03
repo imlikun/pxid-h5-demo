@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>品向智行 · 活动</title>
+<style>
+:root{
+  --page-pad:23.3px;
+  --content-w:373.3px;
+  --text-primary:#1A1A1A;
+  --text-sub:#8A8A8A;
+  --line:#E5E5E5;
+  --radius-card:6px;
+  --fs-tab:17px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','HarmonyOS Sans','Noto Sans CJK SC',sans-serif;
+  background:#E9EBEF;color:var(--text-primary);-webkit-font-smoothing:antialiased;
+}
+/* 列表页底色按设计规范用 #EEEFF3（白卡片才用 #FFFFFF） */
+.app{position:relative;width:min(420px,100%);margin:0 auto;min-height:100vh;background:#EEEFF3;overflow-x:hidden;padding-bottom:calc(59px + env(safe-area-inset-bottom,0px))}
+
+/* ============ Hero（活动主推位，图从屏顶出血） ============ */
+.hero{position:relative;width:100%;height:520px;overflow:hidden;background:#111}
+.hero__img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .6s ease}
+.hero__img--on{opacity:1}
+/* 上浅下深的双层渐变：上保 tab 可读，下托文字与按钮 */
+.hero__mask{position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 58%,rgba(0,0,0,.78) 100%)}
+.hero__copy{position:absolute;left:var(--page-pad);right:var(--page-pad);top:332px;z-index:3;text-align:center;color:#fff}
+.hero__title{font-size:24px;font-weight:600;line-height:1.3;letter-spacing:.01em}
+.hero__sub{margin-top:10px;font-size:13.5px;line-height:1.4;color:#FFFFFFD9}
+.hero__btn{position:absolute;left:var(--page-pad);right:var(--page-pad);top:421px;z-index:3;
+  height:42px;border:0;border-radius:6px;
+  background:#FFFFFF;color:#111;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer}
+.hero__btn:active{background:#EFEFEF}
+.hero__dots{position:absolute;left:50%;transform:translateX(-50%);top:492px;z-index:3;  display:flex;align-items:center;gap:7px;list-style:none;width:max-content}
+.hero__dot{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.6)}
+.hero__dot--on{width:23.3px;height:6px;border-radius:3px;background:#FFFFFF}
+
+/* 导航（浮在 Hero 上，白字；滚动后转白底黑字） */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:20;
+  height:43.3px;
+  max-width:min(420px,100%);margin:0 auto;
+  background:transparent;
+  transition:background .18s ease,box-shadow .18s ease;
+}
+.nav__tab{
+  position:absolute;top:18px;transform:translateX(-50%);
+  font-size:var(--fs-tab);font-weight:400;line-height:17px;
+  color:#FFFFFF;background:none;border:none;padding:0;cursor:pointer;
+  transition:color .18s ease;
+}
+/* 百分比定位：420 设计稿三 tab 中心 95.3/209.7/324.3 → 22.7%/50%/77.2%
+   真机 360dp 时仍左右对称，不会像固定 px 那样整体偏右 */
+.nav__tab:nth-child(1){left:22.7%}
+.nav__tab:nth-child(2){left:50%}
+.nav__tab:nth-child(3){left:77.2%}
+.nav__tab--on{font-weight:600}
+.nav__underline{
+  position:absolute;left:50%;transform:translateX(-50%);top:22px;
+  width:36.7px;height:2.3px;border-radius:1.15px;background:#FFFFFF;
+}
+
+/* 筛选栏：紧接 Hero 下方 */
+.filters{
+  position:relative;
+  margin-top:22px;
+  height:22px;
+  display:flex;align-items:center;
+  padding:0 var(--page-pad);
+}
+.filter{
+  flex:none;
+  display:flex;align-items:center;
+  font-size:15px;color:var(--text-primary);
+  background:none;border:none;padding:0;font-family:inherit;cursor:pointer;
+  line-height:22px;
+}
+/* 420 设计稿「活动时间」左 147.7，与前一项右缘相距 54.4；窄屏（360dp）收窄留白，
+   否则右侧「日历模式」会被挤压到贴在一起 */
+.filter:nth-child(2){margin-left:54.4px}
+@media (max-width:399px){
+  .filter:nth-child(2){margin-left:30px}
+}
+/* 竖线 + 日历按钮改为右对齐：固定 left 297 在 360dp 真机上会溢出被裁 */
+.filter-divider{
+  flex:none;margin-left:auto;margin-right:17.3px;
+  width:1.3px;height:14px;background:var(--line);
+}
+.filters > button.filter:last-of-type{gap:10.3px}
+.filter svg.caret{width:12.7px;height:8px;margin-left:12.7px;flex:none;transition:transform .2s}
+.filter__cal{width:19px;height:19px;flex:none}
+
+/* 下拉面板（标注 §9.4）：黑色 40% 遮罩 + 白底面板，行高 42 */
+.mask{
+  position:fixed;inset:0;z-index:30;
+  background:rgba(0,0,0,.4);
+  opacity:0;pointer-events:none;transition:opacity .18s;
+}
+.mask--on{opacity:1;pointer-events:auto}
+.dropdown{
+  position:fixed;z-index:31;
+  top:564px;   /* Hero 560 + 间距 22 + 筛选栏 22，紧贴筛选栏下方 */
+  width:233px;
+  max-height:0;overflow:hidden;
+  background:#FFFFFF;
+  transition:max-height .2s ease;
+}
+.dropdown--on{max-height:420px}
+.dropdown__item{
+  position:relative;
+  display:flex;align-items:center;
+  height:42px;padding-left:23.3px;
+  font-size:15px;color:var(--text-primary);
+  cursor:pointer;
+}
+.dropdown__item--first{font-size:16px;font-weight:600}
+.dropdown__item--on::before{
+  content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);
+  width:3px;height:18px;background:#2F6BFF;border-radius:0 2px 2px 0;
+}
+
+/* 两列活动卡：420 设计稿 180 宽、图 180×240.3（3:4），间距 13.3
+   宽度改为流式：360dp 真机（可用 313.4）也能并排两列，不再折成一列留白 */
+.events{
+  margin:22px var(--page-pad) 0;
+  display:flex;
+  flex-wrap:wrap;
+  gap:0 13.3px;
+  align-items:flex-start;
+}
+.event{
+  width:calc((100% - 13.3px) / 2);
+  margin-bottom:33.7px;   /* 城市底 → 下一行 33.7 */
+  flex:none;
+}
+.event__pic{
+  position:relative;
+  width:100%;aspect-ratio:180 / 240.3;
+  border-radius:var(--radius-card);
+  overflow:hidden;
+  background:#F2F3F5;
+}
+.event__pic img{width:100%;height:100%;object-fit:cover;display:block}
+.event__status{
+  position:absolute;top:9.7px;left:9px;
+  width:48.7px;height:21px;border-radius:3px;
+  background:#000000B3;color:#fff;
+  font-size:12px;line-height:21px;text-align:center;
+}
+.event__status--ended{background:#00000066}
+/* 图底 → 标题顶 14.3 */
+.event__title{
+  margin-top:14.3px;
+  font-size:16px;font-weight:600;line-height:22px;color:var(--text-primary);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+/* 标题底 → 日期顶 11.7 */
+.event__date{margin-top:11.7px;font-size:14px;color:var(--text-sub);line-height:19px}
+/* 日期底 → 城市顶 11.7 */
+.event__city{margin-top:11.7px;font-size:13px;color:var(--text-sub);line-height:18px}
+
+.nav--solid{background:#fff;box-shadow:0 1px 0 #EDEEF1}
+.nav--solid .nav__tab{color:#6B6E75}
+.nav--solid .nav__tab--on{color:#010206}
+.nav--solid .nav__underline{background:#010206}
+
+</style>
+<link rel="stylesheet" href="./demo/fonts.css?v=1">
+</head>
+<body>
+<div class="app">
+
+  <nav class="nav">
+    <button class="nav__tab">推荐</button>
+    <button class="nav__tab">社区</button>
+    <button class="nav__tab nav__tab--on">活动<span class="nav__underline"></span></button>
+  </nav>
+
+  <!-- Hero：主推活动轮播，图从屏顶出血，导航浮在图上 -->
+  <section class="hero" aria-label="活动主推">
+    <video class="hero__img hero__img--on" src="./assets/video/hero-r5.mp4" autoplay muted loop playsinline webkit-playsinline preload="auto"></video>
+    <img class="hero__img" src="./assets/v2/hero/hero-06.jpg" alt="">
+    <img class="hero__img" src="./assets/v2/hero/hero-03.jpg" alt="">
+    <video class="hero__img" src="./assets/video/hero-r7.mp4" muted loop playsinline webkit-playsinline preload="metadata"></video>
+    <div class="hero__mask"></div>
+    <div class="hero__copy">
+      <h1 class="hero__title">冬季山地训练营</h1>
+      <p class="hero__sub">12月14日 - 12月15日 · 江苏淮安</p>
+    </div>
+    <button class="hero__btn" type="button">即刻报名</button>
+    <ul class="hero__dots">
+      <li class="hero__dot hero__dot--on"></li>
+      <li class="hero__dot"></li>
+      <li class="hero__dot"></li>
+      <li class="hero__dot"></li>
+    </ul>
+  </section>
+
+  <div class="filters">
+    <button class="filter" data-menu="city">举办地<svg class="caret" viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3l6 5 6-5"/></svg></button>
+    <button class="filter">活动时间<svg class="caret" viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3l6 5 6-5"/></svg></button>
+    <div class="filter-divider"></div>
+    <button class="filter">
+      <svg class="filter__cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      日历模式
+    </button>
+  </div>
+
+  <!-- 下拉面板 -->
+  <div class="mask" id="mask"></div>
+  <div class="dropdown" id="cityMenu">
+    <div class="dropdown__item dropdown__item--first dropdown__item--on">全部城市</div>
+    <div class="dropdown__item">淮安</div>
+    <div class="dropdown__item">南京</div>
+    <div class="dropdown__item">苏州</div>
+    <div class="dropdown__item">杭州</div>
+    <div class="dropdown__item">上海</div>
+  </div>
+
+  <div class="events">
+
+    <article class="event" onclick="location.href='activity-detail.html'">
+      <div class="event__pic">
+        <img src="./assets/v2/act1.jpg" alt="">
+        <span class="event__status">待开始</span>
+      </div>
+      <h3 class="event__title">冬季山地训练营</h3>
+      <div class="event__date">12月14日 - 12月15日</div>
+      <div class="event__city">江苏 · 淮安</div>
+    </article>
+
+    <article class="event" onclick="location.href='activity-detail.html'">
+      <div class="event__pic">
+        <img src="./assets/v2/act2.jpg" alt="">
+        <span class="event__status">待开始</span>
+      </div>
+      <h3 class="event__title">夜骑巡游 · 点亮城市</h3>
+      <div class="event__date">12月20日</div>
+      <div class="event__city">南京 · 玄武湖</div>
+    </article>
+
+    <article class="event" onclick="location.href='activity-detail.html'">
+      <div class="event__pic">
+        <img src="./assets/v2/act3.jpg" alt="">
+        <span class="event__status event__status--ended">已结束</span>
+      </div>
+      <h3 class="event__title">新车试驾体验日</h3>
+      <div class="event__date">11月30日</div>
+      <div class="event__city">苏州 · 独墅湖</div>
+    </article>
+
+    <article class="event" onclick="location.href='activity-detail.html'">
+      <div class="event__pic">
+        <img src="./assets/v2/act4.jpg" alt="">
+        <span class="event__status event__status--ended">已结束</span>
+      </div>
+      <h3 class="event__title">车主露营见面会</h3>
+      <div class="event__date">11月16日</div>
+      <div class="event__city">杭州 · 青山湖</div>
+    </article>
+
+    <article class="event" onclick="location.href='activity-detail.html'">
+      <div class="event__pic">
+        <img src="./assets/v2/post/post13.jpg" alt="">
+        <span class="event__status">待开始</span>
+      </div>
+      <h3 class="event__title">城市通勤挑战赛</h3>
+      <div class="event__date">12月21日</div>
+      <div class="event__city">上海 · 滨江</div>
+    </article>
+
+    <article class="event" onclick="location.href='activity-detail.html'">
+      <div class="event__pic">
+        <img src="./assets/v2/post/post14.jpg" alt="">
+        <span class="event__status">待开始</span>
+      </div>
+      <h3 class="event__title">亲子骑行日</h3>
+      <div class="event__date">12月22日</div>
+      <div class="event__city">淮安 · 里运河</div>
+    </article>
+
+    <article class="event" onclick="location.href='activity-detail.html'">
+      <div class="event__pic">
+        <img src="./assets/v2/post/post15.jpg" alt="">
+        <span class="event__status event__status--live">进行中</span>
+      </div>
+      <h3 class="event__title">冬季装备试用会</h3>
+      <div class="event__date">12月28日</div>
+      <div class="event__city">南京 · 新街口</div>
+    </article>
+
+    <article class="event" onclick="location.href='activity-detail.html'">
+      <div class="event__pic">
+        <img src="./assets/v2/post/post16.jpg" alt="">
+        <span class="event__status">待开始</span>
+      </div>
+      <h3 class="event__title">跨年环湖骑行</h3>
+      <div class="event__date">12月31日</div>
+      <div class="event__city">苏州 · 太湖</div>
+    </article>
+
+    <article class="event" onclick="location.href='activity-detail.html'">
+      <div class="event__pic">
+        <img src="./assets/v2/post/post17.jpg" alt="">
+        <span class="event__status">待开始</span>
+      </div>
+      <h3 class="event__title">林道技巧公开课</h3>
+      <div class="event__date">1月5日</div>
+      <div class="event__city">浙江 · 莫干山</div>
+    </article>
+
+    <article class="event" onclick="location.href='activity-detail.html'">
+      <div class="event__pic">
+        <img src="./assets/v2/post/post18.jpg" alt="">
+        <span class="event__status">待开始</span>
+      </div>
+      <h3 class="event__title">春季新车发布会</h3>
+      <div class="event__date">1月12日</div>
+      <div class="event__city">深圳 · 大鹏</div>
+    </article>
+
+
+  </div>
+
+</div>
+
+<script>
+(function(){
+  var mask = document.getElementById('mask');
+  var menu = document.getElementById('cityMenu');
+  var btn  = document.querySelector('.filter[data-menu="city"]');
+  if (!mask || !menu || !btn) return;
+  function close(){
+    mask.classList.remove('mask--on');
+    menu.classList.remove('dropdown--on');
+    btn.querySelector('.caret').style.transform = '';
+  }
+  function toggle(){
+    var on = menu.classList.toggle('dropdown--on');
+    mask.classList.toggle('mask--on', on);
+    btn.querySelector('.caret').style.transform = on ? 'rotate(180deg)' : '';
+  }
+  btn.addEventListener('click', function(e){ e.stopPropagation(); toggle(); });
+  mask.addEventListener('click', close);
+  menu.querySelectorAll('.dropdown__item').forEach(function(it){
+    it.addEventListener('click', function(){
+      menu.querySelectorAll('.dropdown__item').forEach(function(x){
+        x.classList.remove('dropdown__item--on','dropdown__item--first');
+      });
+      it.classList.add('dropdown__item--on','dropdown__item--first');
+      close();
+    });
+  });
+  var t=document.querySelectorAll('.nav__tab');
+  if(t[0]) t[0].onclick=function(){location.href='recommend.html'};
+  if(t[1]) t[1].onclick=function(){location.href='community.html'};
+  if(t[2]) t[2].onclick=function(){location.href='activity.html'};
+})();
+</script>
+<script>/* nav-patch */
+(function(){
+
+  var go = function(sel, url){ document.querySelectorAll(sel).forEach(function(e){ e.style.cursor='pointer'; e.addEventListener('click', function(ev){ ev.stopPropagation(); location.href=url; }); }); };
+  go('.event', 'activity-detail.html');
+})();
+</script>
+<script>/* nav-solid */
+(function(){
+  var nav=document.querySelector('.nav'); if(!nav) return;
+  function f(){ nav.classList.toggle('nav--solid', window.scrollY > 300); }
+  window.addEventListener('scroll', f, {passive:true}); f();
+})();
+</script>
+<script src="./demo/fullscreen.js?v=2" defer></script>
+<script src="./demo/hero-swipe.js?v=1" defer></script>
+</body>
+</html>

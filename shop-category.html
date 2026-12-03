@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>品向智行 · 精选分类</title>
+<style>
+:root{
+  --bg-page:#FFFFFF;
+  --bg-search:#F6F6F8;
+  --text-primary:#010206;
+  --text-secondary:#8A8A8A;
+  --text-tertiary:#B4B4B4;
+  --line-border:#EDEEF1;
+  --nav-w:116px;
+  --radius-md:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation;height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','HarmonyOS Sans SC','Noto Sans CJK SC',sans-serif;
+  background:#E9EBEF;color:var(--text-primary);-webkit-font-smoothing:antialiased;height:100%;
+}
+.app{
+  position:relative;width:min(420px,100%);margin:0 auto;
+  height:100vh;display:flex;flex-direction:column;
+  background:var(--bg-page);overflow:hidden;
+}
+
+/* 顶部：返回 + 搜索 */
+.topbar{
+  flex:none;display:flex;align-items:center;gap:8px;
+  height:56px;
+  padding:0 12px 0 6px;
+  background:var(--bg-page);
+}
+.topbar__back{
+  width:40px;height:44px;flex:none;display:grid;place-items:center;
+  background:none;border:none;cursor:pointer;color:var(--text-primary);
+}
+.searchbar{
+  flex:1;display:flex;align-items:center;gap:8px;
+  height:40px;border-radius:var(--radius-md);
+  background:var(--bg-search);padding:0 12px;
+  font-size:15px;color:var(--text-tertiary);
+}
+.searchbar svg{width:18px;height:18px;flex:none}
+
+/* 主体：左导航 + 右内容 */
+.main{flex:1;min-height:0;display:flex;border-top:1px solid var(--line-border)}
+
+/* 左侧导航 116 */
+.sidenav{
+  width:var(--nav-w);flex:none;
+  overflow-y:auto;overscroll-behavior:contain;
+  background:var(--bg-page);
+  -webkit-overflow-scrolling:touch;
+}
+.sidenav__item{
+  display:flex;align-items:center;
+  min-height:52px;width:100%;
+  padding:10px 8px 10px 14px;
+  font-size:15px;line-height:20px;font-weight:400;
+  color:var(--text-primary);
+  background:none;border:none;text-align:left;
+  font-family:inherit;cursor:pointer;
+}
+.sidenav__item--on{background:var(--text-primary);color:#fff;font-weight:600}
+
+/* 右侧内容 */
+.content{
+  flex:1;min-width:0;
+  overflow-y:auto;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  padding-bottom:calc(24px + 59px + env(safe-area-inset-bottom,0px))  /* 24 设计留白 + 59 原生 tab */;
+}
+
+/* 大图卡 */
+.banner{
+  position:relative;height:190px;overflow:hidden;background:#1B1B1B;
+}
+.banner img{width:100%;height:100%;object-fit:cover;display:block;opacity:.9}
+.banner__mask{
+  position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.6) 100%);
+}
+.banner__row{
+  position:absolute;left:12px;right:10px;bottom:10px;
+  display:flex;align-items:center;justify-content:space-between;
+  color:#fff;
+}
+.banner__title{font-size:16px;font-weight:600}
+.banner__chev svg{width:18px;height:18px}
+
+/* 3 列商品 */
+.grid3{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:16px 10px;
+  padding:16px 12px 0;
+}
+.prod{cursor:pointer}
+.prod__pic{
+  width:100%;aspect-ratio:1/1;border-radius:var(--radius-md);
+  overflow:hidden;background:#F2F3F5;
+}
+.prod__pic img{width:100%;height:100%;object-fit:cover;display:block}
+.prod__name{
+  margin-top:7px;
+  font-size:12px;line-height:16px;color:var(--text-primary);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+
+/* 探索全部 */
+.explore{
+  display:flex;align-items:center;justify-content:center;
+  width:calc(100% - 24px);margin:18px 12px 0;height:42px;
+  border:1px solid var(--text-primary);border-radius:6px;
+  background:none;font-size:15px;font-weight:500;color:var(--text-primary);
+  font-family:inherit;cursor:pointer;
+}
+
+/* 全宽卡 */
+.wide{
+  position:relative;margin:20px 12px 0;height:130px;
+  border-radius:var(--radius-md);overflow:hidden;background:#1B1B1B;
+}
+.wide img{width:100%;height:100%;object-fit:cover;display:block;opacity:.92}
+.wide__mask{
+  position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.62) 100%);
+}
+.wide__row{
+  position:absolute;left:12px;right:10px;bottom:10px;
+  display:flex;align-items:center;justify-content:space-between;
+  color:#fff;
+}
+.wide__title{font-size:15px;font-weight:600}
+.wide__chev svg{width:18px;height:18px}
+</style>
+<link rel="stylesheet" href="./demo/base.css?v=3">
+<link rel="stylesheet" href="./demo/fonts.css?v=1">
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <button class="topbar__back" aria-label="返回">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="searchbar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+      <span>搜索商品</span>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <nav class="sidenav">
+      <button class="sidenav__item sidenav__item--on">全部商品</button>
+      <button class="sidenav__item">P6 胖胎</button>
+      <button class="sidenav__item">城市通勤</button>
+      <button class="sidenav__item">配件耗材</button>
+      <button class="sidenav__item">骑行头盔</button>
+      <button class="sidenav__item">护具手套</button>
+      <button class="sidenav__item">车灯电器</button>
+      <button class="sidenav__item">坐垫车把</button>
+      <button class="sidenav__item">联名限定</button>
+      <button class="sidenav__item">服务套餐</button>
+    </nav>
+
+    <div class="content">
+
+      <div class="banner">
+        <img src="./assets/v2/cat-hero.jpg" alt="">
+        <div class="banner__mask"></div>
+        <div class="banner__row">
+          <span class="banner__title">品向骑行装备</span>
+          <span class="banner__chev">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>
+          </span>
+        </div>
+      </div>
+
+      <div class="grid3">
+        <article class="prod">
+          <div class="prod__pic"><img src="./assets/v2/cp1.jpg" alt=""></div>
+          <div class="prod__name">联名骑行腰包 防水</div>
+        </article>
+        <article class="prod">
+          <div class="prod__pic"><img src="./assets/v2/cp2.jpg" alt=""></div>
+          <div class="prod__name">越野骑行鞋 男女同款</div>
+        </article>
+        <article class="prod">
+          <div class="prod__pic"><img src="./assets/v2/cp3.jpg" alt=""></div>
+          <div class="prod__name">速干骑行 T 恤</div>
+        </article>
+        <article class="prod">
+          <div class="prod__pic"><img src="./assets/v2/cp4.jpg" alt=""></div>
+          <div class="prod__name">连帽骑行卫衣 加绒</div>
+        </article>
+        <article class="prod">
+          <div class="prod__pic"><img src="./assets/v2/cp5.jpg" alt=""></div>
+          <div class="prod__name">品向棒球帽 可调节</div>
+        </article>
+        <article class="prod">
+          <div class="prod__pic"><img src="./assets/v2/cp6.jpg" alt=""></div>
+          <div class="prod__name">防护头盔 通用款</div>
+        </article>
+      </div>
+
+      <button class="explore">探索全部</button>
+
+      <div class="wide">
+        <img src="./assets/v2/cat-wide.jpg" alt="">
+        <div class="wide__mask"></div>
+        <div class="wide__row">
+          <span class="wide__title">骑行保养与检修</span>
+          <span class="wide__chev">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+<script src="./demo/fullscreen.js?v=2" defer></script>
+<script src="./demo/app.js?v=7" defer></script>
+</body>
+</html>

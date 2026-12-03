@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>品向智行 · 社群路线</title>
+<style>
+:root{
+  --page-pad:23.3px;
+  --radius-card:4px;
+  --text-primary:#1A1A1A;
+  --text-secondary:#8A8F98;
+  --line:#EDEEF0;
+  --brand-red:#BE2321;
+  --gold:#C8A45C;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','HarmonyOS Sans','Noto Sans CJK SC',sans-serif;
+  background:#E9EBEF;color:var(--text-primary);-webkit-font-smoothing:antialiased}
+.app{position:relative;width:min(420px,100%);margin:0 auto;min-height:100vh;background:#FFFFFF;
+  overflow-x:hidden;padding-bottom:calc(88px + 59px + env(safe-area-inset-bottom,0px))}
+
+/* 导航 */
+.nav{position:fixed;top:0;left:0;right:0;z-index:30;height:56px;
+  max-width:min(420px,100%);margin:0 auto;background:#FFFFFF;
+  display:flex;align-items:center;justify-content:center}
+.nav__back{position:absolute;left:8px;top:4px;width:48px;height:48px;border:0;background:none;
+  display:flex;align-items:center;justify-content:center;cursor:pointer}
+.nav__back svg{width:18px;height:18px;stroke:#1A1A1A;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav__title{font-size:17px;font-weight:500;color:#1A1A1A}
+
+/* 头部 */
+.head{padding:76px var(--page-pad) 0}
+.head__title{font-size:24px;font-weight:600;letter-spacing:-.2px}
+.head__sub{margin-top:8px;font-size:13px;line-height:20px;color:var(--text-secondary)}
+
+/* 精选横滑 */
+.picks{margin-top:22px;display:flex;gap:11.7px;overflow-x:auto;padding:0 var(--page-pad) 4px;
+  scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.picks::-webkit-scrollbar{display:none}
+.pick{position:relative;flex:none;width:238px;aspect-ratio:238/150;border-radius:6px;overflow:hidden;
+  background:#1B1A18;scroll-snap-align:start;text-decoration:none;color:#fff;display:block}
+.pick img{width:100%;height:100%;object-fit:cover;opacity:.92}
+.pick__city{position:absolute;left:10px;top:10px;padding:3px 8px;border-radius:3px;
+  background:rgba(255,255,255,.92);color:#1A1A1A;font-size:11px;line-height:15px;font-weight:500}
+.pick__shade{position:absolute;left:0;right:0;bottom:0;height:72px;
+  background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.62) 100%)}
+.pick__name{position:absolute;left:12px;right:12px;bottom:11px;font-size:15px;font-weight:600;
+  line-height:22px;color:#fff}
+.pick__days{position:absolute;right:11px;bottom:12px;font-size:11px;color:#fff;opacity:.85}
+
+/* 分区标题 */
+.section{margin:30px var(--page-pad) 0}
+.section__head{display:flex;align-items:baseline;justify-content:space-between}
+.section__title{font-size:18px;font-weight:600}
+.section__hint{font-size:12px;color:var(--text-secondary)}
+
+/* 路线列表 */
+.list{margin-top:6px}
+.item{display:flex;gap:13px;padding:15px 0;border-bottom:1px solid var(--line);
+  text-decoration:none;color:inherit;align-items:center}
+.item:last-child{border-bottom:0}
+.item__thumb{position:relative;flex:none;width:68px;height:68px;border-radius:5px;overflow:hidden;background:#F2F3F5}
+.item__thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.item__body{flex:1;min-width:0}
+.item__name{display:flex;align-items:center;gap:5px;font-size:13.5px;font-weight:600;line-height:19px;white-space:nowrap;overflow:hidden;letter-spacing:-.2px}
+.item__name span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge-new{flex:none;padding:0 3px;border-radius:2px;background:#FBE3E3;color:#C2453F;
+  font-size:9.5px;line-height:13px;font-weight:400}
+.item__owner{margin-top:4px;font-size:12px;line-height:17px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item__owner b{font-weight:400;color:#5B6068}
+.item__meta{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px;
+  font-size:11px;line-height:15px;color:#5B6068}
+.meta-row{display:flex;align-items:center;gap:10px}
+.meta-row i{display:inline-flex;align-items:center;gap:3px;font-style:normal}
+.meta-row svg{width:12px;height:12px;stroke:#9AA0A8;fill:none;stroke-width:1.6}
+.level{font-size:10.5px;padding:1px 5px;border-radius:2px;background:#F1F2F4;color:#6B7078}
+.level--hard{background:#FDEFE4;color:#B5651F}
+
+/* 底部按钮 */
+.foot{position:fixed;left:0;right:0;bottom:0;z-index:25;
+  max-width:min(420px,100%);margin:0 auto;background:#FFFFFF;
+  padding:10px var(--page-pad) calc(12px + 59px + env(safe-area-inset-bottom,0px))}
+.foot__btn{display:block;width:100%;height:46px;border:0;border-radius:6px;background:var(--brand-red);
+  color:#fff;font-size:16px;font-weight:600;font-family:inherit;cursor:pointer;letter-spacing:.5px}
+</style>
+<link rel="stylesheet" href="./demo/fonts.css?v=1">
+</head>
+<body>
+<div class="app">
+
+  <nav class="nav">
+    <button class="nav__back" onclick="history.length>1?history.back():location.href='./recommend.html'" aria-label="返回">
+      <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="nav__title">社群路线</div>
+  </nav>
+
+  <header class="head">
+    <h1 class="head__title">探索更多路线</h1>
+    <p class="head__sub">车友实测过的路线，数据来自社群，出发前看一眼就够</p>
+  </header>
+
+  <div class="picks" aria-label="精选路线">
+    <a class="pick" href="./route-detail.html?id=chuangxi">
+      <img src="./assets/v2/post/post23.jpg" alt="">
+      <div class="pick__shade"></div>
+      <div class="pick__city">四川成都·阿坝</div>
+      <div class="pick__name">川西 2 日雪山穿越线</div>
+      <div class="pick__days">2 天</div>
+    </a>
+    <a class="pick" href="./route-detail.html?id=sailimu">
+      <img src="./assets/v2/hero/hero-01.jpg" alt="">
+      <div class="pick__shade"></div>
+      <div class="pick__city">新疆博州</div>
+      <div class="pick__name">赛里木湖 1 日风光线</div>
+      <div class="pick__days">1 天</div>
+    </a>
+    <a class="pick" href="./route-detail.html?id=siming">
+      <img src="./assets/v2/post/post25.jpg" alt="">
+      <div class="pick__shade"></div>
+      <div class="pick__city">浙江宁波</div>
+      <div class="pick__name">浙东 1 日山湖线</div>
+      <div class="pick__days">1 天</div>
+    </a>
+    <a class="pick" href="./route-detail.html?id=hongze">
+      <img src="./assets/v2/hero/hero-04.jpg" alt="">
+      <div class="pick__shade"></div>
+      <div class="pick__city">江苏淮安</div>
+      <div class="pick__name">洪泽湖环湖 1 日线</div>
+      <div class="pick__days">1 天</div>
+    </a>
+  </div>
+
+  <section class="section">
+    <div class="section__head">
+      <h2 class="section__title">更多路线</h2>
+      <span class="section__hint">按里程排序</span>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <div class="foot">
+    <button class="foot__btn" onclick="location.href='./community.html'">前往订阅社群精彩内容</button>
+  </div>
+
+</div>
+
+<script>
+window.ROUTES = [
+  { id:'qiandao',  name:'千岛湖环湖风景线',   city:'浙江·杭州', thumb:'./assets/v2/post/post18.jpg',  hr:'3.0 hr', km:'96 km',  level:'休闲', hard:false, owner:'兰云',          isNew:false },
+  { id:'fuqing',   name:'福清-屏南古村山野线', city:'福建·福州', thumb:'./assets/v2/post/post07.jpg',        hr:'4.7 hr', km:'86 km',  level:'挑战', hard:true,  owner:'果粒陈',        isNew:true },
+  { id:'qinling',  name:'秦岭大敷峪环线',     city:'陕西·西安', thumb:'./assets/v2/post/post08.jpg',        hr:'4.0 hr', km:'76 km',  level:'挑战', hard:true,  owner:'曲江王嘉尔',    isNew:true },
+  { id:'tianmu',   name:'天目湖竹海慢游线',   city:'江苏·常州', thumb:'./assets/v2/post/post09.jpg',        hr:'3.2 hr', km:'58 km',  level:'休闲', hard:false, owner:'RoyalWoo',      isNew:false },
+  { id:'conghua',  name:'从化竹海山野线',     city:'广东·广州', thumb:'./assets/v2/post/post10.jpg',        hr:'1.0 hr', km:'28 km',  level:'休闲', hard:false, owner:'porche_董',     isNew:true },
+  { id:'daling',   name:'大岭山森林穿越线',   city:'广东·东莞', thumb:'./assets/v2/post/post11.jpg',        hr:'0.6 hr', km:'12 km',  level:'休闲', hard:false, owner:'MoveTOADwarD',  isNew:true },
+  { id:'yiliang',  name:'宜良小狗公路线',     city:'云南·昆明', thumb:'./assets/v2/post/post12.jpg',        hr:'1.0 hr', km:'39 km',  level:'休闲', hard:false, owner:'PDK',          isNew:true },
+];
+
+(function(){
+  var clock = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  var ruler = '<svg viewBox="0 0 24 24"><path d="M3 15l6-6 3 3 3-3 6 6"/><path d="M3 19h18"/></svg>';
+  var box = document.getElementById('list');
+  box.innerHTML = window.ROUTES.map(function(r){
+    return '<a class="item" href="./route-detail.html?id=' + r.id + '">'
+      + '<div class="item__thumb"><img src="' + r.thumb + '" alt=""></div>'
+      + '<div class="item__body">'
+      +   '<div class="item__name"><span>' + r.name + '</span>' + (r.isNew ? '<em class="badge-new">新</em>' : '') + '</div>'
+      +   '<div class="item__owner">创建者：<b>' + r.owner + '</b></div>'
+      + '</div>'
+      + '<div class="item__meta">'
+      +   '<div class="meta-row"><i>' + r.hr + '</i><i>' + r.km + '</i></div>'
+      +   '<span class="level' + (r.hard ? ' level--hard' : '') + '">' + r.level + '</span>'
+      + '</div>'
+      + '</a>';
+  }).join('');
+})();
+</script>
+</body>
+</html>

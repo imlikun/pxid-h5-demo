@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>品向智行 · 商品列表</title>
+<style>
+:root{
+  --bg-page:#FFFFFF;
+  --bg-search:#F6F6F8;
+  --text-primary:#010206;
+  --text-secondary:#8A8A8A;
+  --text-tertiary:#B4B4B4;
+  --line-border:#EDEEF1;
+  --radius-md:6px;
+  --page-pad:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','HarmonyOS Sans SC','Noto Sans CJK SC',sans-serif;
+  background:#E9EBEF;color:var(--text-primary);-webkit-font-smoothing:antialiased;
+}
+.app{position:relative;width:min(420px,100%);margin:0 auto;min-height:100vh;background:var(--bg-page);overflow-x:hidden;padding-bottom:calc(59px + env(safe-area-inset-bottom,0px))}
+
+/* 顶部：返回 + 搜索 */
+.topbar{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;gap:13px;
+  padding:9px 23.3px 0 20px;
+  background:var(--bg-page);
+}
+.topbar__back{
+  width:32px;height:32px;flex:none;display:grid;place-items:center;
+  background:none;border:none;cursor:pointer;color:var(--text-primary);
+}
+.searchbar{
+  flex:1;display:flex;align-items:center;gap:8px;
+  height:46.7px;border-radius:6px;
+  background:var(--bg-search);padding:0 12px;
+  font-size:15px;color:var(--text-tertiary);
+}
+.searchbar svg{width:18px;height:18px;flex:none}
+
+/* 排序栏 */
+.sorts{
+  position:sticky;top:55.7px;z-index:19;
+  display:flex;align-items:center;
+  height:57px;padding:0 23.3px;
+  background:var(--bg-page);
+  border-bottom:1px solid var(--line-border);
+}
+.sort{
+  background:none;border:none;padding:0;margin-right:26px;
+  font-size:15px;font-weight:400;color:var(--text-primary);
+  font-family:inherit;cursor:pointer;
+  display:flex;align-items:center;gap:2px;
+  position:relative;
+  height:57px;
+}
+.sort--on{font-weight:600}
+.sort svg{width:12px;height:12px}
+.sort__filter{
+  margin-left:auto;margin-right:0;
+  display:flex;align-items:center;gap:4px;
+}
+.sort__filter svg{width:16px;height:16px}
+
+/* 两列商品 */
+.grid{
+  display:grid;grid-template-columns:repeat(2,1fr);
+  gap:19px 13.6px;
+  padding:22.3px 23.3px calc(96px + env(safe-area-inset-bottom,0px));
+}
+.prod{cursor:pointer}
+.prod__pic{
+  width:100%;aspect-ratio:1/1;border-radius:var(--radius-md);
+  overflow:hidden;background:#F2F3F5;
+}
+.prod__pic img{width:100%;height:100%;object-fit:cover;display:block}
+.prod__name{
+  margin-top:9px;font-size:16px;line-height:21px;height:42px;color:var(--text-primary);
+  /* 固定两行高保证同排价格对齐；单行标题在盒内垂直居中，价格才不会显得离得远 */
+  display:flex;align-items:center;overflow:hidden;
+}
+.prod__price{margin-top:6px;font-size:15px;line-height:21px;font-weight:500;color:var(--text-primary)}
+
+/* 右下角悬浮 */
+.floats{
+  position:fixed;right:14px;
+  bottom:calc(28px + 59px + env(safe-area-inset-bottom,0px));  /* 28 气泡距 + 59 原生 tab */
+  display:flex;flex-direction:column;gap:10px;z-index:30;
+}
+.float{
+  width:44px;height:44px;border-radius:50%;
+  border:none;background:#fff;
+  box-shadow:0 2px 10px rgba(0,0,0,.14);
+  display:grid;place-items:center;cursor:pointer;
+  color:var(--text-primary);
+}
+.float svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<link rel="stylesheet" href="./demo/base.css?v=3">
+<link rel="stylesheet" href="./demo/fonts.css?v=1">
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <button class="topbar__back" aria-label="返回">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="searchbar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+      <span>搜索商品</span>
+    </div>
+  </div>
+
+  <div class="sorts">
+    <button class="sort sort--on">默认</button>
+    <button class="sort">最新</button>
+    <button class="sort">热销</button>
+    <button class="sort">价格
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10l4 4 4-4"/></svg>
+    </button>
+    <button class="sort sort__filter">筛选
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+    </button>
+  </div>
+
+  <div class="grid">
+
+    <article class="prod">
+      <div class="prod__pic"><img src="./assets/v2/p6-wheel.jpg" alt=""></div>
+      <div class="prod__name">Mantis P6 前轮碟刹套件</div>
+      <div class="prod__price">¥ 499</div>
+    </article>
+
+    <article class="prod">
+      <div class="prod__pic"><img src="./assets/v2/p6-seat.jpg" alt=""></div>
+      <div class="prod__name">Mantis P6 加长坐垫</div>
+      <div class="prod__price">¥ 229</div>
+    </article>
+
+    <article class="prod">
+      <div class="prod__pic"><img src="./assets/v2/p6-shock.jpg" alt=""></div>
+      <div class="prod__name">Mantis P6 后避震组件</div>
+      <div class="prod__price">¥ 369</div>
+    </article>
+
+    <article class="prod">
+      <div class="prod__pic"><img src="./assets/v2/p6-display.jpg" alt=""></div>
+      <div class="prod__name">Mantis P6 LCD 骑行仪表</div>
+      <div class="prod__price">¥ 399</div>
+    </article>
+
+    <article class="prod">
+      <div class="prod__pic"><img src="./assets/v2/l5.jpg" alt=""></div>
+      <div class="prod__name">车架清洁海绵</div>
+      <div class="prod__price">¥ 29</div>
+    </article>
+
+    <article class="prod">
+      <div class="prod__pic"><img src="./assets/v2/l6.jpg" alt=""></div>
+      <div class="prod__name">微纤维擦车布 三条装</div>
+      <div class="prod__price">¥ 39</div>
+    </article>
+
+    <article class="prod">
+      <div class="prod__pic"><img src="./assets/v2/l7.jpg" alt=""></div>
+      <div class="prod__name">骑行手套 防风保暖</div>
+      <div class="prod__price">¥ 268</div>
+    </article>
+
+    <article class="prod">
+      <div class="prod__pic"><img src="./assets/v2/l8.jpg" alt=""></div>
+      <div class="prod__name">轻量透气头盔 四季通用</div>
+      <div class="prod__price">¥ 589</div>
+    </article>
+
+  </div>
+
+  <div class="floats">
+    <button class="float" aria-label="购物车">
+      <svg viewBox="0 0 24 24"><path d="M4 5h2l2.4 10.2a2 2 0 0 0 2 1.6h7.2a2 2 0 0 0 2-1.5L21 8H7"/><circle cx="10" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg>
+    </button>
+    <button class="float" aria-label="客服">
+      <svg viewBox="0 0 24 24"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="2.5" y="13" width="4" height="6" rx="2"/><rect x="17.5" y="13" width="4" height="6" rx="2"/><path d="M20 19a4 4 0 0 1-4 3h-2"/></svg>
+    </button>
+  </div>
+
+</div>
+<script src="./demo/fullscreen.js?v=2" defer></script>
+<script src="./demo/app.js?v=7" defer></script>
+</body>
+</html>

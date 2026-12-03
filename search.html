@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>品向智行 · 搜索</title>
+<style>
+:root{
+  --bg-page:#FFFFFF;
+  --bg-search:#F6F6F8;
+  --bg-chip:#F2F3F5;
+  --text-primary:#010206;
+  --text-secondary:#8A8A8A;
+  --text-tertiary:#B4B4B4;
+  --page-pad:23.3px;
+  --radius-md:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','HarmonyOS Sans SC','Noto Sans CJK SC',sans-serif;
+  background:#E9EBEF;color:var(--text-primary);-webkit-font-smoothing:antialiased;
+}
+.app{position:relative;width:min(420px,100%);margin:0 auto;min-height:100vh;background:var(--bg-page);overflow-x:hidden;padding-bottom:calc(59px + env(safe-area-inset-bottom,0px))}
+
+/* 导航：返回 + 标题居中，高 50 */
+.nav{
+  position:sticky;top:0;z-index:20;
+  height:50px;
+  padding-top:0;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--bg-page);
+}
+.nav__back{
+  position:absolute;left:8px;bottom:0;
+  width:44px;height:50px;display:grid;place-items:center;
+  background:none;border:none;cursor:pointer;color:var(--text-primary);
+}
+.nav__title{font-size:17px;font-weight:600}
+
+/* 搜索框：高 46，灰底圆角 6 */
+.searchbar{
+  display:flex;align-items:center;gap:10px;
+  margin:6px var(--page-pad) 0;
+  height:46px;
+  border-radius:var(--radius-md);
+  background:var(--bg-search);
+  padding:0 14px;
+  font-size:16px;
+  color:var(--text-primary);
+}
+.searchbar svg{width:20px;height:20px;flex:none;color:var(--text-secondary)}
+.searchbar input{
+  flex:1;border:none;outline:none;background:none;
+  font:inherit;color:var(--text-primary);
+}
+.searchbar input::placeholder{color:var(--text-tertiary)}
+
+/* 热门搜索 */
+.hot-head{
+  display:flex;align-items:center;justify-content:space-between;
+  margin:26px var(--page-pad) 0;
+}
+.hot-head h2{font-size:17px;font-weight:600;color:var(--text-primary)}
+.hot-refresh{
+  display:flex;align-items:center;gap:5px;
+  background:none;border:none;padding:0;cursor:pointer;
+  font-size:13px;color:var(--text-secondary);font-family:inherit;
+}
+.hot-refresh svg{width:15px;height:15px}
+
+/* chips：两行，灰底圆角 */
+.chips{
+  display:flex;flex-wrap:wrap;gap:10px;
+  margin:14px var(--page-pad) 0;
+}
+.chip{
+  padding:8px 14px;
+  border-radius:var(--radius-md);
+  background:var(--bg-chip);
+  font-size:14px;color:var(--text-primary);
+  border:none;font-family:inherit;cursor:pointer;
+  line-height:1;
+}
+.chip:active{background:#E8EAED}
+</style>
+<link rel="stylesheet" href="./demo/base.css?v=3">
+<link rel="stylesheet" href="./demo/fonts.css?v=1">
+</head>
+<body>
+<div class="app">
+
+  <div class="nav">
+    <button class="nav__back" aria-label="返回">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <span class="nav__title">搜索</span>
+  </div>
+
+  <div class="searchbar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+    <input type="search" placeholder="搜索车型、装备、话题" autocomplete="off">
+  </div>
+
+  <div class="hot-head">
+    <h2>热门搜索</h2>
+    <button class="hot-refresh">
+      换一换
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v5h-5"/></svg>
+    </button>
+  </div>
+
+  <div class="chips">
+    <button class="chip">Mantis P6</button>
+    <button class="chip">胖胎</button>
+    <button class="chip">护具</button>
+    <button class="chip">骑行坐垫</button>
+    <button class="chip">头盔</button>
+    <button class="chip">钥匙扣</button>
+    <button class="chip">车灯</button>
+    <button class="chip">手机支架</button>
+    <button class="chip">碟刹</button>
+    <button class="chip">骑行服</button>
+  </div>
+
+</div>
+<script src="./demo/fullscreen.js?v=2" defer></script>
+<script src="./demo/app.js?v=7" defer></script>
+</body>
+</html>

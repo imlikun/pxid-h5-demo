@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>品向智行 · 动态详情</title>
+<style>
+:root{
+  --native-tab:59px;  /* 原生底部 tab 高度：全屏页的固定底栏要抬到它上面 */
+
+  --text-primary:#010206;
+  --text-body:#1A1A1A;
+  --text-secondary:#8A8A8A;
+  --line-border:#E0E2E7;
+  --page-pad:23.3px;
+  --radius-sm:4px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','HarmonyOS Sans SC','Noto Sans CJK SC',sans-serif;
+  background:#E9EBEF;color:var(--text-primary);-webkit-font-smoothing:antialiased;
+}
+.app{position:relative;width:min(420px,100%);margin:0 auto;min-height:100vh;background:#FFFFFF;overflow-x:hidden}
+
+/* 顶部导航 */
+.nav{
+  position:sticky;top:0;z-index:20;
+  height:50px;
+  padding-top:0;
+  display:flex;align-items:center;justify-content:space-between;
+  padding-left:8px;padding-right:10px;
+  background:#FFFFFF;
+}
+.nav__btn{
+  width:44px;height:50px;display:grid;place-items:center;
+  background:none;border:none;cursor:pointer;color:var(--text-primary);
+}
+
+/* 作者栏：头像 47，昵称距右 10.7 */
+.author{
+  display:flex;align-items:center;
+  padding:8px var(--page-pad) 0;
+  height:63px;   /* 47 + 上下各 8 */
+}
+.author__avatar{width:47px;height:47px;border-radius:50%;object-fit:cover;flex:none;display:block}
+.author__meta{margin-left:10.7px;min-width:0;flex:1}
+.author__name{font-size:16px;font-weight:500;color:#000;line-height:22px;display:flex;align-items:center;gap:8px}
+.author__badge{height:18px;padding:0 6px;border-radius:3px;background:#EEEEEE;color:#333;font-size:12px;line-height:18px;font-weight:400}
+.author__time{margin-top:2px;font-size:12px;color:var(--text-secondary)}
+
+/* 正文：16/27 */
+.body-text{
+  padding:14px var(--page-pad) 0;
+  font-size:16px;line-height:27px;color:#000;
+}
+.body-text .tag{color:#3C61D4}
+
+/* 图片区：单列满宽、原比例、间距 4 */
+.gallery{
+  margin:59.8px var(--page-pad) 0;
+  display:flex;flex-direction:column;gap:13px;
+}
+.gallery img{
+  width:100%;height:auto;display:block;
+  border-radius:2px;
+  background:#F2F3F5;
+}
+
+/* 评论区 */
+.comments{padding:22px var(--page-pad) 0}
+.comments__title{font-size:16px;font-weight:600;color:var(--text-primary)}
+
+/* 空评论 */
+.empty{
+  margin:32px 0 24px;
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+  color:var(--text-secondary);font-size:14px;
+}
+.empty svg{width:48px;height:48px;color:#C9CBD0}
+
+/* 底部输入栏：fixed */
+.actions{
+  position:fixed;bottom:var(--native-tab);left:0;right:0;
+  max-width:min(420px,100%);margin:0 auto;
+  display:flex;align-items:center;gap:10px;
+  padding:8px var(--page-pad) calc(8px + env(safe-area-inset-bottom,0px));
+  background:#FFFFFF;border-top:1px solid var(--line-border);
+  z-index:30;
+}
+.actions__input{
+  flex:1;height:38px;border-radius:999px;background:#EEEFF3;
+  display:flex;align-items:center;padding-left:16px;
+  font-size:14px;color:#B4B4B4;
+}
+.actions__icon{
+  width:40px;height:38px;display:grid;place-items:center;
+  background:none;border:none;cursor:pointer;color:#535458;
+}
+.actions__icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.app{padding-bottom:calc(70px + var(--native-tab) + env(safe-area-inset-bottom,0px))}
+</style>
+<link rel="stylesheet" href="./demo/base.css?v=3">
+<link rel="stylesheet" href="./demo/fonts.css?v=1">
+</head>
+<body>
+<div class="app">
+
+  <div class="nav">
+    <button class="nav__btn" aria-label="返回">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <button class="nav__btn" aria-label="分享">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M12 4l-4 4M12 4l4 4"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
+    </button>
+  </div>
+
+  <div class="author">
+    <img class="author__avatar" src="./assets/v2/d1.jpg" alt="">
+    <div class="author__meta">
+      <div class="author__name">阿野<span class="author__badge">官方</span></div>
+      <div class="author__time">2天前 | 上海 | 239浏览量</div>
+    </div>
+  </div>
+
+  <p class="body-text">12 月的淮安，四十多位车主从各地赶来。围炉聊车、交换路线，也把这一年的故事留在了山里。下一站去哪儿，评论区聊聊。<span class="tag">#山地穿越</span></p>
+
+  <div class="gallery">
+    <img src="./assets/v2/d2.jpg" alt="">
+    <img src="./assets/v2/d3.jpg" alt="">
+    <img src="./assets/v2/d4.jpg" alt="">
+    <img src="./assets/v2/d5.jpg" alt="">
+    <img src="./assets/v2/d6.jpg" alt="">
+    <img src="./assets/v2/d7.jpg" alt="">
+    <img src="./assets/v2/d8.jpg" alt="">
+    <img src="./assets/v2/d9.jpg" alt="">
+  </div>
+
+  <div class="comments"><div class="comments__title">全部评论（0）</div></div>
+
+  <div class="empty">
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="24" cy="24" r="20"/><path d="M14 20c4-4 16-4 20 0"/><circle cx="18" cy="28" r="1.5" fill="currentColor" stroke="none"/><circle cx="30" cy="28" r="1.5" fill="currentColor" stroke="none"/></svg>
+    <span>暂无评论</span>
+  </div>
+
+  <div class="actions">
+    <div class="actions__input">说点什么…</div>
+    <button class="actions__icon" aria-label="评论">
+      <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.4 9.4 0 0 1-3.4-.6L3 21l1.7-4.6A8.4 8.4 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></svg>
+    </button>
+    <button class="actions__icon" aria-label="点赞">
+      <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+    </button>
+    <button class="actions__icon" aria-label="收藏">
+      <svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>
+    </button>
+  </div>
+
+</div>
+<script src="./demo/fullscreen.js?v=2" defer></script>
+<script src="./demo/app.js?v=7" defer></script>
+<script src="./demo/api.js?v=1" defer></script>
+</body>
+</html>

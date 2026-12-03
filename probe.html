@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>PXID 环境探针</title>
+<style>
+  :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font:14px/1.5 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;background:#0d1117;color:#e6edf3;padding:16px}
+  h1{font-size:16px;margin-bottom:12px;color:#58a6ff}
+  .row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #21262d}
+  .k{color:#8b949e;flex:none}
+  .v{font-family:ui-monospace,Menlo,monospace;color:#e6edf3;text-align:right;word-break:break-all}
+  .big{font-size:22px;color:#3fb950;font-weight:600}
+  .note{margin-top:14px;padding:10px;border-radius:6px;background:#161b22;color:#8b949e;font-size:12px;line-height:1.6}
+  .satbar{position:fixed;left:0;right:0;top:0;height:var(--sat);background:rgba(255,0,0,.55);pointer-events:none}
+  .sabbar{position:fixed;left:0;right:0;bottom:0;height:var(--sab);background:rgba(0,255,0,.45);pointer-events:none}
+  .edge{position:fixed;left:0;right:0;top:0;height:1px;background:#ff0}
+</style>
+<link rel="stylesheet" href="./demo/fonts.css?v=1">
+</head>
+<body>
+<div class="satbar"></div><div class="sabbar"></div><div class="edge"></div>
+<h1>环境探针</h1>
+<div class="row"><span class="k">视口 innerWidth × innerHeight</span><span class="v big" id="wh">—</span></div>
+<div class="row"><span class="k">devicePixelRatio</span><span class="v" id="dpr">—</span></div>
+<div class="row"><span class="k">screen 宽 × 高</span><span class="v" id="scr">—</span></div>
+<div class="row"><span class="k">env(safe-area-inset-top)</span><span class="v big" id="sat">—</span></div>
+<div class="row"><span class="k">env(safe-area-inset-bottom)</span><span class="v" id="sab">—</span></div>
+<div class="row"><span class="k">visualViewport 高 / offsetTop</span><span class="v" id="vv">—</span></div>
+<div class="row"><span class="k">documentElement.clientHeight</span><span class="v" id="ch">—</span></div>
+<div class="row"><span class="k">屏幕高 − innerHeight</span><span class="v big" id="diff">—</span></div>
+<div class="row"><span class="k">是否在 App 内（PXIDBridge）</span><span class="v" id="bridge">—</span></div>
+<div class="row"><span class="k">全屏通道是否存在</span><span class="v" id="ch2">—</span></div>
+<div class="note">
+  看三处：<br>
+  ① 顶部红条 = env(safe-area-inset-top)，如果为 0，说明 WebView 没把状态栏算进安全区；<br>
+  ② 「屏幕高 − innerHeight」= 被原生占掉的高度（状态栏 / 底部 tab 都会算进来）；<br>
+  ③ 黄线贴着屏幕最上沿 = WebView 顶到了屏幕顶（全屏模式）。
+</div>
+<script>
+(function(){
+  function set(id, v){ var e=document.getElementById(id); if(e) e.textContent = v; }
+  function read(){
+    var de=document.documentElement;
+    set('wh', innerWidth + ' × ' + innerHeight);
+    set('dpr', String(devicePixelRatio));
+    set('scr', screen.width + ' × ' + screen.height);
+    set('sat', getComputedStyle(de).getPropertyValue('--sat').trim() || '0px');
+    set('sab', getComputedStyle(de).getPropertyValue('--sab').trim() || '0px');
+    var vv = window.visualViewport;
+    set('vv', vv ? (Math.round(vv.height) + ' / ' + Math.round(vv.offsetTop)) : '不支持');
+    set('ch', String(de.clientHeight));
+    set('diff', String(screen.height - innerHeight));
+    set('bridge', window.PXIDBridge ? ('是，isNative=' + window.PXIDBridge.isNative) : '否');
+    set('ch2', window.ToFlutter_H5OpenFullscreen ? '有' : '无');
+  }
+  read();
+  addEventListener('resize', read);
+  addEventListener('orientationchange', function(){ setTimeout(read, 300); });
+})();
+</script>
+</body>
+</html>
