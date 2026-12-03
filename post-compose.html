@@ -68,6 +68,13 @@ body{
   margin-top:8px;text-align:right;
   font-size:13px;color:var(--text-tertiary);
 }
+.selected-topic{
+  display:inline-flex;margin-top:12px;padding:6px 10px;border:0;border-radius:6px;
+  background:#eef1fa;color:#3654be;font:inherit;font-size:13px;cursor:pointer;
+}
+.selected-topic[hidden]{display:none}
+.demo-camera-preview{display:block;width:100%;max-height:280px;background:#18191a;border-radius:6px}
+.demo-camera-preview[hidden]{display:none}
 
 /* 已选图片 */
 .picked{
@@ -117,7 +124,8 @@ body{
   </div>
 
   <div class="editor">
-    <textarea id="txt" maxlength="180" placeholder="分享美好时刻…"></textarea>
+    <textarea id="txt" maxlength="180" placeholder="分享美好时刻…" aria-label="正文"></textarea>
+    <button class="selected-topic" type="button" hidden></button>
     <div class="editor__hint">可添加最多 6 张图片</div>
     <div class="counter"><span id="count">0</span>/180</div>
 

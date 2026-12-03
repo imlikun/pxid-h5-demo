@@ -33,7 +33,7 @@
 }
 
 
-/* 英文与数字：沿用之前定的等线 Bold（只覆盖 ASCII，中文不受影响） */
+/* 等线只覆盖 ASCII，中文仍使用 PXID Sans。 */
 @font-face {
   font-family: 'DengXian Bold';
   src: url('../assets/fonts/dengxian-bold.woff2') format('woff2');
@@ -49,6 +49,6 @@ button,
 input,
 textarea,
 select {
-  font-family: 'PXID Sans', -apple-system, BlinkMacSystemFont, 'PingFang SC',
+  font-family: 'DengXian Bold', 'PXID Sans', -apple-system, BlinkMacSystemFont, 'PingFang SC',
     'HarmonyOS Sans', 'Noto Sans CJK SC', sans-serif;
 }

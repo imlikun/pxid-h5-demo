@@ -813,23 +813,40 @@ window.PXID_DATA = {
     });
     const viewport = one('textarea', content) && window.visualViewport;
     if (viewport) {
+      dialog.classList.add('demo-dialog--editor');
       let frame = null;
       let inset = 0;
+      let contentHeight = 0;
+      let limitedHeight = null;
       const followKeyboard = () => {
         if (frame !== null) return;
         frame = requestAnimationFrame(() => {
           frame = null;
           if (!dialog.open) return;
-          const covered = Math.round(Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop));
-          if (covered === inset) return;
-          inset = covered;
-          dialog.style.setProperty('--demo-keyboard', inset + 'px');
+          const visibleHeight = viewport.height;
+          const covered = Math.round(Math.max(0, window.innerHeight - visibleHeight - viewport.offsetTop));
+          if (covered !== inset) {
+            inset = covered;
+            dialog.style.transform = inset ? 'translateY(' + -inset + 'px)' : '';
+          }
+          const available = Math.max(0, Math.floor(visibleHeight) - 12);
+          const limit = contentHeight > available ? available : null;
+          if (limit !== limitedHeight) {
+            limitedHeight = limit;
+            dialog.style.maxHeight = limit === null ? '' : limit + 'px';
+          }
         });
       };
+      const sizes = new ResizeObserver(([entry]) => {
+        contentHeight = entry.borderBoxSize?.[0]?.blockSize ?? panel.offsetHeight;
+        followKeyboard();
+      });
+      sizes.observe(panel);
       viewport.addEventListener('resize', followKeyboard);
       viewport.addEventListener('scroll', followKeyboard);
       dialog.addEventListener('close', () => {
         if (frame !== null) cancelAnimationFrame(frame);
+        sizes.disconnect();
         viewport.removeEventListener('resize', followKeyboard);
         viewport.removeEventListener('scroll', followKeyboard);
       }, { once: true });
@@ -1287,6 +1304,8 @@ window.PXID_DATA = {
     activate('[aria-label="分享"]', () => share(topicURL(id), '#' + name));
 
     const host = one('[data-topic-feed]');
+    host.dataset.topicName = name;
+    host.dataset.topicCount = String(total + memberPosts.length);
     const template = one('#topic-card');
     [...memberPosts, ...postIds].forEach(postId => {
       const post = findPost(postId);
@@ -1637,6 +1656,8 @@ window.PXID_DATA = {
     const initialTopic = params.get('topic');
     let topic = Object.hasOwn(topics, initialTopic) ? initialTopic : '';
     const set = one('.picked');
+    const selectedTopic = one('.selected-topic');
+    const remainingImages = () => 6 - set.children.length;
     let place = '';
     let loadingImages = false;
     let publishing = false;
@@ -1655,9 +1676,6 @@ window.PXID_DATA = {
     }
     updatePublish();
 
-    function remove(node) {
-      one('.picked__del', node).onclick = () => node.remove();
-    }
     const picker = element('input');
     picker.type = 'file';
     picker.accept = 'image/*';
@@ -1665,15 +1683,15 @@ window.PXID_DATA = {
     picker.hidden = true;
     set.after(picker);
 
-    function compactImage(image) {
+    function compactImage(image, width = image.naturalWidth, height = image.naturalHeight) {
       const canvas = element('canvas');
       const context = canvas.getContext('2d', { alpha:false });
       const settings = [[900, .74], [800, .66], [640, .62], [480, .58], [320, .55]];
       // 分配单张图片的体积预算，六张图片和请求元数据都能放进接口的 2 MiB。
       for (const [size, quality] of settings) {
-        const ratio = Math.min(1, size / Math.max(image.naturalWidth, image.naturalHeight));
-        canvas.width = Math.max(1, Math.round(image.naturalWidth * ratio));
-        canvas.height = Math.max(1, Math.round(image.naturalHeight * ratio));
+        const ratio = Math.min(1, size / Math.max(width, height));
+        canvas.width = Math.max(1, Math.round(width * ratio));
+        canvas.height = Math.max(1, Math.round(height * ratio));
         context.fillStyle = '#fff';
         context.fillRect(0, 0, canvas.width, canvas.height);
         context.drawImage(image, 0, 0, canvas.width, canvas.height);
@@ -1683,64 +1701,171 @@ window.PXID_DATA = {
       throw new Error('图片超过上传体积');
     }
 
-    picker.addEventListener('change', async () => {
-      const files = [...picker.files].slice(0, Math.max(0, 6 - set.children.length));
-      if (files.length < picker.files.length) toast('每条动态最多添加 6 张图片');
-      loadingImages = true;
-      updatePublish();
-      for (const file of files) {
-        const source = URL.createObjectURL(file);
+    function addImage(source) {
+      const picked = element('div', 'picked__item');
+      const thumb = element('img');
+      thumb.src = source;
+      thumb.alt = '已选图片';
+      const del = button('×', () => picked.remove(), 'picked__del');
+      del.setAttribute('aria-label', '删除图片');
+      picked.append(thumb, del);
+      set.append(picked);
+    }
+
+    async function readImages(images) {
+      let unreadable = false;
+      for (const { source, local } of images) {
         try {
+          if (!source) throw new Error('没有可读取的图片');
           const image = new Image();
           image.src = source;
           await image.decode();
-          const picked = element('div', 'picked__item');
-          const thumb = element('img');
-          thumb.src = compactImage(image);
-          thumb.alt = '';
-          const del = element('button', 'picked__del', '×');
-          del.setAttribute('aria-label', '删除');
-          picked.append(thumb, del);
-          remove(picked);
-          set.append(picked);
-        } catch { toast('这张图片无法读取'); }
-        finally { URL.revokeObjectURL(source); }
+          addImage(local || source.startsWith('data:') ? compactImage(image) : source);
+        } catch { unreadable = true; }
+        finally { if (local) URL.revokeObjectURL(source); }
       }
+      if (unreadable) toast('有图片无法读取，请重新选择');
+    }
+
+    function canAddImage() {
+      if (loadingImages || publishing) return false;
+      if (remainingImages() > 0) return true;
+      toast('每条动态最多添加 6 张图片');
+      return false;
+    }
+
+    picker.addEventListener('change', async () => {
+      const files = [...picker.files].slice(0, remainingImages());
+      if (files.length < picker.files.length) toast('每条动态最多添加 6 张图片');
       picker.value = '';
-      loadingImages = false;
+      if (!files.length) return;
+      loadingImages = true;
       updatePublish();
+      try {
+        await readImages(files.map(file => ({ source:URL.createObjectURL(file), local:true })));
+      } finally {
+        loadingImages = false;
+        updatePublish();
+      }
     });
-    const tools = all('.tool');
-    tools[0].onclick = () => {
-      if (loadingImages || publishing) return;
-      picker.removeAttribute('capture');
-      picker.click();
-    };
-    tools[1].onclick = () => {
-      if (loadingImages || publishing) return;
-      picker.setAttribute('capture', 'environment');
-      picker.click();
-    };
-    if (topic) one('span', tools[2]).textContent = '#' + topics[topic][0];
-    tools[2].onclick = () => choose('选择话题', Object.entries(topics).map(([id, value]) => [id, '#' + value[0]]), (id, name) => {
-      topic = id;
-      one('span', tools[2]).textContent = name;
-    });
-    tools[3].onclick = () => choose('添加位置', [['淮安', '淮安'], ['上海', '上海'], ['南京', '南京'], ['', '清除位置']], key => {
+
+    async function openAlbum() {
+      if (!canAddImage()) return;
+      const bridge = window.PXIDBridge;
+      if (bridge?.isNative !== true && bridge?.isNative !== 'true') {
+        picker.click();
+        return;
+      }
+      if (typeof bridge.pickImages !== 'function') {
+        toast('当前 App 未提供相册选择，请更新 App 后再试');
+        return;
+      }
+      loadingImages = true;
+      updatePublish();
+      try {
+        const photos = await bridge.pickImages({ maxCount:remainingImages() });
+        if (photos == null) return;
+        if (!Array.isArray(photos)) throw new Error('图片返回格式异常');
+        await readImages(photos.slice(0, remainingImages()).map(photo => {
+          const source = typeof photo === 'string' ? photo : photo?.url || photo?.path || photo?.uri || '';
+          return { source:/^(https:\/\/|data:image\/)/i.test(source) ? source : '' };
+        }));
+      } catch (error) {
+        if (error?.name !== 'AbortError') toast('打开相册失败，请检查相册权限或重试');
+      } finally {
+        loadingImages = false;
+        updatePublish();
+      }
+    }
+
+    function openCamera() {
+      if (!canAddImage()) return;
+      const body = element('div', 'demo-options');
+      const status = element('p', 'demo-muted');
+      status.setAttribute('role', 'status');
+      status.hidden = true;
+      const video = element('video', 'demo-camera-preview');
+      video.hidden = true;
+      video.muted = true;
+      video.playsInline = true;
+      let stream;
+      const stop = () => {
+        stream?.getTracks().forEach(track => track.stop());
+        video.srcObject = null;
+      };
+      const takePhoto = button('拍照', () => {
+        if (!canAddImage() || !video.videoWidth) return;
+        try {
+          addImage(compactImage(video, video.videoWidth, video.videoHeight));
+          sheet.close();
+        } catch { toast('拍照失败，请重试'); }
+      });
+      takePhoto.hidden = true;
+      const start = button('打开摄像头', async () => {
+        start.disabled = true;
+        status.textContent = '正在打开摄像头…';
+        status.hidden = false;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ ideal:'environment' } }, audio:false });
+          if (!sheet.open) {
+            stop();
+            return;
+          }
+          video.srcObject = stream;
+          await video.play();
+          video.hidden = false;
+          start.hidden = true;
+          takePhoto.hidden = false;
+          status.hidden = true;
+        } catch {
+          stop();
+          status.textContent = '摄像头暂不可用。可以检查权限，或从相册选图。';
+        } finally { start.disabled = false; }
+      });
+      const album = button('从相册选图', () => {
+        sheet.close();
+        openAlbum();
+      }, 'demo-button demo-button--light');
+      body.append(video, status, start, takePhoto, album);
+      const sheet = dialog('拍摄', body);
+      sheet.addEventListener('close', stop, { once:true });
+    }
+
+    function updateTopic() {
+      selectedTopic.hidden = !topic;
+      selectedTopic.textContent = topic ? '#' + topics[topic][0] : '';
+      selectedTopic.setAttribute('aria-label', topic ? '更换话题 ' + selectedTopic.textContent : '选择话题');
+    }
+    function chooseTopic() {
+      const choices = Object.entries(topics).map(([id, value]) => [id, '#' + value[0]]);
+      if (topic) choices.unshift(['', '清除话题']);
+      choose('选择话题', choices, id => {
+        topic = id;
+        updateTopic();
+      });
+    }
+    const [album, camera, topicButton, locationButton] = all('.tool');
+    album.onclick = openAlbum;
+    camera.onclick = openCamera;
+    topicButton.onclick = chooseTopic;
+    selectedTopic.onclick = chooseTopic;
+    updateTopic();
+    locationButton.onclick = () => choose('添加位置', [['淮安', '淮安'], ['上海', '上海'], ['南京', '南京'], ['', '清除位置']], key => {
       place = key;
-      one('span', tools[3]).textContent = place || '位置';
+      one('span', locationButton).textContent = place || '位置';
     });
     publish.onclick = async () => {
       const text = input.value.trim();
       if (!text || publishing || loadingImages) return;
       const images = all('.picked__item img', set).map(node => node.getAttribute('src'));
+      const next = topic ? topicURL(topic) : 'community.html';
       if (api) {
         publishing = true;
         updatePublish();
         try {
           await api.addPost({ text, images, topic:topic ? topics[topic][0] : '骑行日常', place });
           toast('发布成功');
-          setTimeout(() => location.replace('community.html'), 300);
+          setTimeout(() => location.replace(next), 300);
         } catch (error) {
           publishing = false;
           updatePublish();
@@ -1755,7 +1880,7 @@ window.PXID_DATA = {
         views:'0', likes:0, comments:[],
       };
       write('published', { ...localPosts(), [id]:record });
-      location.replace('community.html');
+      location.replace(next);
     };
   }
 
