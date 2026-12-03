@@ -1,0 +1,101 @@
+.fold-layout{--fold-max:680px}
+.fold-home{--fold-max:1120px}
+.fold-catalog{--fold-max:920px}
+.fold-lead,.fold-content{display:contents}
+
+@media(max-width:359px){
+  .fold-layout{--page-pad:16px}
+  .fold-home .app .hero__btn{width:auto;left:var(--page-pad);right:var(--page-pad)}
+  .fold-featured .app .hero__search{width:auto;left:var(--page-pad);right:var(--page-pad)}
+  .fold-community .subbar{padding-inline:9px}
+  .fold-community .subbar__text{font-size:clamp(12px,3.8vw,14px)}
+  .fold-community .subbar__btn{padding-inline:6px}
+  .fold-recommend .quick4{gap:8px}
+  .fold-activity .filter:nth-child(2){margin-left:14px}
+  .fold-shop-list .sorts{padding-inline:16px}
+  .fold-shop-list .sort:not(.sort__filter){margin-right:13px}
+}
+
+@media(min-width:421px){
+  .fold-layout .app{width:min(100%,var(--fold-max))}
+  .fold-home .nav,.fold-reading :is(.actions,.bar,.topbar,.foot),.fold-reading #evsheet{
+    max-width:min(100%,var(--fold-max));
+  }
+  .fold-reading .bar{width:min(100%,var(--fold-max))}
+  .fold-home .post-entry,.fold-catalog .floats{
+    right:max(16px,calc((100vw - var(--fold-max)) / 2 + 16px));
+  }
+}
+
+/* 展开后沿用同一滚动页，左栏保留竖版 Hero，右栏放列表。 */
+@media(min-width:600px){
+  .fold-home{
+    --fold-gap:clamp(14px,2.3vw,24px);
+    --fold-pad:clamp(12px,2vw,24px);
+    --fold-nav-height:calc(52px + env(safe-area-inset-top,0px));
+  }
+  .fold-home .app{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:start;
+    gap:var(--fold-gap);
+    padding-inline-start:max(var(--fold-pad),env(safe-area-inset-left,0px));
+    padding-inline-end:max(var(--fold-pad),env(safe-area-inset-right,0px));
+  }
+  .fold-discover .app{padding-top:calc(var(--fold-nav-height) + 12px)}
+  .fold-featured .app{padding-top:12px}
+  .fold-lead,.fold-content{display:block;min-width:0}
+
+  .fold-discover .nav{
+    pointer-events:auto;
+    height:var(--fold-nav-height);
+    background:#fff;
+    box-shadow:0 1px 0 #edeef1;
+  }
+  .fold-discover .nav .nav__tab{top:calc(17px + env(safe-area-inset-top,0px));color:#6b6e75}
+  .fold-discover .nav .nav__tab--on{color:#010206}
+  .fold-discover .nav .nav__underline{background:#010206}
+  .fold-home .fold-lead .hero{height:clamp(340px,65vh,520px);border-radius:6px}
+  .fold-home .fold-lead .hero__btn{
+    top:auto;bottom:56px;left:14px;right:14px;width:auto;z-index:3;
+  }
+  .fold-home .fold-lead .hero__dots{top:auto;bottom:22px;z-index:3}
+  .fold-home .fold-lead .hero__title,.fold-home .fold-lead .hero__sub{top:auto;z-index:3}
+  .fold-home .fold-lead .hero__title{bottom:142px}
+  .fold-home .fold-lead .hero__sub{bottom:110px}
+  .fold-recommend .fold-lead :is(.hero__title,.hero__sub),
+  .fold-community .fold-lead :is(.hero__title,.hero__sub){left:18px;right:18px;width:auto;text-align:left}
+  .fold-recommend .hero__mask,.fold-community .hero__mask{top:auto;bottom:0}
+  .fold-activity .hero__copy{top:auto;bottom:113px}
+  .fold-featured .hero__search{left:14px;right:14px;width:auto}
+  .fold-featured .hero__tab{width:min(45%,185px)}
+
+  .fold-home .fold-lead :is(.quick4,.subbar,.entries,.club){margin-inline:0}
+  .fold-recommend .quick4{gap:8px}
+  .fold-recommend .quick4__item{flex:1 1 0;min-width:0;width:auto}
+  .fold-recommend .quick4__label{font-size:clamp(11px,1.8vw,14px);white-space:nowrap}
+  .fold-recommend :is(.topics__head,.topics__row){padding-inline:0}
+  .fold-home .fold-content .feed{margin:0}
+  .fold-recommend .rteaser{margin-inline:0}
+  .fold-recommend :is(.rteaser__head,.rteaser__scroll){padding-inline:0}
+  .fold-community .subbar{padding-inline:8px;gap:4px}
+  .fold-community .subbar__text{font-size:clamp(12px,1.85vw,14px)}
+  .fold-community .feed{padding-bottom:calc(72px + 59px + env(safe-area-inset-bottom,0px))}
+  .fold-home .post-entry{
+    right:max(calc(var(--fold-pad) + 8px),calc((100vw - var(--fold-max)) / 2 + var(--fold-pad) + 8px));
+  }
+  .fold-activity .fold-content .filters{margin:0;padding-inline:0;gap:6px}
+  .fold-activity .fold-content .filter:nth-child(2){margin-left:4px}
+  .fold-activity .fold-content .filter-divider{margin-right:4px}
+  .fold-activity .fold-content .events{margin-inline:0}
+  .fold-featured .fold-lead :is(.quads,.entries),.fold-featured .featured-shelf{padding-inline:0}
+  .fold-featured .fold-content .featured-shelf:first-child{margin-top:0}
+
+  .fold-shop-list .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .fold-product .hero__track img{max-height:clamp(320px,65vh,480px);object-fit:contain}
+}
+
+@media(min-width:900px){
+  .fold-shop-list .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .fold-featured .featured-shelf__grid[data-featured-products="models"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+}

@@ -340,8 +340,9 @@ body{
 <link rel="stylesheet" href="./demo/fonts.css?v=1">
 <link rel="stylesheet" href="./demo/hero-media.css?v=1">
 <link rel="stylesheet" href="./demo/post-entry.css?v=1">
+<link rel="stylesheet" href="./demo/foldable.css?v=1">
 </head>
-<body>
+<body class="fold-layout fold-home fold-discover fold-community">
 
 <div class="app">
 
@@ -353,12 +354,12 @@ body{
   </nav>
 
   <!-- Hero -->
+  <div class="fold-lead">
   <section class="hero">
     <div class="hero__img hero__img--on hero-video">
       <img src="./assets/hero-v1/hero-r9.webp" alt="" fetchpriority="high">
       <video data-src="./assets/video/hero-r9.mp4" muted loop playsinline webkit-playsinline preload="none"></video>
     </div>
-    <img class="hero__img" data-src="./assets/v2/hero/hero-05.jpg" alt="">
     <div class="hero__img hero-video">
       <img data-src="./assets/hero-v1/hero-r10.webp" alt="">
       <video data-src="./assets/video/hero-r10.mp4" muted loop playsinline webkit-playsinline preload="none"></video>
@@ -377,7 +378,6 @@ body{
     <button class="hero__btn">加入骑行</button>
     <ul class="hero__dots">
       <li class="hero__dot hero__dot--on"></li>
-      <li class="hero__dot"></li>
       <li class="hero__dot"></li>
       <li class="hero__dot"></li>
       <li class="hero__dot"></li>
@@ -422,6 +422,8 @@ body{
   </div>
 
   <!-- 动态流 -->
+  </div>
+  <div class="fold-content">
   <div class="feed">
 
     <!-- 卡片 1：6 图（左大图 + 右二 + 下排三张） -->
@@ -781,6 +783,7 @@ body{
   </div>
 
 
+  </div>
   <a class="post-entry" href="./post-compose.html" aria-label="发布">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
   </a>

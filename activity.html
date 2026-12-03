@@ -175,8 +175,9 @@ body{
 </style>
 <link rel="stylesheet" href="./demo/fonts.css?v=1">
 <link rel="stylesheet" href="./demo/hero-media.css?v=1">
+<link rel="stylesheet" href="./demo/foldable.css?v=1">
 </head>
-<body>
+<body class="fold-layout fold-home fold-discover fold-activity">
 <div class="app">
 
   <nav class="nav">
@@ -186,6 +187,7 @@ body{
   </nav>
 
   <!-- Hero：主推活动轮播，图从屏顶出血，导航浮在图上 -->
+  <div class="fold-lead">
   <section class="hero" aria-label="活动主推">
     <div class="hero__img hero__img--on hero-video">
       <img src="./assets/hero-v1/hero-r5.webp" alt="" fetchpriority="high">
@@ -211,6 +213,8 @@ body{
     </ul>
   </section>
 
+  </div>
+  <div class="fold-content">
   <div class="filters">
     <button class="filter" data-menu="city" aria-controls="activityMenu" aria-expanded="false"><span class="filter__label">举办地</span><svg class="caret" viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3l6 5 6-5"/></svg></button>
     <button class="filter" data-menu="month" aria-controls="activityMenu" aria-expanded="false"><span class="filter__label">活动时间</span><svg class="caret" viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3l6 5 6-5"/></svg></button>
@@ -225,6 +229,7 @@ body{
   <div class="mask" id="mask"></div>
   <div class="dropdown" id="activityMenu" hidden></div>
   <div class="events" aria-live="polite"></div>
+  </div>
 </div>
 
 <script src="./demo/activities.js?v=1"></script>

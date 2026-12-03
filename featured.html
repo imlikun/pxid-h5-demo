@@ -169,11 +169,13 @@ body{
 <link rel="stylesheet" href="./demo/base.css?v=4">
 <link rel="stylesheet" href="./demo/fonts.css?v=1">
 <link rel="stylesheet" href="./demo/hero-media.css?v=1">
+<link rel="stylesheet" href="./demo/foldable.css?v=1">
 </head>
-<body>
+<body class="fold-layout fold-home fold-featured">
 <div class="app">
 
   <!-- Hero -->
+  <div class="fold-lead">
   <section class="hero">
     
     <div class="hero__slide hero__slide--on hero-video">
@@ -255,6 +257,8 @@ body{
     </div>
   </div>
 
+  </div>
+  <div class="fold-content">
   <section class="featured-shelf" aria-labelledby="shelf-p6">
     <div class="featured-shelf__head">
       <h2 id="shelf-p6">Mantis P6 配件</h2>
@@ -287,6 +291,7 @@ body{
     <div class="featured-shelf__grid" data-featured-products="models"></div>
   </section>
 
+  </div>
   <template id="featured-product">
     <a class="featured-product">
       <div class="prod__pic"><img alt="" loading="lazy" decoding="async" width="360" height="360"></div>

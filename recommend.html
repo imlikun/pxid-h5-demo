@@ -227,8 +227,9 @@ body{
 <link rel="stylesheet" href="./demo/fonts.css?v=1">
 <link rel="stylesheet" href="./demo/hero-media.css?v=1">
 <link rel="stylesheet" href="./demo/post-entry.css?v=1">
+<link rel="stylesheet" href="./demo/foldable.css?v=1">
 </head>
-<body>
+<body class="fold-layout fold-home fold-discover fold-recommend">
 <div class="app">
 
   <nav class="nav">
@@ -237,6 +238,7 @@ body{
     <button class="nav__tab">活动</button>
   </nav>
 
+  <div class="fold-lead">
   <section class="hero" aria-label="推荐轮播">
     <div class="hero__img hero__img--on hero-video">
       <img src="./assets/hero-v1/hero-r3.webp" alt="" fetchpriority="high">
@@ -324,6 +326,8 @@ body{
     </ul>
   </section>
 
+  </div>
+  <div class="fold-content">
   <div class="feed" aria-label="社区精选动态">
 <article class="pc" data-post="team-street" style="cursor:pointer">
       <div class="pc__head">
@@ -681,6 +685,7 @@ body{
   </div>
   <div style="padding:22px 0 calc(14px + 59px + env(safe-area-inset-bottom,0px));text-align:center">
   <a href="probe.html" style="display:inline-block;padding:9px 18px;border:1px solid #d5d8dd;border-radius:18px;font-size:12px;color:#5f6368;text-decoration:none;background:#fff">环境探针（临时）</a>
+  </div>
   </div>
   <a class="post-entry" href="./post-compose.html" aria-label="发布">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
