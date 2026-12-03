@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS posts (
   created_at INTEGER NOT NULL,
   base_likes INTEGER DEFAULT 0
 );
+CREATE INDEX IF NOT EXISTS idx_posts_newest ON posts(created_at DESC, id DESC);
 CREATE TABLE IF NOT EXISTS comments (
   id TEXT PRIMARY KEY,
   post_id TEXT NOT NULL,
@@ -96,8 +97,38 @@ function postRecord(row, device) {
 /* ---------------- 帖子 ---------------- */
 app.get('/posts', (req, res) => {
   const device = String(req.query.device || '');
-  const rows = db.prepare('SELECT * FROM posts ORDER BY created_at DESC LIMIT 100').all();
-  res.json({ ok:true, posts:rows.map(row => postRecord(row, device)) });
+  const limit = req.query.limit === undefined ? 100 : Number(req.query.limit);
+  if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+    return res.status(400).json({ok:false, error:'invalid page size'});
+  }
+  const clauses = [];
+  const values = [];
+  const topic = req.query.topic;
+  if (typeof topic === 'string' && topic) {
+    clauses.push('topic = ?');
+    values.push(topic);
+  }
+  const before = req.query.before;
+  if (before !== undefined) {
+    try {
+      if (typeof before !== 'string' || before.length > 256) throw new Error('invalid cursor');
+      const cursor = JSON.parse(Buffer.from(before, 'base64url').toString());
+      if (!Array.isArray(cursor) || !Number.isSafeInteger(cursor[0])
+        || typeof cursor[1] !== 'string' || !cursor[1]) throw new Error('invalid cursor');
+      clauses.push('(created_at, id) < (?, ?)');
+      values.push(cursor[0], cursor[1]);
+    } catch {
+      return res.status(400).json({ok:false, error:'invalid cursor'});
+    }
+  }
+  const where = clauses.length ? ' WHERE ' + clauses.join(' AND ') : '';
+  const rows = db.prepare('SELECT * FROM posts' + where + ' ORDER BY created_at DESC, id DESC LIMIT ?')
+    .all(...values, limit + 1);
+  const hasMore = rows.length > limit;
+  if (hasMore) rows.pop();
+  const last = rows[rows.length - 1];
+  const nextCursor = hasMore ? Buffer.from(JSON.stringify([last.created_at, last.id])).toString('base64url') : null;
+  res.json({ok:true, posts:rows.map(row => postRecord(row, device)), nextCursor});
 });
 
 app.get('/posts/:id', (req, res) => {
