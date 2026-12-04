@@ -71,7 +71,9 @@ body{
 .hero__track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:var(--bg-sub);
   -webkit-overflow-scrolling:touch;scrollbar-width:none}
 .hero__track::-webkit-scrollbar{display:none}
-.hero__track img{flex:none;width:100%;aspect-ratio:1/1;object-fit:cover;display:block;scroll-snap-align:start}
+.hero__track picture{display:block;flex:0 0 100%;min-width:0;scroll-snap-align:start}
+.hero__track img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover}
+.hero__track .hero__studio{object-fit:contain;background:var(--photo-matte)}
 .hero__dots{
   display:flex;align-items:center;justify-content:center;gap:8px;
   margin-top:18.9px;height:6px;
@@ -213,7 +215,7 @@ body{
 </style>
 <link rel="stylesheet" href="./demo/base.css?v=4">
 <link rel="stylesheet" href="./demo/fonts.css?v=1">
-<link rel="stylesheet" href="./demo/foldable.css?v=2">
+<link rel="stylesheet" href="./demo/foldable.css?v=3">
 </head>
 <body class="fold-layout fold-reading fold-product">
 <div class="app">
@@ -417,9 +419,44 @@ body{
   // ---- 主图轮播 ----
   var track = document.getElementById('heroTrack');
   var dots = document.getElementById('heroDots');
-  track.innerHTML = p.images.map(function(src, i){
-    return '<img src="' + src + '" alt="' + (i === 0 ? p.name : '') + '">';
-  }).join('');
+  var expandedPhotos = ['g11', 'post07', 'post11', 'post12', 'post13', 'post14', 'post17', 'post19', 'post24'];
+  var studioBackgrounds = {
+    'model-p6':'#fff', 'model-p2':'#fff', 'model-p4':'#fff', 'model-p5':'#fff',
+    'model-p9':'#fff', 'model-f1':'#fff', 'p6-bike':'#eaebed', 'p6-wheel':'#eaebed',
+    'p6-shock':'#eaebed', 'city-stand':'#fff', l7:'#f1f1f3', l8:'#fff',
+    cp2:'#fff', cp3:'#fff', cp4:'#f5f5f4', cp5:'#fbfbfb', keys:'#fff',
+    decal:'#ebe9ea', bottle:'#fff'
+  };
+  var photoPositions = {
+    'p2-folded':'18% center', 'p2-color-red':'82% center',
+    post09:'center 68%', post20:'37% center', post23:'66% center',
+    l5:'center 68%', cp1:'center 30%', cp6:'center top'
+  };
+  p.images.forEach(function(src, i){
+    var name = src.slice(src.lastIndexOf('/') + 1).replace(/\.[^.]+$/, '');
+    var picture = document.createElement('picture');
+    var image = document.createElement('img');
+    image.alt = i === 0 ? p.name : '';
+    image.decoding = 'async';
+    if (i === 0) image.fetchPriority = 'high';
+    else image.loading = 'lazy';
+    if (studioBackgrounds[name]) {
+      image.className = 'hero__studio';
+      image.style.setProperty('--photo-matte', studioBackgrounds[name]);
+    }
+    if (photoPositions[name]) image.style.objectPosition = photoPositions[name];
+    if (expandedPhotos.includes(name)) {
+      var source = document.createElement('source');
+      source.type = 'image/webp';
+      source.srcset = './assets/v2/product-hero/' + name + '.webp';
+      picture.appendChild(source);
+      image.addEventListener('error', function(){ source.remove(); }, { once: true });
+    }
+    // 保留 img.src 供点击查看原图，轮播优先显示补边后的版本。
+    picture.appendChild(image);
+    track.appendChild(picture);
+    image.src = src;
+  });
   dots.innerHTML = p.images.map(function(_, i){
     return '<span class="hero__dot' + (i === 0 ? ' hero__dot--on' : '') + '"></span>';
   }).join('');

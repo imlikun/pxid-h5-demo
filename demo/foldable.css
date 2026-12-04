@@ -130,7 +130,7 @@
   .fold-featured .fold-content .featured-shelf:first-child{margin-top:0}
 
   .fold-shop-list .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .fold-product .hero__track img{max-height:clamp(320px,65vh,480px);object-fit:contain}
+  .fold-product .hero__track img{aspect-ratio:17/12}
 }
 
 @media(min-width:900px) and (min-height:480px){
