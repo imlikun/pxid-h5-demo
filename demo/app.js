@@ -899,7 +899,7 @@ window.PXID_DATA = {
     note.hidden = false;
   }
 
-  function dialog(title, content, extraClass = '', { waitForKeyboard = false } = {}) {
+  function dialog(title, content, extraClass = '') {
     const dialog = element('dialog', 'demo-dialog ' + extraClass);
     const panel = element('div', 'demo-dialog__panel');
     const head = element('div', 'demo-dialog__head');
@@ -915,25 +915,11 @@ window.PXID_DATA = {
     const editor = one('textarea', content);
     if (editor) {
       const viewport = window.visualViewport;
-      const initialHeight = Math.min(window.innerHeight, viewport?.height ?? window.innerHeight);
       dialog.classList.add('demo-dialog--editor');
       dialog.autofocus = true;
       let inset = 0;
       let contentHeight = 0;
       let limitedHeight = null;
-      let lastHeight = Math.round(initialHeight);
-      let revealAfterResize;
-      let revealWithoutResize;
-      const revealEditor = () => {
-        clearTimeout(revealAfterResize);
-        clearTimeout(revealWithoutResize);
-        dialog.removeAttribute('data-awaiting-keyboard');
-      };
-      if (waitForKeyboard && window.innerHeight - initialHeight < 32) {
-        // 保持输入焦点可用，等原生键盘让出空间后再呈现编辑面板。
-        dialog.setAttribute('data-awaiting-keyboard', '');
-        revealWithoutResize = setTimeout(revealEditor, 520);
-      }
       const followKeyboard = () => {
         if (!dialog.open) return;
         const layoutHeight = window.innerHeight;
@@ -950,14 +936,6 @@ window.PXID_DATA = {
           limitedHeight = limit;
           dialog.style.maxHeight = limit === null ? '' : limit + 'px';
         }
-        const height = Math.round(visibleHeight);
-        if (dialog.hasAttribute('data-awaiting-keyboard') && height !== lastHeight) {
-          clearTimeout(revealAfterResize);
-          if (initialHeight - height >= 32) {
-            revealAfterResize = setTimeout(revealEditor, 85);
-          }
-        }
-        lastHeight = height;
       };
       const sizes = new ResizeObserver(([entry]) => {
         contentHeight = entry.borderBoxSize?.[0]?.blockSize ?? panel.offsetHeight;
@@ -968,7 +946,6 @@ window.PXID_DATA = {
       viewport?.addEventListener('resize', followKeyboard);
       viewport?.addEventListener('scroll', followKeyboard);
       dialog.addEventListener('close', () => {
-        revealEditor();
         sizes.disconnect();
         window.removeEventListener('resize', followKeyboard);
         viewport?.removeEventListener('resize', followKeyboard);
@@ -1653,7 +1630,7 @@ window.PXID_DATA = {
       commentSection.scrollIntoView({ block: 'start', behavior: 'instant' });
     }
 
-    function compose(parent, event) {
+    function compose(parent) {
       const form = element('form');
       const field = element('textarea', 'demo-field');
       field.placeholder = parent ? '写下你的回复…' : '说点什么…';
@@ -1704,9 +1681,7 @@ window.PXID_DATA = {
         item?.scrollIntoView({ block: 'center', behavior: 'instant' });
         toast(parent ? '回复已发送' : '评论已发送');
       });
-      const waitForKeyboard = event?.pointerType === 'touch'
-        || (!event?.pointerType && event?.detail > 0 && matchMedia('(pointer: coarse)').matches);
-      const sheet = dialog(parent ? '回复 ' + parent.author : '发表评论', form, '', { waitForKeyboard });
+      const sheet = dialog(parent ? '回复 ' + parent.author : '发表评论', form);
     }
 
     function renderComments() {
@@ -1737,7 +1712,7 @@ window.PXID_DATA = {
         const content = element('div');
         const title = element('p', 'demo-comment__name', entry.author + (isReply ? ' 回复 ' + index.get(entry.parent).author : ''));
         const foot = element('div', 'demo-comment__meta');
-        foot.append(element('span', '', entry.time), button('回复', event => compose(entry, event), ''));
+        foot.append(element('span', '', entry.time), button('回复', () => compose(entry), ''));
         if (Number.isInteger(entry.likes)) {
           const label = () => (entry.liked ? '已赞 ' : '赞 ') + entry.likes;
           const likeComment = button(label(), async () => {
@@ -1800,7 +1775,7 @@ window.PXID_DATA = {
       toast(value.saved ? '已取消收藏' : '已收藏');
     };
     jump.onclick = jumpToComments;
-    input.onclick = event => compose(null, event);
+    input.onclick = () => compose(null);
     renderComments();
     notifyPageReady(readyRoute);
     if (onlineComments) {
