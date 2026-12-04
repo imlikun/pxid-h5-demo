@@ -20,7 +20,8 @@
   window.PXIDActivities = {
     list,
     href: id => './activity-detail.html?id=' + encodeURIComponent(id),
-    image: activity => './assets/v2/' + activity.image,
+    image: activity => './assets/discover-hd/events/' + activity.id + '-card.webp',
+    poster: activity => './assets/discover-hd/events/' + activity.id + '.webp',
     dateText,
     datesText: activity => activity.dates.map(dateText).join(' - '),
   };

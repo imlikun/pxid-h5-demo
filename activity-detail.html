@@ -3,218 +3,129 @@
 <head>
 <meta charset="UTF-8">
 <meta name="color-scheme" content="light">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>品向智行 · 活动详情</title>
-<style>
-:root{
---page-pad:22px;--bar-h:62px}
-*{box-sizing:border-box;margin:0;padding:0}
-[hidden]{display:none!important}
-html,body{height:100%}
-body{
-  font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','HarmonyOS Sans SC','Noto Sans CJK SC',sans-serif;
-  background:#111;color:#111;-webkit-font-smoothing:antialiased;
-}
-.app{
-  position:relative;width:min(420px,100%);margin:0 auto;
-  min-height:100vh;background:#111;overflow-x:hidden;
-  padding-bottom:calc(var(--bar-h) + env(safe-area-inset-bottom,0px));
-}
-
-/* ===== 海报：左右出血铺满（坤哥 2026-12-03 要求全宽，去掉左右 22 留白） ===== */
-.poster{
-  position:relative;
-  margin:0;
-  height:calc(100vh - var(--bar-h) - env(safe-area-inset-bottom,0px));
-  min-height:600px;
-  overflow:hidden;
-  background:#2A2622;
-}
-.poster__bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.poster__scrim{
-  position:absolute;inset:0;
-  background:linear-gradient(180deg,rgba(10,20,40,.55) 0%,rgba(10,20,40,.18) 32%,rgba(0,0,0,.30) 62%,rgba(0,0,0,.55) 100%);
-}
-/* 顶部品牌行 */
-.p-brand{
-  position:absolute;left:0;right:0;top:8.2%;
-  text-align:center;color:#fff;
-}
-.p-brand__name{
-  font-family:'DengXian Bold','PXID Sans',-apple-system,sans-serif;
-  font-size:21px;font-weight:700;letter-spacing:.30em;
-  text-indent:.30em;
-}
-.p-brand__line{width:96px;height:1px;background:rgba(255,255,255,.7);margin:9px auto}
-.p-brand__sub{font-size:12px;letter-spacing:.18em;opacity:.92}
-
-/* 主标题 */
-.p-title{
-  position:absolute;left:0;right:0;top:24%;
-  text-align:center;color:#fff;
-  font-size:19px;font-weight:600;letter-spacing:.10em;line-height:1.75;
-}
-.p-title span{display:block}
-.p-title-s{
-  position:absolute;left:0;right:0;top:33.5%;
-  text-align:center;color:#fff;opacity:.95;
-  font-size:14px;letter-spacing:.08em;
-}
-
-/* 斜切白带 */
-.p-ribbon{
-  position:absolute;left:6%;right:6%;top:37%;
-  height:70px;
-  display:flex;align-items:center;justify-content:center;
-  color:#fff;
-}
-.p-ribbon__bg{
-  position:absolute;inset:0;
-  background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.28));
-  transform:skewY(-4.5deg);
-  border-top:1px solid rgba(255,255,255,.55);
-  border-bottom:1px solid rgba(255,255,255,.55);
-}
-.p-ribbon__in{position:relative;text-align:center}
-.p-ribbon__s{font-size:12px;letter-spacing:.20em;opacity:.95}
-.p-ribbon__m{
-  font-size:20px;font-weight:700;letter-spacing:.06em;margin-top:4px;
-  text-shadow:0 2px 10px rgba(0,0,0,.35);
-}
-
-/* 招募信息 */
-.p-recruit{
-  position:absolute;left:0;right:0;top:51%;
-  text-align:center;color:#fff;
-}
-.p-recruit p{font-size:15px;letter-spacing:.10em;line-height:2;text-shadow:0 2px 12px rgba(0,0,0,.55)}
-.p-recruit p:last-child{opacity:.92;font-size:14px}
-.event-info{
-  position:absolute;left:var(--page-pad);right:var(--page-pad);bottom:32px;
-  color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.7);
-}
-.event-info h1{font-size:26px;line-height:1.35;margin:10px 0 14px}
-.event-info p{font-size:15px;line-height:1.65}
-.event-info__status{display:inline-block;padding:4px 8px;background:rgba(0,0,0,.55);border-radius:4px}
-
-/* 返回键（浮在海报上） */
-.back{
-  position:absolute;top:10px;left:14px;z-index:5;
-  width:36px;height:36px;border-radius:50%;
-  background:rgba(0,0,0,.38);backdrop-filter:blur(6px);
-  border:none;display:grid;place-items:center;cursor:pointer;
-  color:#fff;
-}
-.back svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-
-/* ===== 底部固定报名栏：高 62，按钮 376×42 ===== */
-.bar{
-  position:fixed;left:0;right:0;bottom:0;z-index:20;
-  width:min(420px,100%);margin:0 auto;
-  height:calc(var(--bar-h) + env(safe-area-inset-bottom,0px));
-  padding:10px var(--page-pad) calc(10px + env(safe-area-inset-bottom,0px));
-  background:#fff;
-  display:flex;align-items:flex-start;
-}
-.bar__btn{
-  width:100%;height:42px;border-radius:6px;
-  border:1px solid #111;background:#fff;color:#111;
-  font-size:16px;font-weight:500;font-family:inherit;cursor:pointer;
-}
-.bar__btn:active{background:#F3F3F1}
-.bar__btn:disabled{border-color:#c6c6c6;color:#666;background:#f3f3f3;cursor:default}
-</style>
 <link rel="stylesheet" href="./demo/fonts.css?v=1">
+<link rel="stylesheet" href="./demo/activity-poster.css?v=1">
 <link rel="stylesheet" href="./demo/foldable.css?v=2">
 </head>
 <body class="fold-layout fold-reading">
-<div class="app">
-
-  <div class="poster">
-    <img class="poster__bg" src="./assets/v2/poster-bg.jpg" alt="">
-    <div class="poster__scrim"></div>
-
-    <button class="back" aria-label="返回">
-      <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
-    </button>
-
-    <div class="p-brand">
-      <div class="p-brand__name">PXID</div>
-      <div class="p-brand__line"></div>
-      <div class="p-brand__sub">品向智行 · 车主俱乐部</div>
+<main class="app">
+  <header class="poster-mast">
+    <a class="back" href="./activity.html" aria-label="返回">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>
+    </a>
+    <div class="poster-mast__brand">
+      <img src="./assets/v2/av-brand.png" alt="PXID" width="48" height="48">
+      <span>品向智行 · 车主俱乐部</span>
     </div>
-
-    <div class="p-title">
-      <span>五年同心　纵贯山海</span>
-      <span>热爱集结，共赴 2027</span>
-    </div>
-
-    <div class="p-ribbon">
-      <div class="p-ribbon__bg"></div>
-      <div class="p-ribbon__in">
-        <div class="p-ribbon__s">品向智行</div>
-        <div class="p-ribbon__m">车主俱乐部 5 周年</div>
+  </header>
+  <article id="poster" hidden>
+    <section class="poster__lead" aria-labelledby="event-name">
+      <div class="poster__visual">
+        <img class="poster__bg" alt="" fetchpriority="high" decoding="async" width="1086" height="1448">
       </div>
-    </div>
-
-    <div class="p-recruit">
-      <p>川西环线溯源之旅</p>
-      <p>正式开启全国车主招募</p>
-    </div>
-    <section class="event-info" hidden>
-      <p class="event-info__status"></p>
-      <h1></h1>
-      <p class="event-info__dates"></p>
-      <p class="event-info__venue"></p>
+      <div class="event-info">
+        <span class="event-info__status" id="event-status"></span>
+        <h1 id="event-name"></h1>
+        <p class="event-info__tagline" id="tagline"></p>
+        <dl class="event-info__facts">
+          <div id="event-date-row"><dt>日期</dt><dd class="event-info__dates" id="event-dates"></dd></div>
+          <div><dt>地点</dt><dd class="event-info__venue" id="event-venue"></dd></div>
+        </dl>
+      </div>
     </section>
-  </div>
+    <section class="poster-intro poster-copy" aria-labelledby="intro-title">
+      <h2 id="intro-title">活动介绍</h2>
+      <p id="event-intro"></p>
+    </section>
+    <figure class="poster-scene">
+      <img id="event-scene" loading="lazy" decoding="async" alt="">
+    </figure>
+    <section class="poster-highlights poster-copy" aria-labelledby="highlights-title">
+      <h2 id="highlights-title">活动亮点</h2>
+      <dl id="event-highlights"></dl>
+    </section>
+    <section class="poster-prepare poster-copy" aria-labelledby="prepare-title">
+      <h2 id="prepare-title">参与前了解</h2>
+      <p id="event-prepare"></p>
+      <a class="poster__all" href="./activity.html">查看其他活动 <span aria-hidden="true">↗</span></a>
+    </section>
+  </article>
+  <section class="poster-copy poster-empty" id="unavailable" hidden>
+    <h1>活动暂不可查看</h1>
+    <a class="poster__all" href="./activity.html">返回活动列表 <span aria-hidden="true">↗</span></a>
+  </section>
+</main>
 
+<div class="bar" hidden>
+  <button class="bar__btn" id="signup" type="button">立即报名</button>
 </div>
 
-<div class="bar">
-  <button class="bar__btn" id="signup">立即报名</button>
-</div>
-
-<script src="./demo/activities.js?v=1"></script>
+<script src="./demo/activities.js?v=2"></script>
+<script src="./demo/activity-posters.js?v=1"></script>
 <script>
 (() => {
   const activities = window.PXIDActivities;
-  const id = new URLSearchParams(location.search).get('id');
-  const event = activities.list.find(item => item.id === id);
-  const signup = document.getElementById('signup');
+  const id = new URLSearchParams(location.search).get('id') || 'anniversary';
+  const anniversary = { id:'anniversary', name:'车主俱乐部 5 周年 · 川西环线溯源之旅', venue:'川西环线', dates:[], status:'招募中', image:'poster-bg.jpg' };
+  const event = id === 'anniversary' ? anniversary : activities.list.find(item => item.id === id);
+  const story = window.PXIDActivityPosters[id];
+  const byId = name => document.getElementById(name);
   const returnedFrom = document.referrer ? new URL(document.referrer) : null;
   const sameDemo = returnedFrom?.origin === location.origin
     && returnedFrom.pathname.startsWith(location.pathname.slice(0, location.pathname.lastIndexOf('/') + 1))
     && /\/(activity|calendar)\.html$/.test(returnedFrom.pathname);
-  document.querySelector('.back').onclick = () => {
-    if (sameDemo) history.back();
-    else location.href = './activity.html';
+  if (sameDemo) document.querySelector('.back').onclick = e => {
+    e.preventDefault();
+    history.back();
   };
-
-  if (id) {
-    document.querySelectorAll('.p-brand, .p-title, .p-ribbon, .p-recruit').forEach(node => { node.hidden = true; });
-    const info = document.querySelector('.event-info');
-    info.hidden = false;
-    if (!event) {
-      info.querySelector('h1').textContent = '活动暂不可查看';
-      info.querySelector('.event-info__status').hidden = true;
-      signup.closest('.bar').hidden = true;
-      return;
-    }
-    document.querySelector('.poster__bg').src = activities.image(event);
-    document.title = '品向智行 · ' + event.name;
-    info.querySelector('h1').textContent = event.name;
-    info.querySelector('.event-info__status').textContent = event.status;
-    info.querySelector('.event-info__dates').textContent = activities.datesText(event);
-    info.querySelector('.event-info__venue').textContent = event.venue;
-    if (event.status === '已结束') {
-      signup.textContent = '活动已结束';
-      signup.disabled = true;
-      return;
-    }
+  if (!event || !story) {
+    byId('unavailable').hidden = false;
+    return;
   }
 
-  const key = 'pxid-demo.activity.signup.' + (id || 'anniversary');
+  document.title = '品向智行 · ' + event.name;
+  byId('event-name').textContent = event.name;
+  byId('event-status').textContent = event.status;
+  byId('event-venue').textContent = event.venue;
+  byId('tagline').textContent = story.tagline;
+  byId('event-intro').textContent = story.intro;
+  byId('event-prepare').textContent = story.prepare;
+  byId('event-date-row').hidden = event.dates.length === 0;
+  if (event.dates.length) byId('event-dates').textContent = event.dates[0].slice(0, 4) + '年' + activities.datesText(event);
+  for (const [name, description] of story.highlights) {
+    const row = document.createElement('div');
+    const title = document.createElement('dt');
+    const copy = document.createElement('dd');
+    title.textContent = name;
+    copy.textContent = description;
+    row.append(title, copy);
+    byId('event-highlights').append(row);
+  }
+
+  const cover = document.querySelector('.poster__bg');
+  cover.sizes = '(min-width:680px) 374px, (min-width:600px) 55vw, 100vw';
+  cover.addEventListener('error', () => {
+    cover.removeAttribute('srcset');
+    cover.src = './assets/v2/' + event.image;
+  }, { once:true });
+  cover.srcset = activities.image(event) + ' 480w, ' + activities.poster(event) + ' 1086w';
+  cover.src = activities.poster(event);
+  const scene = byId('event-scene');
+  scene.alt = story.photoAlt;
+  scene.src = './assets/v2/' + story.photo;
+  byId('poster').hidden = false;
+
+  const signup = byId('signup');
+  signup.closest('.bar').hidden = false;
+  if (event.status === '已结束') {
+    signup.textContent = '活动已结束';
+    signup.disabled = true;
+    return;
+  }
+
+  const key = 'pxid-demo.activity.signup.' + id;
   function showSignedUp() {
     signup.textContent = '已报名（演示）';
     signup.disabled = true;

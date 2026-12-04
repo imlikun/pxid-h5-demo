@@ -1,0 +1,98 @@
+:root{
+  --page-pad:clamp(18px,5.5vw,38px);
+  --bar-h:64px;
+  --poster-dark:#151816;
+  --poster-paper:#f7f6f0;
+  --poster-ink:#151715;
+  --poster-muted:#50564f;
+  --poster-rule:#dbddd3;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{
+  background:#e9eae6;color:var(--poster-ink);
+  font-family:'PXID Sans',-apple-system,BlinkMacSystemFont,'PingFang SC','HarmonyOS Sans SC',sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+a:focus-visible,button:focus-visible{outline:2px solid #2877bd;outline-offset:3px}
+.app{
+  width:min(420px,100%);margin:0 auto;background:var(--poster-paper);min-height:100vh;
+  padding-bottom:calc(var(--bar-h) + env(safe-area-inset-bottom,0px));
+}
+.poster-mast{
+  min-height:54px;padding:env(safe-area-inset-top,0px) var(--page-pad) 0 12px;
+  display:flex;align-items:center;justify-content:space-between;background:#121212;color:#fff;
+}
+.back{
+  width:44px;height:44px;display:grid;place-items:center;border-radius:50%;
+  color:inherit;
+}
+.back svg{width:22px;height:22px}
+.poster-mast__brand{display:flex;align-items:center;gap:9px;font-size:12px;letter-spacing:.045em}
+.poster-mast__brand img{width:48px;height:48px;object-fit:contain}
+
+.poster__lead{background:var(--poster-dark);color:#fbfaf4}
+.poster__visual{aspect-ratio:3/4;overflow:hidden;background:#252c27}
+.poster__bg{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 82%}
+.event-info{padding:27px var(--page-pad) 30px}
+.event-info__status{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:13px;letter-spacing:.04em;color:#d3dad2;
+}
+.event-info__status::before{content:'';width:6px;height:6px;border-radius:50%;background:#c95a4d}
+.event-info h1{
+  margin:8px 0;font-size:clamp(31px,8vw,46px);font-weight:700;
+  line-height:1.12;letter-spacing:-.035em;overflow-wrap:anywhere;text-wrap:balance;
+}
+.event-info__tagline{font-size:15px;line-height:1.55;color:#d3dad2}
+.event-info__facts{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+  margin-top:22px;padding-top:15px;border-top:1px solid #414843;
+}
+.event-info__facts dt{font-size:12px;color:#bac2ba}
+.event-info__facts dd{margin-top:5px;font-size:15px;line-height:1.4}
+
+.poster-copy{padding:28px var(--page-pad)}
+.poster-copy h2{font-size:23px;line-height:1.3;letter-spacing:-.02em}
+.poster-copy p{margin-top:11px;font-size:15px;color:var(--poster-muted);line-height:1.76}
+.poster-scene{padding:0 var(--page-pad);margin:0}
+.poster-scene img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#dddcd5}
+.poster-highlights dl{margin-top:13px;border-top:1px solid var(--poster-rule)}
+.poster-highlights dl>div{
+  display:grid;grid-template-columns:minmax(84px,.38fr) minmax(0,1fr);gap:18px;
+  align-items:baseline;padding:13px 0;border-bottom:1px solid var(--poster-rule);
+}
+.poster-highlights dt{font-size:15px;font-weight:700}
+.poster-highlights dd{font-size:14px;color:var(--poster-muted);line-height:1.65}
+.poster-prepare{background:#eceee5}
+.poster__all{
+  display:inline-flex;align-items:center;gap:10px;min-height:44px;margin-top:9px;
+  font-size:14px;font-weight:600;color:inherit;text-decoration-thickness:1px;text-underline-offset:4px;
+}
+.poster-empty{min-height:50vh}
+.poster-empty h1{font-size:23px}
+
+.bar{
+  position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0 auto;width:min(420px,100%);
+  height:calc(var(--bar-h) + env(safe-area-inset-bottom,0px));padding:10px var(--page-pad) calc(10px + env(safe-area-inset-bottom,0px));
+  background:#fff;border-top:1px solid #e4e5df;
+}
+.bar__btn{
+  display:block;width:100%;height:44px;border:0;border-radius:6px;background:var(--poster-dark);
+  color:#fff;font:600 16px/1.25 'PXID Sans',sans-serif;cursor:pointer;
+}
+.bar__btn:active{background:#303830}
+.bar__btn:disabled{background:#edece8;color:#545750;cursor:default}
+
+@media(max-width:599.98px){
+  .poster__visual{max-height:clamp(240px,calc(100vh - 340px),480px);max-height:clamp(240px,calc(100svh - 340px),480px)}
+  .event-info{padding-block:21px 25px}
+  .event-info__facts{margin-top:16px;padding-top:12px}
+}
+@media(min-width:600px){
+  .poster__lead{display:grid;grid-template-columns:55% minmax(0,1fr);align-items:center}
+  .event-info{padding:24px}
+  .event-info h1{font-size:37px}
+  .event-info__facts{grid-template-columns:1fr}
+  .poster-copy{padding-block:32px}
+}

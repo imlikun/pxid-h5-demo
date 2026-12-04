@@ -236,8 +236,8 @@ window.PXID_DATA = {
       "avatar": "./assets/v2/av-brand.png",
       "official": true,
       "images": [
-        "./assets/v2/n03.jpg",
-        "./assets/v2/g13.jpg"
+        "./assets/discover-hd/front-frame.webp",
+        "./assets/v2/post/post09.jpg"
       ],
       "text": "我们几个把出发前用得上的东西整理了一张清单：水、手套、备用车灯和简易工具。",
       "body": "这次约在山脚集合，大家互相看了灯和胎压再出发。开始的一段是平路，适合热身。",
@@ -257,8 +257,8 @@ window.PXID_DATA = {
       "avatar": "./assets/v2/av-brand.png",
       "official": true,
       "images": [
-        "./assets/v2/act1.jpg",
-        "./assets/v2/act2.jpg"
+        "./assets/v2/post/post07.jpg",
+        "./assets/v2/post/post13.jpg"
       ],
       "text": "发车前大家在集合点拍了一张合照，回来的时候又在老地方聊了半小时。",
       "body": "有同行的车友可以留言，说说你最喜欢哪段风景。",
@@ -278,8 +278,8 @@ window.PXID_DATA = {
       "avatar": "./assets/v2/p06.png",
       "official": false,
       "images": [
-        "./assets/v2/n04.jpg",
-        "./assets/v2/n05.jpg"
+        "./assets/discover-hd/first-ride.webp",
+        "./assets/v2/post/post24.jpg"
       ],
       "text": "出店以后没有直接回家，绕去熟悉的路边拍了一张。下周想把附近的河边路线骑完。",
       "body": "拍照的时候天已经快黑了，开灯后反倒更喜欢这个角度。",
@@ -299,8 +299,8 @@ window.PXID_DATA = {
       "avatar": "./assets/v2/p07.png",
       "official": false,
       "images": [
-        "./assets/v2/g6.jpg",
-        "./assets/v2/g7.jpg"
+        "./assets/discover-hd/bike-detail.webp",
+        "./assets/discover-hd/custom-ride.webp"
       ],
       "text": "把码表往车把中间挪一点，灯架重新理了角度，车头终于清爽了。",
       "body": "固定之后先在平路上试了一圈，确认转弯时线不会被拉到。",
@@ -320,8 +320,8 @@ window.PXID_DATA = {
       "avatar": "./assets/v2/p08.png",
       "official": false,
       "images": [
-        "./assets/v2/grid3.jpg",
-        "./assets/v2/grid5.jpg"
+        "./assets/discover-hd/bike-detail.webp",
+        "./assets/v2/post/post06.jpg"
       ],
       "text": "第一次跑林道，找了两位有经验的车友带。去程慢慢走，遇到碎石多的地方就下来推，观景台休息后原路返回。",
       "body": "下次想试试更长一点的路线，有同样在练的车友可以约。",
@@ -541,6 +541,10 @@ window.PXID_DATA = {
     ]
   },
   "imageSizes": {
+    "./assets/discover-hd/front-frame.webp": [900, 900],
+    "./assets/discover-hd/first-ride.webp": [900, 900],
+    "./assets/discover-hd/bike-detail.webp": [900, 900],
+    "./assets/discover-hd/custom-ride.webp": [900, 900],
     "./assets/v2/grid1.jpg": [
       244,
       244

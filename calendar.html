@@ -167,7 +167,7 @@ body{
 
 <div id="evmask" aria-hidden="true"></div>
 <div id="evsheet" inert></div>
-<script src="./demo/activities.js?v=1"></script>
+<script src="./demo/activities.js?v=2"></script>
 <script>
 (() => {
   const activities = window.PXIDActivities;
@@ -241,7 +241,7 @@ body{
     sheet.innerHTML = '<h3>' + activities.dateText(day) + ' · ' + matches.length + ' 个活动</h3>'
       + matches.map(activity => `
         <a class="ev" href="${activities.href(activity.id)}">
-          <img src="${activities.image(activity)}" alt="">
+          <img src="${activities.image(activity)}" alt="" loading="lazy" decoding="async">
           <div><div class="ev__t">${activity.name}</div><div class="ev__s">${activity.venue} · ${status(activity)}</div></div>
         </a>`).join('');
     mask.classList.add('on');
