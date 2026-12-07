@@ -561,6 +561,31 @@ body.has-app-navigation .content-frame {
 .profile-account-sections .settings-panel { margin:0; padding:6px 0 14px; background:transparent; }
 .settings-panel .item-list, .settings-panel .item-row:last-child { border:0; }
 .settings-panel .item-list > li + li { border-top:1px solid var(--pxid-color-line); }
+.app-settings__group {
+  border:1px solid var(--pxid-color-line); border-radius:var(--pxid-radius-control);
+  overflow:hidden; background:var(--pxid-color-surface);
+}
+.app-settings__group > * + * { border-top:1px solid var(--pxid-color-line); }
+.app-settings__group :is(.settings-disclosure > summary,.app-settings__row) { min-height:51px; padding-inline:14px; }
+.app-settings__row {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  color:var(--pxid-color-ink); font-size:var(--pxid-font-size-button);
+}
+.app-settings__row :is(small,svg) { flex:none; color:var(--pxid-color-action); }
+.app-settings__row small { font-size:var(--pxid-font-size-meta); }
+.app-settings__row svg { width:16px; height:16px; }
+.app-settings__row:focus-visible { outline:2px solid var(--pxid-color-link); outline-offset:-2px; }
+.app-settings__choices {
+  display:grid; min-width:0; margin:0; padding:0; border:0;
+}
+.app-settings__choices label {
+  display:flex; justify-content:space-between; align-items:center; gap:12px;
+  min-height:42px; padding:5px 0; cursor:pointer; font-size:var(--pxid-font-size-caption);
+}
+.app-settings__choices label + label { border-top:1px solid var(--pxid-color-line); }
+.app-settings__choices input { flex:none; width:19px; height:19px; margin:0; accent-color:var(--pxid-color-link); }
+.app-settings__account { display:grid; gap:10px; }
+.app-settings__account p { font-size:var(--pxid-font-size-caption); }
 @media (prefers-reduced-motion:no-preference) {
   .settings-disclosure > summary > svg { transition:transform 150ms ease; }
   .settings-disclosure[open] > .settings-panel { animation:settings-panel-enter 150ms ease-out both; }

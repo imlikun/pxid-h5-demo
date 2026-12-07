@@ -99,7 +99,14 @@
       width: 22px; height: 22px; stroke-width: 1.7;
     }
     .profile-shortcuts .tool .tool-glyph { background: transparent; }
-    #device[data-page="service"] .tool .tool-glyph { background-color: var(--pxid-color-panel); color: var(--pxid-color-ink); }
+    #device[data-page="service"] .tool-grid {
+      width:100%; margin-inline:0; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px;
+    }
+    #device[data-page="service"] .tool { min-width:0; }
+    #device[data-page="service"] .tool .tool-glyph {
+      width:48px; height:48px; background-color:var(--pxid-color-panel); color:var(--pxid-color-ink);
+    }
+    #device[data-page="service"] .tool-glyph .icon { width:27px; height:27px; }
     #device[data-page="profile"] .tool .tool-glyph { background-color: transparent; }
     #device:is([data-page="service"],[data-page="profile"]) .row:hover { background-color: var(--pxid-color-surface); }
     #device:is([data-page="service"],[data-page="profile"]) .row .chevron { color: var(--pxid-color-action); }
@@ -157,7 +164,6 @@
       filter: brightness(1.22) contrast(.86) drop-shadow(0 0 1px rgba(205,217,225,.42));
     }
     :host-context(html[data-theme="dark"]) .profile-care-photo {
-      filter: brightness(.76) saturate(.86);
       mask-image: linear-gradient(90deg, transparent, #000 29%);
     }
     :host-context(html[data-theme="dark"]) .profile-shortcuts .tool-glyph { color:var(--pxid-color-ink); }
@@ -474,7 +480,7 @@
   }
 
   function isBrowsing() {
-    return tabs.modelMode?.() === 'browse';
+    return (tabs.modelMode?.() ?? tabs.startupMode?.()) === 'browse';
   }
 
   function updateModelMode(shadow) {
@@ -617,6 +623,7 @@
     frame.innerHTML = `<div class="device" id="device" data-page="${view}">
       <div class="screen" id="screen">${markup}</div>
     </div>`;
+    syncThemeImages(frame);
     if (view === 'models') frame.querySelector('[data-action="hero-video"]')?.remove();
     shadow.append(style, frame);
     if (view === 'detail') {
@@ -638,6 +645,8 @@
       toggle.setAttribute('role','switch');
       toggle.setAttribute('aria-label','夜间模式');
       updateThemeControl(toggle);
+      shadow.querySelector('.profile-tools .head-actions').insertAdjacentHTML('beforeend',`
+        <button type="button" class="icon-button" aria-label="设置" title="设置" data-go="settings">${icon('gear','icon')}</button>`);
       const carImage = shadow.querySelector('.profile-car img');
       carImage.dataset.placeholderSrc = carImage.getAttribute('src');
       carImage.dataset.placeholderAlt = carImage.alt;
@@ -659,6 +668,16 @@
     toggle.setAttribute('aria-checked',String(dark));
     toggle.title = dark ? '切换到日间模式' : '切换到夜间模式';
     toggle.innerHTML = icon(dark ? 'sun' : 'moon','icon');
+  }
+
+  function syncThemeImages(screen) {
+    if (!screen) return;
+    const dark = theme.isDark();
+    for (const image of screen.querySelectorAll('img[data-dark-src]')) {
+      image.dataset.lightSrc ??= image.getAttribute('src');
+      const source = dark ? image.dataset.darkSrc : image.dataset.lightSrc;
+      if (image.getAttribute('src') !== source) image.setAttribute('src',source);
+    }
   }
 
   function toggleTheme() {
@@ -919,7 +938,9 @@
     transition.finished.then(cleanup,cleanup);
   });
   window.addEventListener('pxid-themechange', () => {
-    updateThemeControl(page.firstElementChild?.shadowRoot?.querySelector('[data-action="theme"]'));
+    const shadow = page.firstElementChild?.shadowRoot;
+    updateThemeControl(shadow?.querySelector('[data-action="theme"]'));
+    syncThemeImages(shadow);
   });
   window.addEventListener('pxid-startup-mode', () => {
     if (route === 'models') updateModelMode(page.firstElementChild?.shadowRoot);

@@ -37,6 +37,10 @@
     'account-security':'账号与安全',about:'关于品向智行',
   };
   const profileSettings = [['关于品向智行','#profile/about'],['联系与帮助','#service/help']];
+  const messagePreferencesKey = 'pxid-h5-message-preferences';
+  const messageGroups = {vehicle:'vehicle',booking:'service',feedback:'service',repair:'service',activity:'activity'};
+  const messageLabels = {vehicle:'车辆提醒',service:'服务进度',activity:'活动消息'};
+  const privacyPolicy = 'https://www.pxidiot.com/Listing_compliance_files/pxidiot_toc_app_%E9%9A%90%E7%A7%81%E6%94%BF%E7%AD%96.html';
   const planDate = new Intl.DateTimeFormat('zh-CN',{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'});
   const benefitDate = new Intl.DateTimeFormat('zh-CN',{month:'long',day:'numeric',timeZone:'UTC'});
 
@@ -460,8 +464,110 @@
     });
   }
 
+  function readMessagePreferences() {
+    try { return JSON.parse(localStorage.getItem(messagePreferencesKey)) || {}; }
+    catch { return {}; }
+  }
+
+  function openSettings(page, heading, icon) {
+    const tabs = window.PXIDAppTabs;
+    const theme = window.PXIDTheme;
+    const version = document.querySelector('meta[name="pxid-app-version"]')?.content || '';
+    const mode = tabs.startupMode() === 'browse' ? 'browse' : 'full';
+    const themeMode = theme.isDark() ? 'dark' : 'light';
+    const modeLabels = {full:'完整模式',browse:'仅浏览'};
+    const themeLabels = {light:'明亮模式',dark:'夜间模式'};
+    const preferences = readMessagePreferences();
+    const disclosure = (id,title,content,value = '') => `<details class="settings-disclosure" name="app-preferences" data-setting="${id}">
+      <summary><span>${title}</span>${value ? `<small data-setting-value>${value}</small>` : ''}${icon('down')}</summary>
+      <div class="settings-panel">${content}</div>
+    </details>`;
+    const choices = (name,title,labels,selected) => `<fieldset class="app-settings__choices" aria-label="${title}">
+      ${Object.entries(labels).map(([id,label])=>`<label><span>${label}</span>
+        <input type="radio" name="${name}" value="${id}"${id===selected?' checked':''}></label>`).join('')}
+    </fieldset>`;
+    const valueRow = (title,value) => `<div class="app-settings__row"><span>${title}</span><small>${value}</small></div>`;
+    const root = outer(page,'设置','#profile',heading,`
+      <section class="app-settings__group" aria-label="账号和隐私">
+        ${disclosure('account','账号与安全','<div class="app-settings__account" data-settings-account></div>')}
+        <a class="app-settings__row" href="${privacyPolicy}"><span>隐私政策</span>${icon('next')}</a>
+      </section>
+      <section class="app-settings__group" aria-label="应用信息和消息">
+        ${disclosure('version','版本检查',`<p data-version-status role="status">当前 H5 体验版 ${escape(version)}</p>
+          <button type="button" class="action" data-version-check>检查更新</button>`)}
+        ${disclosure('about','关于 App',`<strong>品向智行</strong><p>H5 体验版 ${escape(version)}</p>
+          ${links([['联系与帮助','#service/help']])}`)}
+        ${disclosure('messages','消息推送',`<p>选择在站内「消息通知」中显示的类别。</p>
+          <fieldset class="app-settings__choices" aria-label="站内消息类别">
+            ${Object.entries(messageLabels).map(([id,label])=>`<label><span>${label}</span>
+              <input type="checkbox" name="message" value="${id}"${preferences[id]!==false?' checked':''}></label>`).join('')}
+          </fieldset><p class="member-state" data-message-status role="status"></p>`)}
+      </section>
+      <section class="app-settings__group" aria-label="显示和主题">
+        ${disclosure('display','显示模式',choices('display','显示模式',modeLabels,mode),modeLabels[mode])}
+        ${valueRow('语言设置','简体中文')}
+        ${disclosure('theme','主题设置',choices('theme','主题设置',themeLabels,themeMode),themeLabels[themeMode])}
+        ${valueRow('界面样式','新版')}
+      </section>`);
+    root.classList.add('app-settings');
+
+    const account = root.querySelector('[data-settings-account]');
+    root.querySelector('[data-setting=account]').addEventListener('toggle',event=>{
+      if (!event.currentTarget.open || account.firstChild) return;
+      loadMember(account,data=>{
+        account.innerHTML = (data.account ? `<p>当前账号 ${escape(data.account)}</p>
+          ${action('个人资料与账号','#profile/account')}` + logoutForm() : action('登录 / 注册','#profile/login',true)) +
+          links([['账号问题咨询','#service/customer-service']]);
+        if (data.account) bindLogout(account);
+      });
+    });
+
+    const versionButton = root.querySelector('[data-version-check]');
+    const versionStatus = root.querySelector('[data-version-status]');
+    versionButton.addEventListener('click',async ()=>{
+      versionButton.disabled = true;
+      versionStatus.textContent = '正在检查版本…';
+      try {
+        const response = await fetch(new URL('./index.html',location.href),{cache:'no-store'});
+        if (!response.ok) throw new Error('version request failed');
+        const latest = new DOMParser().parseFromString(await response.text(),'text/html')
+          .querySelector('meta[name="pxid-app-version"]')?.content;
+        if (!latest) throw new Error('version marker missing');
+        versionStatus.textContent = version === latest ? '当前已是最新 H5 体验版 ' + version : '发现新版 ' + latest + '，重新打开 App 即可更新。';
+      } catch {
+        versionStatus.textContent = '暂时无法检查版本，请重试';
+      } finally { versionButton.disabled = false; }
+    });
+    root.querySelector('[data-setting=version]').addEventListener('toggle',event=>{
+      if (event.currentTarget.open) versionButton.click();
+    });
+
+    const settingValue = key => root.querySelector('[data-setting="' + key + '"] [data-setting-value]');
+    root.addEventListener('change',event=>{
+      const input = event.target;
+      if (input.name === 'display') {
+        tabs.setStartupMode(input.value);
+        settingValue('display').textContent = modeLabels[input.value];
+      }
+      if (input.name === 'theme') {
+        if ((input.value === 'dark') !== theme.isDark()) theme.toggle();
+        settingValue('theme').textContent = themeLabels[input.value];
+      }
+      if (input.name === 'message') {
+        const status = root.querySelector('[data-message-status]');
+        try {
+          localStorage.setItem(messagePreferencesKey,JSON.stringify({...readMessagePreferences(),[input.value]:input.checked}));
+          status.textContent = '';
+        } catch {
+          input.checked = !input.checked;
+          status.textContent = '暂时无法保存消息设置';
+        }
+      }
+    });
+  }
+
   function openPersonal(page, key, id, back, heading, icon) {
-    const accountSection = key === 'account' && id === 'edit' ? 'edit' : key === 'account-security' ? 'security' : key === 'settings' ? 'settings' : '';
+    const accountSection = key === 'account' && id === 'edit' ? 'edit' : key === 'account-security' ? 'security' : '';
     const title = key === 'messages' && id ? '消息详情' : personalTitles[key];
     const previous = key === 'messages' && id ? '#profile/messages' : back;
     const root = outer(page,title,previous,heading,'');
@@ -495,7 +601,9 @@
           else root.innerHTML = '<p>找不到这条消息</p>' + action('返回消息通知','#profile/messages',true);
           return;
         }
-        root.innerHTML = records.length ? links(records.slice(0,16).map(record=>[
+        const preferences = readMessagePreferences();
+        const visible = records.filter(record=>preferences[messageGroups[record.kind]] !== false);
+        root.innerHTML = visible.length ? links(visible.slice(0,16).map(record=>[
           escape(text(record)),recordAddress(record),
         ])) : '<p>暂无服务消息</p>';
         return;
@@ -1282,6 +1390,7 @@
     if (key === 'address') return openAddress(page,heading);
     if (key === 'favorites') return openFavorites(page,heading);
     if (key === 'ride') return openRide(page,id,back,heading);
+    if (key === 'settings') return openSettings(page,heading,icon);
     if (Object.hasOwn(personalTitles,key)) return openPersonal(page,key,id,back,heading,icon);
     if (key === 'care') {
       const step = id === 'renew' || id === 'result' ? id : '';
