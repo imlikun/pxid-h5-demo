@@ -376,12 +376,23 @@ body{
 
 
 <script src="./demo/products.js?v=2"></script>
+<script src="./demo/product-fit.js?v=1"></script>
 <script>/* 商品详情：按 id 渲染多图、卖点、介绍、参数、相关推荐 */
 (function(){
   var id = new URLSearchParams(location.search).get('id');
+  var fit = window.PXIDProductFit?.forPage(id);
+  if (fit) id = fit.id;
   var P = window.PRODUCTS || {};
   var p = Object.hasOwn(P, id) ? P[id] : P['model-p6'];
   if (!p) return;
+  if (fit) {
+    p = {
+      ...p,
+      name: fit.name || p.name,
+      images: [fit.cover],
+      specs: fit.model ? p.specs.map(function(row){ return row[0] === '适配' ? [row[0], fit.model] : row; }) : p.specs
+    };
+  }
 
   var ICON = {
     tire:   '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>',
@@ -463,23 +474,25 @@ body{
     track.appendChild(picture);
     image.src = src;
   });
-  dots.innerHTML = p.images.map(function(_, i){
-    return '<span class="hero__dot' + (i === 0 ? ' hero__dot--on' : '') + '"></span>';
-  }).join('');
-  var dotEls = [].slice.call(dots.children);
-  var ticking = false;
-  track.addEventListener('scroll', function(){
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(function(){
-      var i = Math.round(track.scrollLeft / track.clientWidth);
-      dotEls.forEach(function(d, k){
-        d.classList.toggle('hero__dot--on', k === i);
-        d.setAttribute('aria-current', String(k === i));
+  if (p.images.length > 1) {
+    dots.innerHTML = p.images.map(function(_, i){
+      return '<span class="hero__dot' + (i === 0 ? ' hero__dot--on' : '') + '"></span>';
+    }).join('');
+    var dotEls = [].slice.call(dots.children);
+    var ticking = false;
+    track.addEventListener('scroll', function(){
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(function(){
+        var i = Math.round(track.scrollLeft / track.clientWidth);
+        dotEls.forEach(function(d, k){
+          d.classList.toggle('hero__dot--on', k === i);
+          d.setAttribute('aria-current', String(k === i));
+        });
+        ticking = false;
       });
-      ticking = false;
-    });
-  }, { passive: true });
+    }, { passive: true });
+  }
 
   // ---- 标题 / 价格 / 标签 ----
   document.getElementById('pName').textContent = p.name;
@@ -491,7 +504,9 @@ body{
   // ---- 品牌块 ----
   document.getElementById('brandTitle').textContent = p.name;
   document.getElementById('brandDesc').textContent = p.intro[0];
-  document.getElementById('brandImg').src = p.images[1] || p.images[0];
+  var brandImg = document.getElementById('brandImg');
+  if (fit) brandImg.hidden = true;
+  else brandImg.src = p.images[1] || p.images[0];
 
   // ---- 卖点 ----
   document.getElementById('feats').innerHTML = p.highlights.map(function(h){
@@ -502,7 +517,9 @@ body{
   document.getElementById('intro').innerHTML = p.intro.map(function(t){
     return '<p>' + t + '</p>';
   }).join('');
-  document.getElementById('descImg').src = p.images[2] || p.images[0];
+  var descImg = document.getElementById('descImg');
+  if (fit) descImg.hidden = true;
+  else descImg.src = p.images[2] || p.images[0];
   document.getElementById('specs').innerHTML = p.specs.map(function(r){
     return '<tr><th scope="row">' + r[0] + '</th><td>' + r[1] + '</td></tr>';
   }).join('');
@@ -519,12 +536,13 @@ body{
   }
 
   // ---- 相关推荐 ----
-  document.getElementById('relgrid').innerHTML = p.related.map(function(rid){
-    var r = P[rid];
+  var related = fit ? window.PXIDProductFit.forShelf(fit.shelf).filter(function(variant){ return variant.slug !== fit.slug; }) : p.related.map(function(rid){ return { id: rid }; });
+  document.getElementById('relgrid').innerHTML = related.map(function(variant){
+    var r = P[variant.id];
     if (!r) return '';
-    return '<a class="prod" href="./shop-detail.html?id=' + rid + '">'
-      + '<div class="prod__pic"><img src="' + r.images[0] + '" alt=""></div>'
-      + '<div class="prod__name">' + r.name + '</div>'
+    return '<a class="prod" href="./shop-detail.html?id=' + (variant.slug || variant.id) + '">'
+      + '<div class="prod__pic"><img src="' + (variant.cover || r.images[0]) + '" alt=""></div>'
+      + '<div class="prod__name">' + (variant.name || r.name) + '</div>'
       + '<div class="prod__price">¥ ' + r.price.toLocaleString('en-US') + '</div></a>';
   }).join('');
 
@@ -580,6 +598,6 @@ body{
 <script src="./demo/cart.js?v=2"></script>
 <script src="./demo/fullscreen.js?v=2" defer></script>
 <script src="./demo/commerce.js?v=5" defer></script>
-<script src="./demo/app.js?v=28" defer></script>
+<script src="./demo/app.js?v=29" defer></script>
 </body>
 </html>

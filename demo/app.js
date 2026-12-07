@@ -2106,11 +2106,11 @@ window.PXID_DATA = {
     id, name, price, photo, category, keywords, order,
   }));
   const products = new Map(catalog.map(item => [item.id, item]));
-  // Shared parts appear only for the models named in their product specifications.
+  // Model shelves include listed model parts and compatible general accessories.
   const modelAccessories = {
     'p6-parts': { model:'Mantis P6', ids:['front-wheel','rear-shock','display','long-seat','ride-light','hub-motor','battery','fat-tire'] },
-    'p4-parts': { model:'Mantis P4', ids:['display'] },
-    'p5-parts': { model:'Mantis P5', ids:['long-seat'] },
+    'p4-parts': { model:'Mantis P4', ids:['display','city-stand'] },
+    'p5-parts': { model:'Mantis P5', ids:['long-seat','bottle'] },
   };
   const categoryMap = {
     all:'全部商品', 'p6-fat':'P6 胖胎', 'p6-city':'城市通勤', accessories:'配件耗材',
@@ -2144,18 +2144,22 @@ window.PXID_DATA = {
     ? curated[key].map(id => products.get(id)).filter(Boolean)
     : catalog.filter(item => item.category === key);
 
-  function renderCard(template, product, withPrice, shelf) {
+  function renderCard(template, product, withPrice, shelfKey) {
     const card = template.cloneNode(true);
-    one('img', card).src = image(product.photo);
+    const shelf = modelAccessories[shelfKey];
+    const variant = window.PXIDProductFit?.forShelf(shelfKey).find(candidate => candidate.id === product.id);
+    const title = variant?.name || product.name;
+    const target = productURL(variant?.slug || product.id);
+    one('img', card).src = variant?.cover || image(product.photo);
     const name = one('.prod__name', card);
-    name.textContent = product.name;
-    const fit = shelf && !product.name.startsWith(shelf.model + ' ') ? '适配 ' + shelf.model : '';
+    name.textContent = title;
+    const fit = shelf && !variant && !title.startsWith(shelf.model + ' ') ? '适配 ' + shelf.model : '';
     if (fit) name.after(element('div', 'prod__fit', fit));
     if (withPrice) one('.prod__price', card).textContent = price(product.price);
-    if (card.matches('a')) card.href = productURL(product.id);
+    if (card.matches('a')) card.href = target;
     else {
-      card.setAttribute('aria-label', fit ? product.name + '，' + fit : product.name);
-      activate(card, () => go(productURL(product.id)));
+      card.setAttribute('aria-label', fit ? title + '，' + fit : title);
+      activate(card, () => go(target));
     }
     return card;
   }
@@ -2281,7 +2285,7 @@ window.PXID_DATA = {
       all('[data-featured-products]').forEach(grid => {
         const key = grid.dataset.featuredProducts;
         grid.replaceChildren(...relevant(key).slice(0, 4)
-          .map(product => renderCard(card, product, true, modelAccessories[key])));
+          .map(product => renderCard(card, product, true, key)));
       });
     }
   }
@@ -2353,7 +2357,7 @@ window.PXID_DATA = {
       const sortText = sortButtons[3].firstChild;
       sortText.textContent = sort === 'asc' ? '价格 ↑ ' : sort === 'desc' ? '价格 ↓ ' : '价格 ';
       label.textContent = term || (category === 'all' ? '搜索商品' : categoryMap[category]);
-      const cards = items.map(product => renderCard(sample, product, true, modelAccessories[category]));
+      const cards = items.map(product => renderCard(sample, product, true, category));
       grid.replaceChildren(...(cards.length ? cards : [element('p','demo-empty','没有找到相关商品')]));
     }
 
@@ -2597,8 +2601,11 @@ window.PXID_DATA = {
   }
 
   function detail() {
-    const item = products.get(params.get('id')) || products.get('model-p6');
-    bindBack(listURL(item.category));
+    const id = params.get('id');
+    const variant = window.PXIDProductFit?.forPage(id);
+    const product = products.get(variant?.id || id) || products.get('model-p6');
+    const item = variant?.name ? { ...product, name:variant.name } : product;
+    bindBack(listURL(variant?.shelf || item.category));
     activate('.nav__search', () => go('search.html'));
     const track = one('#heroTrack');
     const productImages = all('img', track);
@@ -2640,7 +2647,7 @@ window.PXID_DATA = {
 
     activate(rows[1], chooseCount);
     const [shareButton, service, favorite] = all('.bar__icon');
-    shareButton.onclick = () => share(productURL(item.id), item.name);
+    shareButton.onclick = () => share(productURL(variant?.slug || item.id), item.name);
     service.onclick = serviceDialog;
     let wasFavorite = false;
     try { wasFavorite = JSON.parse(localStorage.getItem('pxid_fav') || '[]').includes(item.id); } catch {}
@@ -2655,14 +2662,14 @@ window.PXID_DATA = {
     favorite.onclick = async () => {
       favorite.disabled = true;
       try {
-        savedProduct = await window.PXIDMember.favorite('product',item.id,!savedProduct,item.name);
+        savedProduct = await window.PXIDMember.favorite('product',item.id,!savedProduct,product.name);
         paintFavorite();
       } catch { toast('收藏未保存，请重试'); }
       finally { favorite.disabled = false; }
     };
     paintFavorite();
     favorite.disabled = true;
-    loadFavorite('product',item.id,item.name,savedProduct,()=>write('saved-product.' + item.id,false))
+    loadFavorite('product',item.id,product.name,savedProduct,()=>write('saved-product.' + item.id,false))
       .then(saved=>{ savedProduct = saved; paintFavorite(); }).catch(()=>{}).finally(()=>{ favorite.disabled = false; });
     const addToCart = one('.bar__btn--cart');
     let pendingAdd;
