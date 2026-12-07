@@ -9,6 +9,13 @@
 .vehicle-headline__actions a { display: grid; width: 44px; height: 44px; place-items: center; border-radius: var(--pxid-radius-control); }
 .vehicle-connection { display: flex; align-items: center; gap: 7px; margin-top: 3px; color: var(--pxid-color-action); font-size: 13px; }
 .vehicle-connection::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #779166; }
+.vehicle-gift-entry {
+  display:inline-flex; align-items:center; gap:4px; max-width:100%; min-height:44px; margin-top:4px; padding:0 6px 0 3px;
+  border:0; border-radius:var(--pxid-radius-control); color:var(--pxid-color-ink); background:var(--pxid-color-panel);
+  font:inherit; font-size:var(--pxid-font-size-meta); font-weight:var(--pxid-font-weight-semibold); cursor:pointer;
+}
+.vehicle-gift-entry img { flex:none; width:26px; height:26px; object-fit:contain; }
+.vehicle-gift-entry svg { flex:none; width:12px; height:12px; }
 
 .vehicle-stage {
   position: relative; display: grid; place-items: center; height: clamp(165px, 55vw, 226px);
@@ -21,27 +28,18 @@
 .vehicle-stage .vehicle-model-slot[data-model-ready="true"] { pointer-events: auto; }
 .vehicle-stage > .vehicle-settings-link {
   position:absolute; z-index:2; inset:8px 8px auto auto; display:grid; place-items:center; width:44px; height:44px;
-  color:var(--pxid-color-ink); background:var(--pxid-color-surface); border:1px solid var(--pxid-color-line);
-  border-radius:var(--pxid-radius-control);
+  color:var(--pxid-color-ink); border-radius:50%;
 }
-.vehicle-settings-link svg { width:21px; height:21px; }
+.vehicle-settings-link svg {
+  display:block; width:34px; height:34px; padding:6px; border:1px solid var(--pxid-color-line);
+  border-radius:50%; background:var(--pxid-color-surface);
+}
 .vehicle-model-host { position: absolute; inset: 0; }
 .vehicle-model-host canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-.vehicle-model-controls, .vehicle-model-hint { display: none; }
-.vehicle-model-slot[data-model-ready="true"] .vehicle-model-controls {
-  position: absolute; inset: auto 7px 7px auto; display: flex; border: 1px solid var(--pxid-color-line);
-  border-radius: 5px; background: var(--pxid-color-surface); color: var(--pxid-color-ink);
-}
+.vehicle-model-hint { display: none; }
 .vehicle-model-slot[data-model-ready="true"] .vehicle-model-hint {
   display: block; position: absolute; bottom: 11px; left: 10px; color: #343c43; font-size: 10px;
 }
-.vehicle-model-controls button {
-  min-width: 34px; min-height: 34px; padding: 0 7px; border: 0;
-  background: transparent; color: inherit; font-size: 14px; cursor: pointer;
-}
-.vehicle-model-controls button + button { border-inline-start: 1px solid var(--pxid-color-line); }
-.vehicle-model-controls button:last-child { font-size: 11px; }
-
 .vehicle-panel {
   margin-top: 10px; padding: 14px 12px 0; border: 1px solid var(--pxid-color-line);
   border-radius: var(--pxid-radius-control);

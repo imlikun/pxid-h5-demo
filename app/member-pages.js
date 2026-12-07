@@ -109,7 +109,7 @@
     });
   }
 
-  function openWelcomeGift(root, icon, {canClaim = true, onBind, onDismiss} = {}) {
+  function openWelcomeGift(root, icon, {canClaim = true, onBind, onDismiss, entry} = {}) {
     const currentYear = Number(new Intl.DateTimeFormat('en',{year:'numeric',timeZone:'Asia/Shanghai'}).format(Date.now()));
     const years = Array.from({length:currentYear - 1899}, (_, index)=>currentYear - index);
     const dialog = document.createElement('dialog');
@@ -183,7 +183,7 @@
 
     dialog.addEventListener('close',()=>{
       dialog.remove();
-      if (claimed) root.querySelector('[data-gift-open]')?.remove();
+      if (claimed) entry?.remove();
     });
     dialog.addEventListener('cancel',event=>{ event.preventDefault(); close(); });
     dialog.addEventListener('click',event=>{ if (event.target === dialog) close(); });
@@ -198,6 +198,24 @@
     root.append(dialog);
     dialog.showModal();
     steps.querySelector('h2').focus({preventScroll:true});
+  }
+
+  function giftShortcut(root, icon, options) {
+    const entry = document.createElement('button');
+    entry.type = 'button';
+    entry.dataset.giftOpen = '';
+    entry.innerHTML = `<img src="${welcomeGiftImage}" alt="" width="26" height="26"><span>绑车欢迎礼</span>${icon('next')}`;
+    entry.onclick = () => openWelcomeGift(root,icon,{...options,entry});
+    return entry;
+  }
+
+  async function mountModelGift(root, actions, icon, onBind) {
+    const data = await api.read().catch(()=>null);
+    const gift = data?.welcomeGift;
+    if (!actions.isConnected || !gift || gift.claimed) return;
+    const entry = giftShortcut(root,icon,{canClaim:gift.canClaim,onBind});
+    entry.className = 'model-gift-entry';
+    actions.prepend(entry);
   }
 
   async function compressImage(file) {
@@ -758,8 +776,9 @@
           <span><strong>绑车欢迎礼</strong><small>${gift.canClaim ? '领取首次绑车奖励' : '首次绑车成功后可领取'}</small></span>${icon('next')}</button>` : ''}`;
       const field = root.querySelector('[name=vin]');
       const scan = root.querySelector('[data-demo-vin]');
-      root.querySelector('[data-gift-open]')?.addEventListener('click',()=>openWelcomeGift(root,icon,{
-        canClaim:gift.canClaim, onBind:()=>scan.focus(),
+      const giftEntry = root.querySelector('[data-gift-open]');
+      giftEntry?.addEventListener('click',()=>openWelcomeGift(root,icon,{
+        canClaim:gift.canClaim, onBind:()=>scan.focus(), entry:giftEntry,
       }));
       scan.onclick = () => {
         field.value = demoVehicleId(model);
@@ -824,6 +843,14 @@
     ])) : '<p>当前没有已绑定车辆。</p>') + action('添加车辆','#profile/bind',true);
   }
 
+  function mountBoundDashboard(root, car, icon, gift) {
+    window.PXIDVehicleDashboard.mount(root,{ model:car.model, car, icon });
+    if (!gift?.canClaim) return;
+    const entry = giftShortcut(root,icon);
+    entry.className = 'vehicle-gift-entry';
+    root.querySelector('.vehicle-connection').after(entry);
+  }
+
   function openVehicles(page, id, heading, icon, key) {
     const vehicleUI = window.PXIDVehicleDashboard;
     const title = id && vehicleUI.titleOf(key);
@@ -839,7 +866,7 @@
           return;
         }
         if (title) vehicleUI.mountAuxiliary(root,key,car.model,car,icon);
-        else vehicleUI.mount(root,{ model:car.model, car, icon });
+        else mountBoundDashboard(root,car,icon,data.welcomeGift);
         return;
       }
       root.innerHTML = vehicleList(vehicles);
@@ -893,7 +920,7 @@
     loadMember(root,data => {
       const car = data.account && data.records.find(record => record.kind === 'vehicle');
       onVehicle(car?.id || '');
-      if (car) window.PXIDVehicleDashboard.mount(root,{ model:car.model, car, icon });
+      if (car) mountBoundDashboard(root,car,icon,data.welcomeGift);
     });
   }
 
@@ -1228,6 +1255,6 @@
     has: key => Object.hasOwn(staticPages,key) || Object.hasOwn(labels,key) || Object.hasOwn(personalTitles,key) || Object.hasOwn(renewalPages,key) ||
       ['login','bind','bind-confirm','activity-scan','vehicles','address','favorites','ride','care','rescue','position','inspect',
         'booking','trial','feedback','repair','nearby-stores','store'].includes(key),
-    mount, mountOwnerTab,
+    mount, mountOwnerTab, mountModelGift,
   };
 })();

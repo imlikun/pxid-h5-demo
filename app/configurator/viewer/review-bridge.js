@@ -110,7 +110,7 @@ function attachModel() {
     session = {model,host};
   }
   slot.prepend(session.host);
-  slot.querySelector('[data-model-reset]').addEventListener('click',()=>session?.viewer?.overview());
+  slot.querySelector('[data-model-reset]')?.addEventListener('click',()=>session?.viewer?.overview());
   for (const button of slot.querySelectorAll('[data-model-zoom]')) {
     button.addEventListener('click',()=>zoomModel(button.dataset.modelZoom==='in'? .80 : 1.25));
   }

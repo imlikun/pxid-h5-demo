@@ -100,16 +100,11 @@
     const viewer = modeled.has(model) ? `
       <div class="vehicle-model-slot" data-vehicle-model="${model}" data-model-kind="owner" data-model-options="{}">
         <span class="vehicle-model-hint">拖动旋转 · 双指缩放</span>
-        <div class="vehicle-model-controls" role="group" aria-label="模型视图">
-          <button type="button" data-model-zoom="out" aria-label="缩小模型">−</button>
-          <button type="button" data-model-zoom="in" aria-label="放大模型">+</button>
-          <button type="button" data-model-reset aria-label="重置视角">重置</button>
-        </div>
       </div>` : '';
     return `<div class="vehicle-stage">
       <img src="${cutout(model) || photo(model)}" alt="${escape(name)} 整车" decoding="async"${cutout(model) ? ' data-cutout' : ''}>
       ${viewer}
-      <a class="vehicle-settings-link" href="${settings}" aria-label="车辆设置" title="车辆设置">${icon('settings')}</a>
+      <a class="vehicle-settings-link" href="${settings}" aria-label="车辆设置" title="车辆设置">${icon('gear')}</a>
     </div>`;
   }
 
@@ -279,7 +274,7 @@
     syncSlider();
 
     if (modeled.has(model)) {
-      import('./configurator/viewer/review-bridge.js?v=4').catch(() => {
+      import('./configurator/viewer/review-bridge.js?v=5').catch(() => {
         // The catalog photo remains visible when the 3D viewer is unavailable.
       });
     }

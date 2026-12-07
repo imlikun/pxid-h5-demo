@@ -63,6 +63,14 @@
       font-size: var(--pxid-font-size-button); font-weight: var(--pxid-font-weight-medium);
     }
     .is-landing .model-more button:hover { color:var(--pxid-color-cta-on-media); }
+    .is-landing .model-gift-entry {
+      display:inline-flex; align-items:center; justify-self:end; gap:5px; min-height:44px;
+      margin-block-end:-4px; padding:0 8px 0 4px; border:1px solid rgb(255 255 255 / 28%);
+      border-radius:var(--pxid-radius-control); color:#fff; background:rgb(15 19 25 / 70%);
+      font-size:var(--pxid-font-size-meta); font-weight:var(--pxid-font-weight-semibold);
+    }
+    .model-gift-entry img { display:block; width:30px; height:30px; object-fit:contain; }
+    .model-gift-entry svg { width:13px; height:13px; }
     .is-landing [hidden] { display:none !important; }
     .is-landing.is-browsing [data-slice="model-title"] span:first-child:not(:only-child) { display:none; }
     #device[data-page="service"] .masthead, .profile-tools { min-height: 52px; padding-inline: var(--pxid-space-page); }
@@ -196,6 +204,7 @@
     plus: '<path d="M5 12h14M12 5v14"/>',
     down: '<path d="m6 9 6 6 6-6"/>',
     settings: '<path d="M3 6h18M3 12h18M3 18h18M8 3.5v5m8 1v5m-6 1v5"/>',
+    gear: '<path d="M19 10l2.4.5v3l-2.4.5-.6 1.5 1.3 2.1-2.1 2.1-2.1-1.3-1.5.6-.5 2.4h-3l-.5-2.4-1.5-.6-2.1 1.3-2.1-2.1 1.3-2.1-.6-1.5-2.4-.5v-3L5 10l.6-1.5-1.3-2.1 2.1-2.1 2.1 1.3 1.5-.6.5-2.4h3L14 5l1.5.6 2.1-1.3 2.1 2.1-1.3 2.1Z"/><circle cx="12" cy="12" r="3"/>',
     wrench: '<path d="M21 7a6 6 0 0 1-7.5 5.8l-6.7 6.7a2.1 2.1 0 0 1-3-3l6.7-6.7a6 6 0 0 1 5.8-7.5L13 5.6l.8 3.1 3.1.8L21 5.4Z"/>',
     scan: '<path d="M8 3H4v4m12-4h4v4M4 17v4h4m12-4v4h-4M3 12h18"/>',
     bell: '<path d="M18 8a6 6 0 0 0-12 0c0 6-1 7-2.5 9h17C19 15 18 14 18 8Zm-8 12a2 2 0 0 0 4 0"/>',
@@ -482,7 +491,9 @@
       upgrade.dataset.action = 'open-full-mode';
       actions.append(upgrade);
     }
-    for (const action of actions.children) action.hidden = action === upgrade ? !browsing : browsing;
+    for (const action of actions.children) {
+      if (!action.classList.contains('model-gift-entry')) action.hidden = action === upgrade ? !browsing : browsing;
+    }
     const explore = landing.querySelector('.hero-explore');
     if (explore) explore.hidden = browsing;
     for (const chip of landing.querySelectorAll('.model-chip')) {
@@ -618,6 +629,7 @@
     if (view === 'models') {
       updateModelMode(shadow);
       syncModelVideo(shadow);
+      memberPages.mountModelGift(page,frame.querySelector('.model-actions'),icon,()=>navigate('#service/bind/' + model));
     }
     if (view === 'profile') {
       const toggle = shadow.querySelector('.profile-tools [data-go="settings"]');
