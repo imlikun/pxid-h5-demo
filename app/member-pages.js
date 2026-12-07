@@ -4,6 +4,7 @@
   const { stores, models, bookingServices, feedbackCategories } = window.PXIDMemberData;
   const { list:activities, anniversary } = window.PXIDActivities;
   const api = window.PXIDMember;
+  const renewals = window.PXIDDemoRenewals;
   const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const action = (label, href, primary = false) => `<a class="action${primary ? ' action-dark' : ''}" href="${href}">${label}</a>`;
   const links = items => `<ul class="item-list">${items.map(([label, href]) => `<li><a class="item-row" href="${href}"><span>${label}</span><span aria-hidden="true">›</span></a></li>`).join('')}</ul>`;
@@ -36,26 +37,8 @@
     'account-security':'账号与安全',about:'关于品向智行',
   };
   const profileSettings = [['关于品向智行','#profile/about'],['联系与帮助','#service/help']];
-  const careMonthlyPrice = 19;
-  const dataMonthlyPrice = 9;
-  const dataYearlyPrice = 99;
-  const renewalPages = {
-    data:{
-      title:'流量卡续费', planTitle:'车机流量套餐', confirm:'确认演示续费', success:'演示流量已续费',
-      plans:{
-        month:{label:'月套餐', price:dataMonthlyPrice, unit:'月', description:'1 GB · 30 天'},
-        year:{label:'年套餐', price:dataYearlyPrice, unit:'年', description:'12 GB · 365 天',
-          offer:'省 ¥' + (12 * dataMonthlyPrice - dataYearlyPrice)},
-      },
-    },
-    care:{
-      title:'品向 Care', planTitle:'Care 续订套餐', confirm:'确认演示续订', success:'Care 演示权益已续订',
-      plans:{
-        month:{label:'月度', price:careMonthlyPrice, unit:'月', description:'1 个月 Care 权益'},
-        year:{label:'年度', price:careMonthlyPrice*10, unit:'年', description:'12 个月 Care 权益', offer:'省 2 个月'},
-      },
-    },
-  };
+  const planDate = new Intl.DateTimeFormat('zh-CN',{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'});
+  const benefitDate = new Intl.DateTimeFormat('zh-CN',{month:'long',day:'numeric',timeZone:'UTC'});
 
   function outer(page, title, back, heading, content) {
     document.title = title + ' · 品向智行';
@@ -566,71 +549,115 @@
     loadMember(root,show);
   }
 
-  function hasDemoRenewal(key) {
-    try { return sessionStorage.getItem('pxid-demo-renewed:' + key) === '1'; }
-    catch { return false; }
+  function renewalChoices(plans, selected) {
+    return `<fieldset aria-labelledby="renewal-plans-title">${Object.entries(plans).map(([id,plan])=>`
+      <label class="renewal-plan">
+        <input type="radio" name="plan" value="${id}"${id===selected?' checked':''}>
+        <span class="renewal-plan__title">${plan.label}</span>
+        ${plan.offer ? `<span class="renewal-plan__offer">${plan.offer}</span>` : ''}
+        <span class="renewal-plan__price"><strong data-renewal-price="${id}">¥${plan.price ?? 0}</strong><small> / ${plan.unit}</small></span>
+        <span class="renewal-plan__summary">${plan.description}</span>
+      </label>`).join('')}</fieldset>`;
   }
 
-  function renewalPlans(key) {
-    const entry = renewalPages[key];
-    return `<section class="renewal-plans" aria-labelledby="renewal-plans-title">
-      <header><h2 id="renewal-plans-title" tabindex="-1">${entry.planTitle}</h2><span>演示价格</span></header>
-      <form class="renewal-form" data-renewal-plan>
-        <fieldset aria-label="${entry.planTitle}">${Object.entries(entry.plans).map(([id,plan])=>`
-          <label class="renewal-plan">
-            <input type="radio" name="plan" value="${id}"${id==='month'?' checked':''}>
-            <span class="renewal-plan__title">${plan.label}</span>
-            ${plan.offer ? `<span class="renewal-plan__offer">${plan.offer}</span>` : ''}
-            <span class="renewal-plan__price"><strong>¥${plan.price}</strong><small> / ${plan.unit}</small></span>
-            <span class="renewal-plan__summary">${plan.description}</span>
-          </label>`).join('')}</fieldset>
-        <button type="submit" class="action action-dark">${entry.confirm}</button>
+  function focusRenewal(root, step, selector) {
+    if (step !== 'renew' && step !== 'result') return;
+    requestAnimationFrame(()=>{
+      const title = root.querySelector(selector);
+      if (!title.isConnected) return;
+      title.focus({preventScroll:true});
+      window.scrollBy(0,title.getBoundingClientRect().top-12);
+    });
+  }
+
+  function careOptions(state, icon) {
+    return `<form class="renewal-form care-form" data-care-form>
+      <section class="care-benefits" aria-labelledby="care-plan-title">
+        <header><h2 id="care-plan-title" tabindex="-1">Care 权益</h2><span>按需勾选</span></header>
+        <fieldset class="care-options" aria-labelledby="care-plan-title">
+          ${renewals.benefits.map(feature=>`<label class="care-benefit care-option" data-care-feature="${feature.id}">
+            <span class="care-benefit__top">${icon(feature.icon)}<input type="checkbox" name="benefit" value="${feature.id}"
+              aria-label="${feature.name}"${state.selection.includes(feature.id)?' checked':''}></span>
+            <strong>${feature.name}</strong><small>${feature.description}</small>
+            <span class="care-option__terms"><b data-care-price></b><small data-care-expiry></small></span>
+          </label>`).join('')}
+        </fieldset>
+      </section>
+      <section class="renewal-plans" aria-labelledby="renewal-plans-title">
+        <header><h2 id="renewal-plans-title">Care 续订套餐</h2><span>演示价格</span></header>
+        ${renewalChoices(renewals.carePlans,state.plan)}
+        <div class="renewal-total" aria-live="polite" aria-atomic="true">
+          <div><strong>合计</strong><small data-care-selection></small></div>
+          <strong data-care-total></strong>
+        </div>
+        <button type="submit" class="action action-dark">确认演示续订</button>
         <p class="member-state" role="status"></p>
-      </form>
-    </section>`;
+      </section>
+    </form>`;
   }
 
-  function bindRenewalPlans(root, key, step, update) {
-    const entry = renewalPages[key];
-    const form = root.querySelector('[data-renewal-plan]');
+  function bindCareOptions(root, state) {
+    const form = root.querySelector('[data-care-form]');
+    const submit = form.querySelector('[type=submit]');
     const status = form.querySelector('[role=status]');
-    const planKey = 'pxid-demo-renewal-plan:' + key;
-    const renewalKey = 'pxid-demo-renewed:' + key;
-    const show = id => {
-      const plan = entry.plans[id];
-      status.textContent = Object.hasOwn(entry.plans,id)
-        ? `${entry.success} · ${plan.label} · ¥${plan.price}`
-        : entry.success;
-    };
-    if (hasDemoRenewal(key)) {
-      try {
-        const id = sessionStorage.getItem(planKey);
-        if (Object.hasOwn(entry.plans,id)) form.elements.plan.value = id;
-        show(id);
-      } catch {}
+    const features = renewals.benefits.map(feature=>{
+      const card = form.querySelector('[data-care-feature="' + feature.id + '"]');
+      return {...feature, input:card.querySelector('input'), price:card.querySelector('[data-care-price]'),
+        expiry:card.querySelector('[data-care-expiry]')};
+    });
+
+    function showValidity(record) {
+      const summary = renewals.careSummary(record);
+      const remaining = !summary.count ? '<p>在下方选择需要的权益</p>' : summary.days === 0 ? '<p>今天到期</p>' :
+        summary.days <= 7 ? `<p class="care-hero__count"><strong>${summary.days}</strong> 天后到期</p>` :
+        `<p>${summary.count} 项权益有效 · ${benefitDate.format(renewals.date(summary.expiresOn))}到期</p>`;
+      root.querySelector('.care-hero').dataset.active = String(summary.days > 7);
+      root.querySelector('[data-care-status]').innerHTML = '<h2>' + summary.title + '</h2>' + remaining;
+      const today = renewals.today();
+      for (const feature of features) {
+        const day = record.expiry[feature.id];
+        feature.expiry.textContent = !Number.isSafeInteger(day) ? '未开通' : day < today ? '已到期' :
+          '至 ' + benefitDate.format(renewals.date(day));
+      }
     }
+
+    function showQuote() {
+      const id = form.elements.plan.value;
+      const plan = renewals.carePlans[id];
+      const selected = features.filter(feature=>feature.input.checked);
+      const monthly = selected.reduce((amount,feature)=>amount + feature.monthly,0);
+      const total = monthly * plan.chargedMonths;
+      for (const feature of features) feature.price.textContent = `¥${feature.monthly * plan.chargedMonths} / ${plan.unit}`;
+      for (const price of form.querySelectorAll('[data-renewal-price]')) {
+        price.textContent = '¥' + monthly * renewals.carePlans[price.dataset.renewalPrice].chargedMonths;
+      }
+      form.querySelector('.renewal-plan__offer').hidden = !selected.length;
+      form.querySelector('[data-care-selection]').textContent = `已选 ${selected.length} 项 · ${plan.label}`;
+      form.querySelector('[data-care-total]').textContent = '¥' + total;
+      submit.disabled = selected.length === 0;
+      return {id,plan,selected,total};
+    }
+
+    showValidity(state);
+    showQuote();
+    form.addEventListener('change',()=>{
+      status.textContent = '';
+      showQuote();
+    });
     form.addEventListener('submit',event=>{
       event.preventDefault();
-      const id = form.elements.plan.value;
-      if (!Object.hasOwn(entry.plans,id)) return;
+      if (submit.disabled) return;
+      const {id,plan,selected,total} = showQuote();
+      if (!selected.length) return;
       try {
-        sessionStorage.setItem(planKey,id);
-        sessionStorage.setItem(renewalKey,'1');
+        const record = renewals.renewCare(id,selected.map(feature=>feature.id));
+        showValidity(record);
+        status.textContent = `已续订 ${selected.length} 项演示权益 · ${plan.label} · ¥${total}`;
+        submit.disabled = true;
       } catch {
-        status.textContent = '当前设备无法保存演示续订状态';
-        return;
+        status.textContent = '演示权益未保存，请重试';
       }
-      update();
-      show(id);
     });
-    if (step === 'renew' || step === 'result') {
-      requestAnimationFrame(()=>{
-        const title = root.querySelector('#renewal-plans-title');
-        if (!title.isConnected) return;
-        title.focus({preventScroll:true});
-        window.scrollBy(0,title.getBoundingClientRect().top-12);
-      });
-    }
   }
 
   function openCare(page, step, origin, back, heading, icon) {
@@ -639,7 +666,7 @@
     const context = boundId || (model === origin ? model : '');
     const vehicleUI = window.PXIDVehicleDashboard;
     const vehicle = boundId ? '#profile/vehicles/' + boundId : vehicleUI.address(model);
-    const active = hasDemoRenewal('care');
+    const state = renewals.readCare();
     const forward = label => `<a class="action care-owner" href="${vehicle}" data-care-vehicle>${label}${icon('next')}</a>`;
 
     function syncVehicleLinks(root) {
@@ -656,14 +683,12 @@
       <span class="care-benefit__top">${icon(glyph)}${icon('next','care-benefit__arrow')}</span>
       <strong>${label}</strong><small>${copy}</small>
     </a>`;
-    const careStatus = enabled => enabled ? '<h2>权益生效中</h2><p>可使用远程开关锁和电子围栏</p>' :
-      '<h2>权益即将到期</h2><p class="care-hero__count"><strong>7</strong> 天后到期</p>';
-    const root = outer(page,renewalPages.care.title,context ? vehicle : back,heading,`
-      <section class="care-hero" data-active="${active}">
+    const root = outer(page,'品向 Care',context ? vehicle : back,heading,`
+      <section class="care-hero">
         <img src="./media/p5-riding-wide.webp" alt="" decoding="async">
         <div class="care-hero__copy">
           <span class="care-hero__status">权益提醒 · 演示</span>
-          <div data-care-status>${careStatus(active)}</div>
+          <div data-care-status></div>
         </div>
       </section>
       <section class="care-benefits" aria-labelledby="care-basic-title">
@@ -673,34 +698,63 @@
           ${benefit('寻车','sound','在爱车页寻车')}
         </div>
       </section>
-      <section class="care-benefits" aria-labelledby="care-plan-title">
-        <header><h2 id="care-plan-title">Care 权益</h2><span>有效期内可用</span></header>
-        <div class="care-benefits__grid">
-          ${benefit('远程开关锁','lock','在爱车页控制车锁')}
-          ${benefit('电子围栏','shield','查看和设置围栏','/fence')}
-        </div>
-      </section>
-      ${renewalPlans('care')}
+      ${careOptions(state,icon)}
       <section class="member-card care-renew-note">
         <h2>到期与续订</h2>
-        <p>门店赠送的 Care 到期后可续订，恢复远程开关锁和电子围栏。GPS 定位和寻车继续免费。</p>
+        <p>有效权益从原到期日顺延，新开通或已到期的权益从今天起算。</p>
         <a href="#service/customer-service">联系与帮助${icon('next')}</a>
       </section>
       ${forward('前往爱车')}`);
-    bindRenewalPlans(root,'care',step,()=>{
-      root.querySelector('.care-hero').dataset.active = 'true';
-      root.querySelector('[data-care-status]').innerHTML = careStatus(true);
-    });
+    bindCareOptions(root,state);
+    focusRenewal(root,step,'#care-plan-title');
     syncVehicleLinks(root);
   }
 
-  function openRenewal(page, key, step, back, heading) {
-    const entry = renewalPages[key];
-    const active = hasDemoRenewal(key);
-    const root = outer(page,entry.title,back,heading,`
-      <p class="renewal-status" data-data-renewed${active ? '' : ' hidden'}>${entry.success}</p>
-      ${renewalPlans(key)}${links([['联系客服','#service/customer-service']])}`);
-    bindRenewalPlans(root,key,step,()=>{ root.querySelector('[data-data-renewed]').hidden = false; });
+  function openDataRenewal(page, step, back, heading) {
+    const plans = renewals.dataPlans;
+    const current = renewals.readData();
+    const root = outer(page,'流量卡续费',back,heading,`
+      <dl class="renewal-current">
+        <div><dt>当前套餐 · 演示</dt><dd data-data-plan></dd></div>
+        <div><dt>套餐到期时间</dt><dd><time data-data-deadline></time></dd></div>
+      </dl>
+      <section class="renewal-plans" aria-labelledby="renewal-plans-title">
+        <header><h2 id="renewal-plans-title" tabindex="-1">车机流量套餐</h2><span>演示价格</span></header>
+        <form class="renewal-form">
+          ${renewalChoices(plans,current.plan)}
+          <button type="submit" class="action action-dark">确认演示续费</button>
+          <p class="member-state" role="status"></p>
+        </form>
+      </section>${links([['联系客服','#service/customer-service']])}`);
+    const form = root.querySelector('form');
+    const submit = form.querySelector('[type=submit]');
+    const status = form.querySelector('[role=status]');
+    function show(record) {
+      const plan = plans[record.plan];
+      root.querySelector('[data-data-plan]').textContent = plan.label + (record.expiresOn < renewals.today() ? ' · 已到期' : '');
+      const time = root.querySelector('[data-data-deadline]');
+      const deadline = renewals.date(record.expiresOn);
+      time.dateTime = deadline.toISOString().slice(0,10);
+      time.textContent = planDate.format(deadline);
+      status.textContent = record.renewed ? `演示流量已续费 · ${plan.label} · ¥${plan.price}` : '';
+    }
+    show(current);
+    form.addEventListener('change',()=>{
+      status.textContent = '';
+      submit.disabled = false;
+    });
+    form.addEventListener('submit',event=>{
+      event.preventDefault();
+      const plan = form.elements.plan.value;
+      if (submit.disabled || !Object.hasOwn(plans,plan)) return;
+      try {
+        show(renewals.renewData(plan));
+        submit.disabled = true;
+      } catch {
+        status.textContent = '演示续费未保存，请重试';
+      }
+    });
+    focusRenewal(root,step,'#renewal-plans-title');
   }
 
   function bindAction(form, run, done, pending = '正在保存…') {
@@ -1233,7 +1287,7 @@
       const step = id === 'renew' || id === 'result' ? id : '';
       return openCare(page,step,step ? extra[0] : id,back,heading,icon);
     }
-    if (key === 'data') return openRenewal(page,key,id,back,heading);
+    if (key === 'data') return openDataRenewal(page,id,back,heading);
     if (key === 'rescue') return openRescue(page,heading,icon);
     if (key === 'position') {
       const root = outer(page,'车辆位置','#service/rescue',heading,'');
@@ -1252,8 +1306,8 @@
   }
 
   window.PXIDMemberPages = {
-    has: key => Object.hasOwn(staticPages,key) || Object.hasOwn(labels,key) || Object.hasOwn(personalTitles,key) || Object.hasOwn(renewalPages,key) ||
-      ['login','bind','bind-confirm','activity-scan','vehicles','address','favorites','ride','care','rescue','position','inspect',
+    has: key => Object.hasOwn(staticPages,key) || Object.hasOwn(labels,key) || Object.hasOwn(personalTitles,key) ||
+      ['login','bind','bind-confirm','activity-scan','vehicles','address','favorites','ride','care','data','rescue','position','inspect',
         'booking','trial','feedback','repair','nearby-stores','store'].includes(key),
     mount, mountOwnerTab, mountModelGift,
   };

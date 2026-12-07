@@ -119,8 +119,7 @@
     const toolLinks = { inspect:inspection, care:carePage, maintenance:maintenancePage, manual:manualPage };
     const style = preferredLock();
     const next = icon('next');
-    let care = '权益即将到期';
-    try { if (sessionStorage.getItem('pxid-demo-renewed:care') === '1') care = '权益生效中'; } catch {}
+    const care = car ? (window.PXIDDemoRenewals?.careSummary().title ?? '权益即将到期') : '';
     let feedbackTimer;
     let holdTimer;
     root.classList.add('vehicle-dashboard');

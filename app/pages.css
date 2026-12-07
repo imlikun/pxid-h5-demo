@@ -491,6 +491,16 @@ body.has-app-navigation .content-frame {
   @keyframes welcome-gift-ticket { from { transform:translateY(9px) scale(.93); } to { transform:none; } }
 }
 .renewal-plans, .renewal-form { display:grid; gap:12px; }
+.renewal-current {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); gap:8px;
+  padding:12px; border:1px solid var(--pxid-color-line); border-radius:var(--pxid-radius-control);
+  background:var(--pxid-color-panel);
+}
+.renewal-current > div { display:grid; align-content:start; gap:4px; }
+.renewal-current > div + div { border-inline-start:1px solid var(--pxid-color-line); padding-inline-start:12px; }
+.renewal-current dt, .renewal-total small { color:var(--pxid-color-action); font-size:var(--pxid-font-size-meta); }
+.renewal-current dd { font-size:var(--pxid-font-size-button); font-weight:var(--pxid-font-weight-semibold); }
+.renewal-current time, .renewal-total > strong { font-variant-numeric:tabular-nums; }
 .renewal-plans header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
 .renewal-plans header h2 { margin:0; }
 .renewal-plans header > span, .renewal-plan__summary { color:var(--pxid-color-action); font-size:var(--pxid-font-size-meta); }
@@ -503,7 +513,7 @@ body.has-app-navigation .content-frame {
   border-radius:var(--pxid-radius-control); background:var(--pxid-color-surface); cursor:pointer;
 }
 .renewal-plan:has(input:checked) { border-color:var(--pxid-color-ink); background:var(--pxid-color-panel); }
-.renewal-plan:focus-within { outline:2px solid var(--pxid-color-link); outline-offset:2px; }
+.renewal-plan:has(input:focus-visible) { outline:2px solid var(--pxid-color-link); outline-offset:2px; }
 .renewal-plan input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
 .renewal-plan__title { font-size:var(--pxid-font-size-button); font-weight:var(--pxid-font-weight-semibold); }
 .renewal-plan__price, .renewal-plan__summary { grid-column:1 / -1; }
@@ -519,7 +529,13 @@ body.has-app-navigation .content-frame {
   content:""; position:absolute; inset:50% auto auto 7px; transform:translateY(-50%);
   width:3px; height:3px; border-radius:50%; background:#fff;
 }
-.renewal-status { color:var(--pxid-color-action); font-size:var(--pxid-font-size-caption); }
+.renewal-total {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:9px 0 0; border-top:1px solid var(--pxid-color-line);
+}
+.renewal-total > div { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 8px; }
+.renewal-total > strong { font-size:var(--pxid-font-size-section); }
+.renewal-form [type=submit]:disabled { opacity:.62; cursor:default; }
 .settings-list { border-block:1px solid var(--pxid-color-line); }
 .settings-disclosure + .settings-disclosure { border-top:1px solid var(--pxid-color-line); }
 .settings-disclosure > summary {
@@ -667,6 +683,7 @@ body.has-app-navigation .content-frame {
 .care-hero__count strong { color: #fff; font-size: 41px; font-variant-numeric: tabular-nums; }
 .care-benefits { display: grid; gap: 8px; }
 .care-benefits > header { display: flex; justify-content: space-between; align-items: baseline; gap: 7px; }
+.care-benefits > header h2 { margin:0; }
 .care-benefits > header span { color: var(--pxid-color-action); font-size: var(--pxid-font-size-meta); }
 .care-benefits__grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
 .care-benefit {
@@ -679,6 +696,18 @@ body.has-app-navigation .content-frame {
 .care-benefit__top .care-benefit__arrow { width: 14px; height: 14px; color: var(--pxid-color-action); }
 .care-benefit strong { font-size: var(--pxid-font-size-button); }
 .care-benefit small { color: var(--pxid-color-action); font-size: var(--pxid-font-size-meta); }
+.care-form { gap:16px; }
+.care-option { cursor:pointer; background:var(--pxid-color-surface); }
+.care-option:has(input:checked) { border-color:var(--pxid-color-link); background:var(--pxid-color-panel); }
+.care-option:has(input:focus-visible) { outline:2px solid var(--pxid-color-link); outline-offset:2px; }
+.care-option input {
+  width:18px; height:18px; margin:0; cursor:pointer; accent-color:var(--pxid-color-link);
+}
+.care-option__terms {
+  display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:2px 6px; margin-top:4px;
+  font-size:var(--pxid-font-size-meta); font-variant-numeric:tabular-nums;
+}
+.care-option__terms b { white-space:nowrap; }
 .care-renew-note p { font-size: var(--pxid-font-size-caption); }
 .care-renew-note a {
   display: inline-flex; align-items: center; justify-self: start; gap: 4px; min-height: 40px;
