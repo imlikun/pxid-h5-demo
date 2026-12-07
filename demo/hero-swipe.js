@@ -33,7 +33,7 @@
 
   function start(afterVideoEnd) {
     stop();
-    if (reduced.matches || document.hidden || touching) return;
+    if (reduced.matches || !(window.PXIDAppTabs?.foreground?.() ?? !document.hidden) || touching) return;
     var video = videos[i];
     // 视频等待实际播放结束，缓冲期间继续保留当前画面。
     if (video && !video.ended && !video.error) return;
@@ -78,6 +78,7 @@
   }, { passive: true });
   hero.addEventListener('touchcancel', function () { touching = false; start(); }, { passive:true });
   document.addEventListener('visibilitychange', start);
+  window.addEventListener('pxid-tab-visibility', start);
   reduced.addEventListener('change', start);
   show(0);
 })();

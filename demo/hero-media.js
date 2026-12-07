@@ -33,7 +33,9 @@
       return result;
     }
 
-    function isVisible() { return inView && !document.hidden; }
+    function isVisible() {
+      return inView && (window.PXIDAppTabs?.foreground?.() ?? !document.hidden);
+    }
 
     function updateVideo() {
       const video = videoAt(current);
@@ -95,6 +97,7 @@
       }).observe(hero);
     }
     document.addEventListener('visibilitychange', visibilityChanged);
+    window.addEventListener('pxid-tab-visibility', visibilityChanged);
     window.addEventListener('pageshow', visibilityChanged);
     reduced.addEventListener('change', visibilityChanged);
     slides.forEach((slide, index) => {

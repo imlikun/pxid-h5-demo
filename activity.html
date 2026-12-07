@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+  <script src="./demo/theme.js?v=1"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>品向智行 · 活动</title>
@@ -23,7 +24,7 @@ body{
   background:#E9EBEF;color:var(--text-primary);-webkit-font-smoothing:antialiased;
 }
 /* 列表页底色按设计规范用 #EEEFF3（白卡片才用 #FFFFFF） */
-.app{position:relative;width:min(420px,100%);margin:0 auto;min-height:100vh;background:#EEEFF3;overflow-x:hidden;padding-bottom:calc(59px + env(safe-area-inset-bottom,0px))}
+.app{position:relative;width:min(420px,100%);margin:0 auto;min-height:100vh;background:#EEEFF3;overflow-x:hidden;padding-bottom:var(--pxid-inner-tab-space, calc(59px + env(safe-area-inset-bottom,0px)))}
 
 /* ============ Hero（活动主推位，图从屏顶出血） ============ */
 .hero{position:relative;width:100%;height:520px;overflow:hidden;background:#111}
@@ -175,7 +176,10 @@ body{
 </style>
 <link rel="stylesheet" href="./demo/fonts.css?v=1">
 <link rel="stylesheet" href="./demo/hero-media.css?v=1">
-<link rel="stylesheet" href="./demo/foldable.css?v=2">
+<link rel="stylesheet" href="./demo/foldable.css?v=5">
+<link rel="stylesheet" href="./demo/app-tokens.css?v=2">
+<link rel="stylesheet" href="./demo/app-tabs.css?v=3">
+  <link rel="stylesheet" href="./demo/theme.css?v=1">
 </head>
 <body class="fold-layout fold-home fold-discover fold-activity">
 <div class="app">
@@ -318,12 +322,15 @@ body{
   mask.addEventListener('click', close);
   window.addEventListener('resize', close);
   document.addEventListener('keydown', event => { if (event.key === 'Escape') close(); });
-  document.querySelector('.hero__btn').onclick = () => { location.href = activities.href('winter-camp'); };
+  function navigate(target) {
+    if (!window.PXIDAppTabs?.openInShell?.(target)) location.assign(target);
+  }
+  document.querySelector('.hero__btn').onclick = () => navigate(activities.href('winter-camp'));
   document.getElementById('calendarMode').onclick = () => {
-    location.href = 'calendar.html' + (selected.month ? '?month=' + selected.month : '');
+    navigate('calendar.html' + (selected.month ? '?month=' + selected.month : ''));
   };
   document.querySelectorAll('.nav__tab').forEach((tab, index) => {
-    tab.onclick = () => { location.href = ['recommend.html', 'community.html', 'activity.html'][index]; };
+    tab.onclick = () => navigate(['recommend.html', 'community.html', 'activity.html'][index]);
   });
   draw();
 })();
@@ -336,7 +343,8 @@ body{
 })();
 </script>
 <script src="./demo/fullscreen.js?v=2" defer></script>
-<script src="./demo/hero-media.js?v=2" defer></script>
-<script src="./demo/hero-swipe.js?v=4" defer></script>
+<script src="./demo/app-tabs.js?v=4" data-root-tab="discover" data-tab-shell="true" defer></script>
+<script src="./demo/hero-media.js?v=3" defer></script>
+<script src="./demo/hero-swipe.js?v=5" defer></script>
 </body>
 </html>

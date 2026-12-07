@@ -1,41 +1,50 @@
 (() => {
-  const key = 'pxid-h5-demo.v1.cart';
-  const legacyKey = 'pxid_cart';
-  let memory = {};
-  let storageFailed = false;
+  'use strict';
 
-  function parseCart(raw) {
-    try {
-      const value = JSON.parse(raw);
-      return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
-    } catch { return {}; }
+  const keys = ['pxid-h5-demo.v1.cart', 'pxid_cart'];
+  let migration;
+
+  function legacyContents() {
+    const contents = Object.create(null);
+    for (const key of keys) {
+      try {
+        const value = JSON.parse(localStorage.getItem(key));
+        if (!value || Array.isArray(value) || typeof value !== 'object') continue;
+        for (const [id, quantity] of Object.entries(value)) {
+          if (/^[a-z0-9][a-z0-9_-]*$/i.test(id) && Number.isSafeInteger(quantity) && quantity > 0) {
+            contents[id] = Math.min(20, (contents[id] || 0) + quantity);
+          }
+        }
+      } catch {}
+    }
+    return contents;
   }
 
-  function write(contents) {
-    memory = { ...contents };
-    try {
-      localStorage.setItem(key, JSON.stringify(contents));
-      localStorage.removeItem(legacyKey);
-      storageFailed = false;
-    } catch { storageFailed = true; }
+  function cart(change) {
+    return window.PXIDCommerce.cart(change);
   }
 
-  function read() {
-    if (storageFailed) return { ...memory };
-    try {
-      const contents = parseCart(localStorage.getItem(key));
-      const legacy = localStorage.getItem(legacyKey);
-      if (legacy !== null) {
-        Object.entries(parseCart(legacy)).forEach(([id, count]) => {
-          if (Number.isSafeInteger(count) && count > 0) contents[id] = (contents[id] || 0) + count;
-        });
-        write(contents);
-      } else {
-        memory = contents;
-      }
-    } catch {}
-    return { ...memory };
+  function migrate() {
+    const contents = legacyContents();
+    if (!Object.keys(contents).length) return Promise.resolve(null);
+    if (!migration) {
+      migration = cart({ action:'import', contents }).then(result => {
+        try { keys.forEach(key => localStorage.removeItem(key)); } catch {}
+        return result;
+      }).finally(() => { migration = null; });
+    }
+    return migration;
   }
 
-  window.PXIDCart = { read, write };
+  window.PXIDCart = {
+    async read() { return await migrate() || cart(); },
+    async add(productId, quantity, key) {
+      await migrate();
+      return cart({ action:'add', productId, quantity, key });
+    },
+    async set(productId, quantity) {
+      await migrate();
+      return cart({ action:'set', productId, quantity });
+    },
+  };
 })();

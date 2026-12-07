@@ -1,0 +1,94 @@
+/* 品向智行 App · 发现与精选设计令牌
+ * CSS 尺寸用 px。Flutter 对应布局用逻辑像素，字号沿用系统文字缩放。
+ * 字体族依赖 H5 的 demo/fonts.css。原生底栏沿用现有 App 组件。
+ */
+
+:root {
+  /* 页面、文字与反馈 */
+  --pxid-color-surface: #FFFFFF;
+  --pxid-color-ink: #010206;
+  --pxid-color-body: #1A1A1A;
+  --pxid-color-action: #535458;
+  --pxid-color-muted: #8A8A8A;
+  --pxid-color-line: #EDEEF1;
+  --pxid-color-panel: #F2F3F5;
+  --pxid-color-notice: #EEF0F3;
+  --pxid-color-field: #EEEEF2;
+  --pxid-color-link: #3C61D4;
+  --pxid-color-badge: #BE2321;
+  --pxid-color-cta: #16171A;
+  --pxid-color-cta-quiet: #EEEEF1;
+  --pxid-color-cta-quiet-text: #18191B;
+  --pxid-color-cta-on-media: #141414;
+  --pxid-color-on-media: #FFFFFF;
+  --pxid-color-dialog-backdrop: rgba(0, 0, 0, 0.48);
+  --pxid-hover-feedback: linear-gradient(#80808015, #80808015);
+  --pxid-press-feedback: linear-gradient(#80808028, #80808028);
+
+  /* 中文 PXID Sans。等线 Bold 的字形范围由 fonts.css 限定为 ASCII。 */
+  --pxid-font-family: "DengXian Bold", "PXID Sans", -apple-system, BlinkMacSystemFont,
+    "PingFang SC", "HarmonyOS Sans", "Noto Sans CJK SC", sans-serif;
+  --pxid-font-size-hero: 23px;
+  --pxid-font-size-section: 19px;
+  --pxid-font-size-tab: 17px;
+  --pxid-font-size-body: 16px;
+  --pxid-font-size-button: 15px;
+  --pxid-font-size-caption: 14px;
+  --pxid-font-size-meta: 13px;
+  --pxid-font-weight-normal: 400;
+  --pxid-font-weight-medium: 500;
+  --pxid-font-weight-semibold: 600;
+  --pxid-font-weight-latin: 700;
+
+  /* 新页内边距取发现的 23.3px。精选在普通视口的列表为 22.4px。 */
+  --pxid-space-page: 23.3px;
+  --pxid-space-featured-list: 22.4px;
+  --pxid-space-section: 24px;
+  --pxid-space-section-large: 30px;
+  --pxid-space-grid: 13.6px;
+  --pxid-space-grid-row: 19px;
+  --pxid-radius-thumbnail: 4px;
+  --pxid-radius-control: 6px;
+  --pxid-radius-sheet: 15px;
+  --pxid-radius-pill: 999px;
+  --pxid-height-cta: 42px;
+  --pxid-height-cta-featured: 42.3px;
+  --pxid-height-input: 46.7px;
+  --pxid-width-home-max: 420px;
+  --pxid-width-reading-max: 680px;
+
+  /* Hero。顶部文字 Tab 下方有短线，轮播圆点使用独立尺寸。 */
+  --pxid-height-hero-reference: 520px;
+  --pxid-color-top-tab-idle: #6B6E75;
+  --pxid-width-top-tab-underline: 37px;
+  --pxid-height-top-tab-underline: 2.4px;
+  --pxid-size-carousel-dot: 6px;
+  --pxid-width-carousel-dot-active: 23.3px;
+  --pxid-color-carousel-dot: rgba(255, 255, 255, 0.60);
+
+  /* 白底来自实拍。蓝、灰为 App JPEG 取色近似值，Flutter 直接复用原色。 */
+  --pxid-color-native-tab-surface: #FFFFFF;
+  --pxid-color-native-tab-active-reference: #587CF7;
+  --pxid-color-native-tab-idle-reference: #7F7F7F;
+  --pxid-height-native-tab-h5-reserve: 59px;
+}
+
+@media (max-width: 359px) {
+  :root {
+    --pxid-space-page: 16px;
+    --pxid-space-featured-list: 16px;
+  }
+}
+
+@media (max-width: 599.98px) and (max-height: 620px), (max-height: 479.98px) {
+  :root {
+    --pxid-height-hero-reference: clamp(260px, calc(100vh - 54px), 520px);
+  }
+
+  @supports (height: 100svh) {
+    :root {
+      --pxid-height-hero-reference: clamp(260px, calc(100svh - 54px), 520px);
+    }
+  }
+}
+

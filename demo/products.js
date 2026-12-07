@@ -1,5 +1,8 @@
 /* 商品详情数据：31 个商品的多图、卖点、介绍、参数、须知、相关推荐（2026-12-03） */
-window.PRODUCTS = {
+(function (products) {
+  if (typeof module === 'object' && module.exports) module.exports = products;
+  else window.PRODUCTS = products;
+})({
   "model-p6": {
     "name": "Mantis P6 胖胎版",
     "price": 4299,
@@ -1963,4 +1966,4 @@ window.PRODUCTS = {
     ],
     "notices": []
   }
-};
+});

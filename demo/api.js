@@ -29,9 +29,10 @@
       body:JSON.stringify(data),
       cache:'no-store',
     });
-    if (!response.ok) throw Object.assign(new Error('演示接口请求失败'), { status:response.status });
-    const result = await response.json();
-    if (!result.ok) throw new Error(result.error || '演示接口请求失败');
+    const result = await response.json().catch(() => null);
+    if (!response.ok || !result?.ok) {
+      throw Object.assign(new Error(result?.error || '请求失败'), { status:response.status });
+    }
     return result;
   }
 
@@ -65,7 +66,12 @@
       return readWithTimeout('posts?' + query.toString());
     },
     post:id => readWithTimeout(postPath(id)),
-    addPost:post => request('posts', { ...post, author:nick, avatar, device }),
+    addPost:async post => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15_000);
+      try { return await request('posts', { ...post, author:nick, avatar, device }, controller.signal); }
+      finally { clearTimeout(timer); }
+    },
     comments:id => request(postPath(id) + '/comments'),
     addComment:(id, text, parent) => request(postPath(id) + '/comments', { author:nick, avatar, device, text, parent }),
     like:(type, id) => request('like', { type, id, device }),

@@ -1,0 +1,79 @@
+:root {
+  --pxid-corner: var(--pxid-radius-control);
+  --pxid-font: var(--pxid-font-family);
+  --space: var(--pxid-space-page);
+  --ink: var(--pxid-color-ink);
+  --muted: var(--pxid-color-action);
+  --line: var(--pxid-color-line);
+  --paper: var(--pxid-color-surface);
+  --white: var(--pxid-color-surface);
+  --dark: var(--pxid-color-cta);
+}
+
+html, body { margin: 0; }
+body, button, input, textarea, select { font-family: var(--pxid-font); }
+
+body[data-app-only] #device {
+  --status-height: max(var(--pxid-host-inset-top, 0px), env(safe-area-inset-top, 0px));
+  --artboard-height: 100dvh;
+  max-width: var(--pxid-width-home-max);
+  padding-block: var(--status-height) env(safe-area-inset-bottom, 0px);
+}
+
+#device[data-page="config-done"] .toast { bottom: 20px; }
+.config-status { margin-block: 0 12px; color: var(--muted); }
+body[data-app-only] :is(.v2-head,.subhead) { min-height: 50px; }
+.v2-head h1, .subhead h1 { font-size:var(--pxid-font-size-tab); font-weight:var(--pxid-font-weight-semibold); }
+body[data-app-only] #device:is([data-page="config"], [data-page="config-models"]) {
+  padding-block-end: 0;
+}
+body[data-app-only] #device[data-page="config"] { background: #f2f3f6; }
+body[data-app-only] #device[data-page="config-models"] { background: #f1f2f4; }
+[data-theme="dark"] body[data-app-only] #device:is([data-page="config"], [data-page="config-models"]) {
+  background: var(--pxid-color-surface);
+}
+
+.v2-config {
+  grid-template-rows: var(--config-head-height)
+    minmax(147px, calc(var(--artboard-height) * .365 - var(--status-height) - var(--config-head-height)))
+    58px minmax(0,1fr) auto;
+}
+.v2-pick { grid-template-rows: var(--config-head-height) 54px minmax(0,1fr) auto; }
+.v2-config > .v2-footer, .v2-pick-footer {
+  align-items: center;
+  padding-block: 8px calc(8px + env(safe-area-inset-bottom, 0px));
+}
+.v2-config > .v2-footer > div { min-height: 0; }
+
+body[data-app-only] :is(.button,.icon-button) { border-radius: var(--pxid-radius-control); }
+body[data-app-only] .empty .button { min-height: var(--pxid-height-cta); }
+body[data-app-only] :is(.button,.icon-button,.v2-pick-card,.v2-option):not(:disabled):active {
+  filter: none;
+  background-image: var(--pxid-press-feedback);
+}
+@media (hover: hover) and (pointer: fine) {
+  body[data-app-only] :is(.button,.icon-button,.v2-pick-card,.v2-option):not(:disabled,:active):hover {
+    background-image: var(--pxid-hover-feedback);
+  }
+}
+
+.v2-footer .button.primary {
+  min-height: var(--pxid-height-cta);
+  font-size: var(--pxid-font-size-button);
+  background-color: var(--pxid-color-cta);
+  color: var(--pxid-color-on-cta, #fff);
+}
+.v2-pick-card, .v2-option, .v2-footer .button { border-radius:var(--pxid-radius-control); }
+
+[data-theme="dark"] :is(.v3-experience, .v2-config, .v2-pick, .v2-config .v2-head, .v2-pick .v2-head, .v2-footer,
+  .v2-tabs, .v2-filters, .v2-options, .sheet, .sheet-head, .link-list, .row, .surface) {
+  background-color:var(--pxid-color-surface); color:var(--pxid-color-ink); border-color:var(--pxid-color-line);
+}
+[data-theme="dark"] :is(.v2-pick-card, .v2-option, .v2-pick-media, .v2-option-media, .v2-side-pick, .search) {
+  background-color:var(--pxid-color-panel); color:var(--pxid-color-ink); border-color:var(--pxid-color-line);
+}
+[data-theme="dark"] :is(.v2-pick-card, .v2-option)[aria-pressed=true] { border-color:var(--pxid-color-link); }
+[data-theme="dark"] .v2-config { --config-stage:var(--pxid-color-panel); }
+[data-theme="dark"] :is(.v2-tabscroll, .v2-filters) button { color:var(--pxid-color-action); }
+[data-theme="dark"] :is(.v2-tabscroll, .v2-filters) button[aria-pressed=true] { color:var(--pxid-color-ink); }
+[data-theme="dark"] .button:is(.primary,.dark) { color:var(--pxid-color-on-cta); background-color:var(--pxid-color-cta); }

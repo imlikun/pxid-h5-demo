@@ -1,0 +1,13 @@
+import * as T from 'three';
+import {catalog} from './business-catalog.js';
+export function prepareBusinessFinishes(viewer){
+ const lib=viewer.finishLibrary,m=lib.materials;
+ m.satinPanel=new T.MeshPhysicalMaterial({color:'#986a42',metalness:.88,roughness:.29,clearcoat:.25,clearcoatRoughness:.28});
+ lib.wheelMaterials=[];const point=new T.Vector3();viewer.model.updateMatrixWorld(true);
+ // Only display colors change. Original positions, normals, triangle topology,
+ // component transforms and the engineering GLB are retained.
+ for(const id of [95,98,100,129]){const owner=viewer.nodes.get(id),center=viewer.nodeBounds.get(id===129?127:104).getCenter(new T.Vector3()),scale=viewer.model.scale.x;
+  owner?.traverse(object=>{if(!object.isMesh)return;const geometry=object.geometry.clone(),p=geometry.getAttribute('position'),colors=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){point.fromBufferAttribute(p,i).applyMatrix4(object.matrixWorld);const r=Math.hypot(point.x-center.x,point.y-center.y)/scale;const zone=id===100?1:r>(id===129?.294:.279)?1:0;colors[i*3]=zone;colors[i*3+1]=zone;colors[i*3+2]=zone;}geometry.setAttribute('p5WheelZone',new T.BufferAttribute(colors,3));object.geometry=geometry;const material=new T.MeshPhysicalMaterial({color:'#ffffff',metalness:.85,roughness:.32});const color={value:new T.Color('#222728')};material.onBeforeCompile=shader=>{shader.uniforms.p5WheelColor=color;shader.vertexShader='attribute vec3 p5WheelZone; varying float vP5WheelZone;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvP5WheelZone=p5WheelZone.r;');shader.fragmentShader='uniform vec3 p5WheelColor; varying float vP5WheelZone;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=mix(vec3(0.36),p5WheelColor,step(0.5,vP5WheelZone));');};material.customProgramCacheKey=()=> 'p5-wheel-finish-v1';object.material=material;lib.wheelMaterials.push({material,color});});
+ }
+}
+export function applyBusinessFinishes(viewer,state){const lib=viewer.finishLibrary,m=lib.materials,color=catalog.colors.find(c=>c.id===state.color),wheel=catalog.wheels.find(w=>w.id===state.wheels);m.wood.color.set(state.color==='walnut'?'#ffffff':color.hex);m.panelPaint.color.set(color.hex);m.panelPaint.metalness=.04;m.panelPaint.roughness=.67;m.panelPaint.clearcoat=.12;m.satinPanel.color.set(color.hex);for(const object of lib.paintObjects)object.material=state.material==='wood'?m.wood:state.material==='metal'?m.satinPanel:m.panelPaint;m.leather.color.set(state.trim==='black'?'#222321':'#925c34');for(const entry of lib.wheelMaterials)entry.color.value.set(wheel.hex);viewer.needsRender=true;}

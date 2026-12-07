@@ -2,18 +2,68 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+  <script src="./demo/theme.js?v=1"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>品向智行</title>
-<style>
-  html,body{height:100%;margin:0;background:#fff}
-  .boot{position:fixed;inset:0;display:grid;place-items:center;background:#fff}
-  .boot i{display:block;width:26px;height:26px;border-radius:50%;border:2px solid #E6E6E2;border-top-color:#111;animation:s .7s linear infinite}
-  @keyframes s{to{transform:rotate(360deg)}}
-</style>
+  <link rel="stylesheet" href="./demo/fonts.css?v=1">
+  <link rel="stylesheet" href="./demo/app-tokens.css?v=2">
+  <link rel="stylesheet" href="./demo/app-tabs.css?v=3">
+  <link rel="stylesheet" href="./demo/tab-shell.css?v=4">
+  <link rel="stylesheet" href="./demo/theme.css?v=3">
 </head>
 <body>
 <div class="boot"><i></i></div>
+<div class="tab-shell" hidden>
+  <i class="tab-shell__top-inset" aria-hidden="true"></i>
+  <main class="tab-shell__views"></main>
+  <nav class="pxid-app-tabs"></nav>
+</div>
+<template id="tab-opening">
+  <dialog class="app-opening" aria-label="品向智行开屏">
+    <video src="./app/media/opening-road.mp4" poster="./app/media/opening-road-cover.jpg"
+      muted playsinline preload="auto" aria-hidden="true"></video>
+    <div class="app-opening__lockup">
+      <img class="app-opening__brand" src="./app/media/opening-logo.png" alt="PXID"
+        width="180" height="42" fetchpriority="high" decoding="async">
+      <div class="app-opening__message">
+        <span class="app-opening__slogan">探索更美的出现方式</span>
+        <span class="app-opening__domain">pxid.com</span>
+      </div>
+    </div>
+  </dialog>
+</template>
+<template id="tab-startup">
+  <dialog class="app-startup" aria-labelledby="startup-title">
+    <section data-startup-view="choice">
+      <h2 id="startup-title">使用前须知</h2>
+      <p data-startup-copy>登录后可同步定制方案、订单和服务记录。你也可以先浏览车型视频。</p>
+      <div class="app-startup__links">
+        <button type="button" data-startup-open="terms">用户协议</button>
+        <button type="button" data-startup-open="privacy">隐私政策</button>
+      </div>
+      <div class="app-startup__actions">
+        <button type="button" data-startup-action="continue" autofocus>登录 / 注册</button>
+        <button type="button" data-startup-action="browse">仅浏览</button>
+      </div>
+    </section>
+    <section data-startup-view="terms" hidden>
+      <h2 id="startup-terms">用户协议</h2>
+      <p>完整模式可体验车型定制、车辆管理和服务预约。</p>
+      <p>原型预览。正式条款以品向智行发布版为准。</p>
+      <button type="button" data-startup-open="choice">返回选择</button>
+    </section>
+    <section data-startup-view="privacy" hidden>
+      <h2 id="startup-privacy">隐私政策</h2>
+      <p>登录、绑车或预约时，页面会提示需要填写的账号、车辆或预约信息。</p>
+      <p>原型预览。正式条款以品向智行发布版为准。</p>
+      <button type="button" data-startup-open="choice">返回选择</button>
+    </section>
+  </dialog>
+</template>
+<script src="./demo/app-tabs.js?v=8"></script>
+<script src="./demo/commerce.js?v=5"></script>
+<script src="./demo/tab-shell.js?v=9"></script>
 <script>
 (() => {
   'use strict';
@@ -27,10 +77,14 @@
     // Flutter 全屏通道（ToFlutter_H5OpenFullscreen）传的是 /feed/:id，对到帖子详情
     feed: 'post-detail.html',
   };
+  const appRoutes = {
+    vehicle: 'models', models: 'models', model: 'model', detail: 'model', virtual: 'virtual', owner: 'owner',
+    service: 'service', profile: 'profile', me: 'profile',
+  };
   const fragment = location.hash.replace(/^#\/?/, '');
   const queryStart = fragment.indexOf('?');
   const fragmentPath = queryStart < 0 ? fragment : fragment.slice(0, queryStart);
-  const [route, id] = fragmentPath.split('/');
+  const [route, id, key, vehicleId] = fragmentPath.split('/');
   const target = route === 'activity' && id ? 'activity-detail.html' : (Object.hasOwn(routes, route) ? routes[route] : routes.discover);
   const search = new URLSearchParams(location.search);
   if (queryStart >= 0) new URLSearchParams(fragment.slice(queryStart + 1)).forEach((value, key) => search.set(key, value));
@@ -38,7 +92,25 @@
     try { search.set('id', decodeURIComponent(id)); } catch {}
   }
   const query = search.toString();
-  location.replace(target + (query ? '?' + query : ''));
+  if (['config-models','config','config-done'].includes(route)) {
+    const model = /^(P1|P5|G1|P2|P3|P4|P9)$/.test(id) ? '/' + id : '';
+    location.replace('app/configurator/' + (query ? '?' + query : '') + '#' + route + model);
+    return;
+  }
+  if (Object.hasOwn(appRoutes, route)) {
+    const section = ['profile','service'].includes(appRoutes[route]) && /^[a-z][a-z\d-]*$/i.test(id || '');
+    const model = /^(P1|P2|P3|P4|P5|P9|G1)$/.test(id);
+    const item = section && /^[a-z\d][a-z\d-]*$/i.test(key || '') ? '/' + key : '';
+    const car = item && appRoutes[route] === 'service' && ['maintenance','booking'].includes(id) &&
+      /^CL-[0-9A-F]{14}$/i.test(vehicleId || '') ? '/' + vehicleId : '';
+    const subroute = section || model ? '/' + id + item + car : '';
+    const destination = 'app/' + (query ? '?' + query : '') + '#' + appRoutes[route] + subroute;
+    if (!window.PXIDTabShell?.start(destination)) location.replace(destination);
+    return;
+  }
+  const destination = target + (query ? '?' + query : '');
+  const opening = route === '' || route === 'splash-film';
+  if (!window.PXIDTabShell?.start(destination, { opening, replay:route === 'splash-film' })) location.replace(destination);
 })();
 </script>
 </body>

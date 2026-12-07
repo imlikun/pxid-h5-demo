@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+  <script src="./demo/theme.js?v=1"></script>
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>品向智行 · 商品列表</title>
@@ -84,6 +85,7 @@ body{
   /* 固定两行高保证同排价格对齐；单行标题在盒内垂直居中，价格才不会显得离得远 */
   display:flex;align-items:center;overflow:hidden;
 }
+.prod__fit{margin-top:2px;color:var(--text-secondary,#535458);font-size:12px}
 .prod__price{margin-top:6px;font-size:15px;line-height:21px;font-weight:500;color:var(--text-primary)}
 
 /* 右下角悬浮 */
@@ -104,6 +106,7 @@ body{
 <link rel="stylesheet" href="./demo/base.css?v=4">
 <link rel="stylesheet" href="./demo/fonts.css?v=1">
 <link rel="stylesheet" href="./demo/foldable.css?v=2">
+  <link rel="stylesheet" href="./demo/theme.css?v=1">
 </head>
 <body class="fold-layout fold-catalog fold-shop-list">
 <div class="app">
@@ -193,7 +196,8 @@ body{
 
 </div>
 <script src="./demo/fullscreen.js?v=2" defer></script>
-<script src="./demo/cart.js?v=1" defer></script>
-<script src="./demo/app.js?v=18" defer></script>
+<script src="./demo/cart.js?v=2" defer></script>
+<script src="./demo/commerce.js?v=4" defer></script>
+<script src="./demo/app.js?v=27" defer></script>
 </body>
 </html>

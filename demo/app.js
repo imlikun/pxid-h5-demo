@@ -833,6 +833,15 @@ window.PXID_DATA = {
     try { localStorage.setItem(prefix + key, JSON.stringify(value)); } catch {}
   }
 
+  async function loadFavorite(kind, id, title, legacy, migrated) {
+    if (legacy) {
+      const saved = await window.PXIDMember.favorite(kind,id,true,title);
+      migrated();
+      return saved;
+    }
+    return (await window.PXIDMember.favorites()).some(item=>item.kind === kind && item.target === id);
+  }
+
   function url(path, values = {}, hash = '') {
     const query = new URLSearchParams();
     Object.entries(values).forEach(([key, value]) => {
@@ -845,6 +854,7 @@ window.PXID_DATA = {
   function go(path) {
     // 详情页优先交原生全屏 WebView（无底部 tab）；浏览器里 pxidRoute 恒返回 false
     if (window.pxidRoute && window.pxidRoute(path)) return;
+    if (window.PXIDAppTabs?.openInShell?.(path)) return;
     location.assign(path);
   }
 
@@ -917,40 +927,41 @@ window.PXID_DATA = {
       if (event.target === dialog) dialog.close();
     });
     const editor = one('textarea', content);
+    let updateEditorViewport;
     if (editor) {
       const viewport = window.visualViewport;
       dialog.classList.add('demo-dialog--editor');
-      dialog.autofocus = true;
-      let inset = 0;
-      let contentHeight = 0;
-      let limitedHeight = null;
-      const followKeyboard = () => {
+      editor.autofocus = true;
+      let frame = 0;
+      let previousInset = 0;
+      let previousHeight = null;
+      updateEditorViewport = () => {
+        frame = 0;
         if (!dialog.open) return;
         const layoutHeight = window.innerHeight;
         const visibleHeight = Math.min(layoutHeight, viewport?.height ?? layoutHeight);
-        const covered = Math.round(Math.max(0, layoutHeight - visibleHeight - (viewport?.offsetTop ?? 0)));
-        const available = Math.max(0, Math.floor(visibleHeight) - 12);
-        const limit = contentHeight > available ? available : null;
-        // 直接跟随当前可见视口，避免将键盘偏移推迟到下一帧。
-        if (covered !== inset) {
-          inset = covered;
-          dialog.style.transform = inset ? 'translateY(' + -inset + 'px)' : '';
+        const inset = Math.round(Math.max(0, layoutHeight - visibleHeight - (viewport?.offsetTop ?? 0)));
+        const available = visibleHeight < layoutHeight - 1 ? Math.max(0, Math.floor(visibleHeight) - 12) : null;
+        if (inset !== previousInset) {
+          previousInset = inset;
+          if (inset) dialog.style.setProperty('--demo-editor-shift', `${-inset}px`);
+          else dialog.style.removeProperty('--demo-editor-shift');
         }
-        if (limit !== limitedHeight) {
-          limitedHeight = limit;
-          dialog.style.maxHeight = limit === null ? '' : limit + 'px';
+        if (available !== previousHeight) {
+          previousHeight = available;
+          if (available === null) dialog.style.removeProperty('--demo-editor-available');
+          else dialog.style.setProperty('--demo-editor-available', `${available}px`);
         }
       };
-      const sizes = new ResizeObserver(([entry]) => {
-        contentHeight = entry.borderBoxSize?.[0]?.blockSize ?? panel.offsetHeight;
-        followKeyboard();
-      });
-      sizes.observe(panel);
+      // WebView can report both viewport changes for a single keyboard frame.
+      const followKeyboard = () => {
+        if (dialog.open && !frame) frame = requestAnimationFrame(updateEditorViewport);
+      };
       window.addEventListener('resize', followKeyboard);
       viewport?.addEventListener('resize', followKeyboard);
       viewport?.addEventListener('scroll', followKeyboard);
       dialog.addEventListener('close', () => {
-        sizes.disconnect();
+        cancelAnimationFrame(frame);
         window.removeEventListener('resize', followKeyboard);
         viewport?.removeEventListener('resize', followKeyboard);
         viewport?.removeEventListener('scroll', followKeyboard);
@@ -959,7 +970,8 @@ window.PXID_DATA = {
     dialog.addEventListener('close', () => dialog.remove(), { once: true });
     document.body.append(dialog);
     dialog.showModal();
-    editor?.focus({ preventScroll:true });
+    if (editor && document.activeElement !== editor) editor.focus({ preventScroll:true });
+    updateEditorViewport?.();
     return dialog;
   }
 
@@ -1058,28 +1070,17 @@ window.PXID_DATA = {
 
   setupScrollRestore();
   function bookRide() {
-    const body = element('div', 'demo-options');
-    const model = element('select', 'demo-field');
-    model.setAttribute('aria-label', '试骑车型');
-    ['Mantis P6 · 山野路线', '城市通勤试骑'].forEach(text => model.append(element('option', '', text)));
-    const slot = element('select', 'demo-field');
-    slot.setAttribute('aria-label', '试骑时段');
-    ['上午 10:00', '下午 14:00', '下午 16:00'].forEach(text => slot.append(element('option', '', text)));
-    body.append(model, slot, button('确认演示预约', () => {
-      sheet.close();
-      toast('已记录 ' + model.value + ' · ' + slot.value);
-    }));
-    const sheet = dialog('预约试骑', body);
+    go('index.html#/service/trial');
   }
 
-  window.PX = { one, all, element, button, read, write, page, params, url, go, setQuery, back, activate, bindBack, toast, dialog, share, gallery, choose, bookRide };
+  window.PX = { one, all, element, button, read, write, loadFavorite, page, params, url, go, setQuery, back, activate, bindBack, toast, dialog, share, gallery, choose, bookRide };
 })();
 
 (() => {
   'use strict';
 
   const px = window.PX;
-  const { one, all, element, button, read, write, page, params, url, go, activate, bindBack, toast, dialog, share, gallery, choose, bookRide } = px;
+  const { one, all, element, button, read, write, loadFavorite, page, params, url, go, activate, bindBack, toast, dialog, share, gallery, choose, bookRide } = px;
   const { posts, recommendedPostIds, topics, imageSizes } = window.PXID_DATA;
   const api = window.PXID_API;
   document.body.dataset.demoPage = page;
@@ -1283,7 +1284,7 @@ window.PXID_DATA = {
     function schedule() {
       clearTimeout(timer);
       const focus = document.activeElement;
-      if (paused || reduce.matches || !inView || document.hidden || touching || playingTransition ||
+      if (paused || reduce.matches || !inView || !(window.PXIDAppTabs?.foreground?.() ?? !document.hidden) || touching || playingTransition ||
           (pause && focus !== pause && hero.contains(focus))) return;
       timer = setTimeout(() => show(current + 1), 4400);
     }
@@ -1338,6 +1339,7 @@ window.PXID_DATA = {
     hero.addEventListener('focusin', schedule);
     hero.addEventListener('focusout', () => queueMicrotask(schedule));
     document.addEventListener('visibilitychange', schedule);
+    window.addEventListener('pxid-tab-visibility', schedule);
     window.addEventListener('pageshow', schedule);
     reduce.addEventListener('change', updatePause);
     new IntersectionObserver(([entry]) => {
@@ -1358,7 +1360,10 @@ window.PXID_DATA = {
   }
 
   function recommend() {
-    activate(all('.nav__tab').slice(1), (node, i) => location.assign(['community.html', 'activity.html'][i]));
+    activate(all('.nav__tab').slice(1), (node, i) => {
+      const target = ['community.html', 'activity.html'][i];
+      if (!window.PXIDAppTabs?.openInShell?.(target)) location.assign(target);
+    });
     activate('.topics__head', () => go('topics.html'));
     activate('.topics__row', node => go(topicURL(node.dataset.topic)));
     activate('.quick4__item', (node, i) => {
@@ -1611,6 +1616,8 @@ window.PXID_DATA = {
     const empty = originalEmpty || element('p', 'demo-empty', '暂无评论');
     const onlineComments = api && (remote || Object.hasOwn(posts, id));
     let onlineEntries = [];
+    let accountName = '';
+    window.PXIDAccount?.read().then(account=>{ accountName = account?.username || ''; }).catch(()=>{});
     if (originalEmpty) one('.comments').replaceWith(commentSection);
     else one('.tail').before(commentSection);
     commentSection.append(heading, empty, list);
@@ -1629,6 +1636,14 @@ window.PXID_DATA = {
     jump.setAttribute('aria-label', '评论');
     like.setAttribute('aria-label', '点赞');
     save.setAttribute('aria-label', '收藏');
+    let savedPost = state(id).saved;
+    const savedKind = isArticle ? 'article' : 'post';
+    const savedTitle = post.title || post.text || post.author;
+    if (window.PXIDMember) {
+      save.disabled = true;
+      loadFavorite(savedKind,id,savedTitle,savedPost,()=>write('post.' + id,{ ...state(id), saved:false }))
+        .then(saved=>{ savedPost = saved; refreshButtons(); }).catch(()=>{}).finally(()=>{ save.disabled = false; });
+    }
 
     function jumpToComments() {
       commentSection.scrollIntoView({ block: 'start', behavior: 'instant' });
@@ -1645,7 +1660,7 @@ window.PXID_DATA = {
       const send = element('button', 'demo-button', '发送');
       send.type = 'submit';
       send.disabled = true;
-      row.append(element('span', '', '以访客身份发送'), send);
+      row.append(element('span', '', accountName ? '以当前账号发送' : '以访客身份发送'), send);
       form.append(field, row);
       let sending = false;
       field.addEventListener('input', () => { send.disabled = sending || !field.value.trim(); });
@@ -1663,7 +1678,7 @@ window.PXID_DATA = {
             const result = await api.addComment(id, text, parentId);
             commentId = result.id;
             onlineEntries.push({
-              id:commentId, author:api.nick() + '（我）', avatar:api.avatar(),
+              id:commentId, author:(result.author || api.nick()) + '（我）', avatar:api.avatar(),
               text, parent:parentId, time:'刚刚', likes:0,
             });
           } catch {
@@ -1747,12 +1762,12 @@ window.PXID_DATA = {
       const current = state(id);
       const liked = Boolean(remote ? post.liked : current.liked);
       like.classList.toggle('demo-active', liked);
-      save.classList.toggle('demo-active', current.saved);
+      save.classList.toggle('demo-active', savedPost);
       like.setAttribute('aria-pressed', String(liked));
-      save.setAttribute('aria-pressed', String(current.saved));
+      save.setAttribute('aria-pressed', String(savedPost));
       one('span', like).textContent = remote ? post.likes : post.likes + Number(liked);
       const label = one('span', save);
-      if (label) label.textContent = current.saved ? '已收藏' : '收藏';
+      if (label) label.textContent = savedPost ? '已收藏' : '收藏';
     }
 
     like.onclick = async () => {
@@ -1772,11 +1787,19 @@ window.PXID_DATA = {
       write('post.' + id, { ...value, liked: !value.liked });
       refreshButtons();
     };
-    save.onclick = () => {
-      const value = state(id);
-      write('post.' + id, { ...value, saved: !value.saved });
-      refreshButtons();
-      toast(value.saved ? '已取消收藏' : '已收藏');
+    save.onclick = async () => {
+      save.disabled = true;
+      try {
+        const next = !savedPost;
+        if (window.PXIDMember) savedPost = await window.PXIDMember.favorite(savedKind,id,next,savedTitle);
+        else {
+          savedPost = next;
+          write('post.' + id,{ ...state(id), saved:savedPost });
+        }
+        refreshButtons();
+        toast(savedPost ? '已收藏' : '已取消收藏');
+      } catch { toast('收藏未保存，请重试'); }
+      finally { save.disabled = false; }
     };
     jump.onclick = jumpToComments;
     input.onclick = () => compose(null);
@@ -1819,10 +1842,11 @@ window.PXID_DATA = {
     let place = '';
     let loadingImages = false;
     let publishing = false;
+    let submission;
 
     function updatePublish() {
       count.textContent = input.value.length;
-      const enabled = Boolean(input.value.trim()) && !loadingImages && !publishing;
+      const enabled = Boolean(input.value.trim() || set.children.length) && !loadingImages && !publishing;
       publish.disabled = !enabled;
       publish.classList.toggle('nav__publish--on', enabled);
     }
@@ -1864,23 +1888,24 @@ window.PXID_DATA = {
       const thumb = element('img');
       thumb.src = source;
       thumb.alt = '已选图片';
-      const del = button('×', () => picked.remove(), 'picked__del');
+      const del = button('×', () => { picked.remove(); updatePublish(); }, 'picked__del');
       del.setAttribute('aria-label', '删除图片');
       picked.append(thumb, del);
       set.append(picked);
+      updatePublish();
     }
 
-    async function readImages(images) {
+    async function readImages(files) {
       let unreadable = false;
-      for (const { source, local } of images) {
+      for (const file of files) {
+        const source = URL.createObjectURL(file);
         try {
-          if (!source) throw new Error('没有可读取的图片');
           const image = new Image();
           image.src = source;
           await image.decode();
-          addImage(local || source.startsWith('data:') ? compactImage(image) : source);
+          addImage(compactImage(image));
         } catch { unreadable = true; }
-        finally { if (local) URL.revokeObjectURL(source); }
+        finally { URL.revokeObjectURL(source); }
       }
       if (unreadable) toast('有图片无法读取，请重新选择');
     }
@@ -1895,45 +1920,20 @@ window.PXID_DATA = {
     picker.addEventListener('change', async () => {
       const files = [...picker.files].slice(0, remainingImages());
       if (files.length < picker.files.length) toast('每条动态最多添加 6 张图片');
-      picker.value = '';
       if (!files.length) return;
       loadingImages = true;
       updatePublish();
       try {
-        await readImages(files.map(file => ({ source:URL.createObjectURL(file), local:true })));
+        await readImages(files);
       } finally {
+        picker.value = '';
         loadingImages = false;
         updatePublish();
       }
     });
 
-    async function openAlbum() {
-      if (!canAddImage()) return;
-      const bridge = window.PXIDBridge;
-      if (bridge?.isNative !== true && bridge?.isNative !== 'true') {
-        picker.click();
-        return;
-      }
-      if (typeof bridge.pickImages !== 'function') {
-        toast('当前 App 未提供相册选择，请更新 App 后再试');
-        return;
-      }
-      loadingImages = true;
-      updatePublish();
-      try {
-        const photos = await bridge.pickImages({ maxCount:remainingImages() });
-        if (photos == null) return;
-        if (!Array.isArray(photos)) throw new Error('图片返回格式异常');
-        await readImages(photos.slice(0, remainingImages()).map(photo => {
-          const source = typeof photo === 'string' ? photo : photo?.url || photo?.path || photo?.uri || '';
-          return { source:/^(https:\/\/|data:image\/)/i.test(source) ? source : '' };
-        }));
-      } catch (error) {
-        if (error?.name !== 'AbortError') toast('打开相册失败，请检查相册权限或重试');
-      } finally {
-        loadingImages = false;
-        updatePublish();
-      }
+    function openAlbum() {
+      if (canAddImage()) picker.click();
     }
 
     function openCamera() {
@@ -2014,31 +2014,28 @@ window.PXID_DATA = {
     });
     publish.onclick = async () => {
       const text = input.value.trim();
-      if (!text || publishing || loadingImages) return;
       const images = all('.picked__item img', set).map(node => node.getAttribute('src'));
+      if ((!text && !images.length) || publishing || loadingImages) return;
       const next = topic ? topicURL(topic) : 'community.html';
-      if (api) {
-        publishing = true;
-        updatePublish();
-        try {
-          await api.addPost({ text, images, topic:topic ? topics[topic][0] : '骑行日常', place });
-          toast('发布成功');
-          setTimeout(() => location.replace(next), 300);
-        } catch (error) {
-          publishing = false;
-          updatePublish();
-          toast(error.status === 413 ? '图片总大小超限，请减少图片后重试' : '发布失败，内容已保留，请重试');
-        }
-        return;
+      const payload = { text, images, topic:topic ? topics[topic][0] : '骑行日常', place };
+      const draft = JSON.stringify(payload);
+      if (submission?.draft !== draft) {
+        const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
+        submission = { draft, id };
       }
-      const id = 'guest-' + Date.now().toString(36);
-      const record = {
-        title:text.split('\n')[0].slice(0, 30), author:'访客', avatar:'./assets/05-post-card/头像-示例.png',
-        text, body:place ? '发布地点 · ' + place : '', topic, images,
-        views:'0', likes:0, comments:[],
-      };
-      write('published', { ...localPosts(), [id]:record });
-      location.replace(next);
+      publishing = true;
+      updatePublish();
+      publish.textContent = '发布中…';
+      try {
+        await api.addPost({ ...payload, submissionId:submission.id });
+        toast('发布成功');
+        location.replace(next);
+      } catch (error) {
+        publishing = false;
+        updatePublish();
+        publish.textContent = '发布';
+        toast(error.status === 413 ? '图片总大小超限，请减少图片后重试' : '发布失败，内容已保留，请重试');
+      }
     };
   }
 
@@ -2070,7 +2067,7 @@ window.PXID_DATA = {
   'use strict';
 
   const px = window.PX;
-  const { one, all, element, button, read, write, page, params, url, go, setQuery, bindBack, activate, toast, dialog, share, gallery, choose, bookRide } = px;
+  const { one, all, element, button, read, write, loadFavorite, page, params, url, go, setQuery, bindBack, activate, toast, dialog, share, gallery, choose, bookRide } = px;
   document.body.dataset.demoPage = page;
 
   const catalog = [
@@ -2109,11 +2106,17 @@ window.PXID_DATA = {
     id, name, price, photo, category, keywords, order,
   }));
   const products = new Map(catalog.map(item => [item.id, item]));
+  // Shared parts appear only for the models named in their product specifications.
+  const modelAccessories = {
+    'p6-parts': { model:'Mantis P6', ids:['front-wheel','rear-shock','display','long-seat','ride-light','hub-motor','battery','fat-tire'] },
+    'p4-parts': { model:'Mantis P4', ids:['display'] },
+    'p5-parts': { model:'Mantis P5', ids:['long-seat'] },
+  };
   const categoryMap = {
     all:'全部商品', 'p6-fat':'P6 胖胎', 'p6-city':'城市通勤', accessories:'配件耗材',
     helmets:'骑行头盔', protective:'护具手套', electrics:'车灯电器', 'contact-points':'坐垫车把',
     limited:'联名限定', services:'服务套餐', winter:'冬季骑行装备', everyday:'车辆配件',
-    lifestyle:'生活方式', new:'本周上新', popular:'热卖商品', 'p6-parts':'Mantis P6 配件', gear:'骑行周边', models:'全部车型',
+    lifestyle:'生活方式', new:'本周上新', popular:'热卖商品', gear:'骑行周边', models:'全部车型',
   };
   const curated = {
     winter:['hoodie','gloves','helmet','ride-light','cloth','shoes'],
@@ -2123,10 +2126,13 @@ window.PXID_DATA = {
     popular:['front-wheel','long-seat','gloves','helmet','battery','waist-pack'],
     'p6-fat':['fat-tire','front-wheel','rear-shock','simple-helmet','gloves','knee-pads'],
     'p6-city':['city-stand','long-seat','helmet','cloth','ride-light','display'],
-    'p6-parts':['front-wheel','rear-shock','display','long-seat','ride-light','hub-motor','battery','fat-tire'],
     gear:['city-stand','keys','decal','bottle','cap','waist-pack','knee-pads'],
     models:['model-p6','model-p2','model-p4','model-p5','model-p9','model-f1'],
   };
+  for (const [key, { model, ids }] of Object.entries(modelAccessories)) {
+    categoryMap[key] = model + ' 配件';
+    curated[key] = ids;
+  }
   const categoryIds = Object.keys(categoryMap).slice(0, 10);
   const preferred = ['waist-pack','shoes','tee','hoodie','cap','simple-helmet'];
   const image = file => './assets/v2/' + file + '.jpg';
@@ -2135,17 +2141,20 @@ window.PXID_DATA = {
   const productURL = id => url('shop-detail.html', { id });
   const allowedCategory = key => Object.hasOwn(categoryMap, key) ? key : 'all';
   const relevant = key => key === 'all' ? catalog : curated[key]
-    ? curated[key].map(id => products.get(id))
+    ? curated[key].map(id => products.get(id)).filter(Boolean)
     : catalog.filter(item => item.category === key);
 
-  function renderCard(template, product, withPrice) {
+  function renderCard(template, product, withPrice, shelf) {
     const card = template.cloneNode(true);
     one('img', card).src = image(product.photo);
-    one('.prod__name', card).textContent = product.name;
+    const name = one('.prod__name', card);
+    name.textContent = product.name;
+    const fit = shelf && !product.name.startsWith(shelf.model + ' ') ? '适配 ' + shelf.model : '';
+    if (fit) name.after(element('div', 'prod__fit', fit));
     if (withPrice) one('.prod__price', card).textContent = price(product.price);
     if (card.matches('a')) card.href = productURL(product.id);
     else {
-      card.setAttribute('aria-label', product.name);
+      card.setAttribute('aria-label', fit ? product.name + '，' + fit : product.name);
       activate(card, () => go(productURL(product.id)));
     }
     return card;
@@ -2200,7 +2209,7 @@ window.PXID_DATA = {
     function stop() { clearInterval(timer); }
     function start() {
       stop();
-      if (media && !reduced.matches && !document.hidden && !touching) {
+      if (media && !reduced.matches && (window.PXIDAppTabs?.foreground?.() ?? !document.hidden) && !touching) {
         timer = setTimeout(() => {
           if (media.canAdvance()) show(current + 1);
           else start();
@@ -2228,9 +2237,18 @@ window.PXID_DATA = {
     }, { passive:true });
     hero.addEventListener('touchcancel', () => { touching = false; start(); });
     document.addEventListener('visibilitychange', start);
+    window.addEventListener('pxid-tab-visibility', start);
     reduced.addEventListener('change', start);
     display(0);
     show(0);
+    const navigation = one('.featured-nav');
+    if (navigation) {
+      const paintNavigation = () => navigation.classList.toggle('nav--solid', window.scrollY > 80);
+      window.addEventListener('scroll',paintNavigation,{passive:true});
+      window.addEventListener('pageshow',paintNavigation);
+      paintNavigation();
+      activate('.hero__tab--on', () => window.scrollTo(0,0));
+    }
     activate('.hero__search', () => go('search.html'));
     activate(all('.hero__tab').slice(1), () => go('shop-category.html'));
     activate('.quad', (node, i) => go(listURL(['everyday','lifestyle','p6-parts'][i])));
@@ -2238,14 +2256,28 @@ window.PXID_DATA = {
       if (i === 2) bookRide();
       else go(listURL(['new','popular'][i]));
     });
+    const shelves = one('#featured-accessory-shelf');
+    if (shelves) {
+      for (const key of Object.keys(modelAccessories)) {
+        if (!relevant(key).length) continue;
+        const section = shelves.content.firstElementChild.cloneNode(true);
+        const heading = one('h2', section);
+        heading.id = 'shelf-' + key;
+        heading.textContent = categoryMap[key];
+        section.setAttribute('aria-labelledby', heading.id);
+        const more = one('a', section);
+        more.href = listURL(key);
+        more.setAttribute('aria-label', '查看全部' + categoryMap[key]);
+        one('.featured-shelf__grid', section).dataset.featuredProducts = key;
+        shelves.before(section);
+      }
+    }
     const card = one('#featured-product')?.content.firstElementChild;
     if (card) {
       all('[data-featured-products]').forEach(grid => {
         const key = grid.dataset.featuredProducts;
-        // 车型是完整产品线，全部展示（6 款）；其余栏目保持 4 个
-        const limit = key === 'models' ? 6 : 4;
-        grid.replaceChildren(...relevant(key).slice(0, limit)
-          .map(product => renderCard(card, product, true)));
+        grid.replaceChildren(...relevant(key).slice(0, 4)
+          .map(product => renderCard(card, product, true, modelAccessories[key])));
       });
     }
   }
@@ -2317,7 +2349,7 @@ window.PXID_DATA = {
       const sortText = sortButtons[3].firstChild;
       sortText.textContent = sort === 'asc' ? '价格 ↑ ' : sort === 'desc' ? '价格 ↓ ' : '价格 ';
       label.textContent = term || (category === 'all' ? '搜索商品' : categoryMap[category]);
-      const cards = items.map(product => renderCard(sample, product, true));
+      const cards = items.map(product => renderCard(sample, product, true, modelAccessories[category]));
       grid.replaceChildren(...(cards.length ? cards : [element('p','demo-empty','没有找到相关商品')]));
     }
 
@@ -2340,7 +2372,9 @@ window.PXID_DATA = {
   }
 
   function search() {
-    bindBack('featured.html');
+    activate('[aria-label="返回"]', () => {
+      if (!window.PXIDAppTabs?.returnToShell()) back('featured.html');
+    });
     const field = one('.searchbar input');
     field.setAttribute('aria-label', '搜索');
     const hot = one('.hot-head');
@@ -2364,6 +2398,7 @@ window.PXID_DATA = {
     function update() {
       const query = field.value.trim();
       setQuery('q', query);
+      window.PXIDAppTabs?.routeChanged?.();
       result.replaceChildren();
       hot.hidden = chips.hidden = Boolean(query);
       result.hidden = !query;
@@ -2397,10 +2432,10 @@ window.PXID_DATA = {
   }
 
   function serviceDialog() {
-    choose('服务咨询', [['fit','咨询商品适配'], ['order','咨询演示订单'], ['other','其他问题']], key => {
+    choose('服务咨询', [['fit','咨询商品适配'], ['order','查询订单'], ['other','其他问题']], key => {
+      if (key === 'order') { go('index.html#/profile/orders'); return; }
       const answers = {
         fit:'请在商品详情页查看适配说明和展示图片。',
-        order:'购物车内可以提交演示订单，提交后会显示本次订单金额。',
         other:'你可以从精选首页继续浏览分类、商品与配件。',
       };
       dialog('服务咨询', element('p', 'demo-muted', answers[key]));
@@ -2431,26 +2466,78 @@ window.PXID_DATA = {
     return line;
   }
 
-  function orderDialog(lines, done) {
+  function orderDialog(lines, fromCart = false) {
     const fullPrice = lines.reduce((total, [item, count]) => total + item.price * count, 0);
-    const body = element('div', 'demo-options');
+    const body = element('form', 'demo-options');
     lines.forEach(([item, count]) => body.append(element('p','demo-muted', item.name + ' × ' + count)));
-    body.append(element('p', '', '合计 ' + price(fullPrice)),
-      button('提交演示订单', () => {
-        write('last-order', { lines:lines.map(([item, count]) => [item.id, count]), total:fullPrice, date:new Date().toISOString() });
-        done?.();
+    const key = window.PXIDCommerce.checkoutKey();
+    const items = lines.map(([item, count]) => ({ productId:item.id, quantity:count }));
+    for (const [name, title, type, limit, autocomplete] of [
+      ['recipient','收货人','text',32,'shipping name'], ['phone','联系电话','tel',25,'shipping tel'],
+      ['street','收货地址','text',200,'shipping street-address'],
+    ]) {
+      const label = element('label','',title);
+      const input = element('input','demo-field');
+      Object.assign(input,{ name, type, maxLength:limit, autocomplete, required:true });
+      label.append(input);
+      body.append(label);
+    }
+    const remember = element('label');
+    const checkbox = element('input');
+    Object.assign(checkbox,{ type:'checkbox', name:'remember' });
+    remember.append(checkbox,' 设为默认收货地址');
+    body.append(remember);
+    const status = element('p', 'demo-muted');
+    status.setAttribute('role', 'status');
+    status.hidden = true;
+    const submit = element('button','demo-button','提交订单');
+    submit.type = 'submit';
+    body.addEventListener('submit',async event => {
+      event.preventDefault();
+      if (submit.disabled) return;
+      const {recipient, phone, street} = Object.fromEntries(new FormData(body));
+      const address = {recipient, phone, street};
+      submit.disabled = true;
+      close.disabled = true;
+      status.hidden = false;
+      status.textContent = '正在保存订单…';
+      try {
+        const order = await window.PXIDCommerce.checkout(key, items, { address, fromCart, rememberAddress:checkbox.checked });
         sheet.close();
-        dialog('演示订单已提交', element('p', 'demo-muted', '订单金额 ' + price(fullPrice) + '。本次为模拟下单。'));
-      }));
+        const result = element('div', 'demo-options');
+        result.append(
+          element('p', '', '订单号 ' + order.id),
+          element('p', 'demo-muted', '待支付 · ' + price(order.totalCents / 100)),
+          element('p', 'demo-muted', '支付服务待接入。你可以在「我的订单」查看订单。'),
+          button('查看我的订单', () => go('index.html#/profile/orders')),
+        );
+        dialog('订单已提交', result);
+      } catch (error) {
+        status.textContent = error.name === 'AbortError' ? '提交超时，请重试' : error.message;
+        submit.disabled = false;
+        close.disabled = false;
+      }
+    });
+    body.append(element('p', '', '合计 ' + price(fullPrice)), status, submit);
     const sheet = dialog('确认订单', body);
+    const close = one('.demo-dialog__close', sheet);
+    window.PXIDCommerce.address().then(address => {
+      if (!address || !sheet.open) return;
+      for (const [name, value] of Object.entries(address)) {
+        const field = body.elements.namedItem(name);
+        if (field && !field.value) field.value = value;
+      }
+    }).catch(() => {});
+    sheet.addEventListener('cancel', event => { if (submit.disabled) event.preventDefault(); });
+    sheet.addEventListener('click', event => {
+      if (submit.disabled && event.target === sheet) event.stopImmediatePropagation();
+    }, { capture:true });
   }
 
   function cartDialog() {
     const body = element('div', 'demo-cart-list');
     const sheet = dialog('购物车', body);
-    const contents = window.PXIDCart.read();
-    function save() { window.PXIDCart.write(contents); }
-    function draw() {
+    function draw(contents) {
       const active = Object.entries(contents).filter(([id, count]) => products.has(id) && count > 0);
       body.replaceChildren();
       if (!active.length) {
@@ -2459,38 +2546,40 @@ window.PXID_DATA = {
         return;
       }
       const summary = element('p');
-      const total = () => {
-        const sum = active.reduce((value,[id]) => value + products.get(id).price * (contents[id] || 0),0);
-        summary.textContent = '合计 ' + price(sum);
-      };
+      summary.textContent = '合计 ' + price(active.reduce((sum,[id,count]) => sum + products.get(id).price * count,0));
       active.forEach(([id, count]) => {
         const item = products.get(id);
         const row = element('div', 'demo-cart-item');
         const photo = element('img');
         photo.src = image(item.photo);
         const info = element('div');
-        info.append(element('strong', '', item.name),
-          quantityControl(count, value => {
-            if (value === 0) {
-              delete contents[id];
-              save();
-              draw();
-            } else {
-              contents[id] = value;
-              save();
-              total();
-            }
-          }, 0));
+        info.append(element('strong', '', item.name), quantityControl(count, async value => {
+          if (body.getAttribute('aria-busy') === 'true') return;
+          body.setAttribute('aria-busy','true');
+          const controls = all('button',body).filter(control=>!control.disabled);
+          controls.forEach(control=>{ control.disabled = true; });
+          try { draw(await window.PXIDCart.set(id,value)); }
+          catch { draw(contents); toast('更新购物车失败，请重试'); }
+          finally { body.removeAttribute('aria-busy'); }
+        },0));
         row.append(photo, info);
         body.append(row);
       });
       body.append(summary, button('去结算', () => {
+        const lines = Object.entries(contents).filter(([id, count]) => products.has(id) && count > 0)
+          .map(([id, count]) => [products.get(id), count]);
         sheet.close();
-        orderDialog(Object.entries(contents).filter(([id]) => products.has(id)).map(([id,count]) => [products.get(id),count]), () => window.PXIDCart.write({}));
+        orderDialog(lines, true);
       }));
-      total();
     }
-    draw();
+    async function load() {
+      body.replaceChildren(element('p','demo-muted','正在读取购物车…'));
+      try { draw(await window.PXIDCart.read()); }
+      catch {
+        body.replaceChildren(element('p','demo-muted','暂时无法读取购物车'),button('重试',load));
+      }
+    }
+    load();
   }
 
   function detail() {
@@ -2541,28 +2630,41 @@ window.PXID_DATA = {
     service.onclick = serviceDialog;
     let wasFavorite = false;
     try { wasFavorite = JSON.parse(localStorage.getItem('pxid_fav') || '[]').includes(item.id); } catch {}
-    const isFavorite = () => read('saved-product.' + item.id, wasFavorite);
+    let savedProduct = read('saved-product.' + item.id, wasFavorite);
     function paintFavorite() {
-      const enabled = isFavorite();
+      const enabled = savedProduct;
       favorite.classList.toggle('demo-active', enabled);
       favorite.classList.toggle('is-on', enabled);
       favorite.setAttribute('aria-pressed', String(enabled));
       one('span', favorite).textContent = enabled ? '已收藏' : '收藏';
     }
-    favorite.onclick = () => {
-      write('saved-product.' + item.id, !isFavorite());
-      paintFavorite();
+    favorite.onclick = async () => {
+      favorite.disabled = true;
+      try {
+        savedProduct = await window.PXIDMember.favorite('product',item.id,!savedProduct,item.name);
+        paintFavorite();
+      } catch { toast('收藏未保存，请重试'); }
+      finally { favorite.disabled = false; }
     };
     paintFavorite();
-    one('.bar__btn--cart').onclick = () => {
-      const cart = window.PXIDCart.read();
-      cart[item.id] = Math.min(20, (cart[item.id] || 0) + count);
-      window.PXIDCart.write(cart);
-      const body = element('div','demo-options');
-      body.append(element('p','demo-muted', item.name + ' · 购物车共 ' + cart[item.id] + ' 件'),
-        button('查看购物车', () => { sheet.close(); cartDialog(); }),
-        button('继续浏览', () => sheet.close(), 'demo-button demo-button--light'));
-      const sheet = dialog('已加入购物车', body);
+    favorite.disabled = true;
+    loadFavorite('product',item.id,item.name,savedProduct,()=>write('saved-product.' + item.id,false))
+      .then(saved=>{ savedProduct = saved; paintFavorite(); }).catch(()=>{}).finally(()=>{ favorite.disabled = false; });
+    const addToCart = one('.bar__btn--cart');
+    let pendingAdd;
+    addToCart.onclick = async () => {
+      if (pendingAdd?.quantity !== count) pendingAdd = { quantity:count, key:window.PXIDCommerce.checkoutKey() };
+      addToCart.disabled = true;
+      try {
+        const cart = await window.PXIDCart.add(item.id,pendingAdd.quantity,pendingAdd.key);
+        pendingAdd = null;
+        const body = element('div','demo-options');
+        body.append(element('p','demo-muted', item.name + ' · 购物车共 ' + (cart[item.id] || 0) + ' 件'),
+          button('查看购物车', () => { sheet.close(); cartDialog(); }),
+          button('继续浏览', () => sheet.close(), 'demo-button demo-button--light'));
+        const sheet = dialog('已加入购物车', body);
+      } catch { toast('加入购物车失败，请重试'); }
+      finally { addToCart.disabled = false; }
     };
     one('.bar__btn--buy').onclick = () => orderDialog([[item, count]]);
 

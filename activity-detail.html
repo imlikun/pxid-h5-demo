@@ -2,12 +2,14 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+  <script src="./demo/theme.js?v=1"></script>
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=auto">
 <title>品向智行 · 活动详情</title>
 <link rel="stylesheet" href="./demo/fonts.css?v=1">
-<link rel="stylesheet" href="./demo/activity-poster.css?v=2">
+<link rel="stylesheet" href="./demo/activity-poster.css?v=3">
 <link rel="stylesheet" href="./demo/foldable.css?v=2">
+  <link rel="stylesheet" href="./demo/theme.css?v=1">
 </head>
 <body class="fold-layout fold-reading">
 <main class="app">
@@ -60,16 +62,18 @@
 
 <div class="bar" hidden>
   <button class="bar__btn" id="signup" type="button">立即报名</button>
+  <p class="bar__note" id="signup-note" role="status" hidden></p>
 </div>
 
-<script src="./demo/activities.js?v=2"></script>
+<script src="./demo/activities.js?v=3"></script>
 <script src="./demo/activity-posters.js?v=1"></script>
+<script src="./demo/commerce.js?v=4"></script>
 <script>
 (() => {
   const activities = window.PXIDActivities;
-  const id = new URLSearchParams(location.search).get('id') || 'anniversary';
-  const anniversary = { id:'anniversary', name:'车主俱乐部 5 周年 · 川西环线溯源之旅', venue:'川西环线', dates:[], status:'招募中', image:'poster-bg.jpg' };
-  const event = id === 'anniversary' ? anniversary : activities.list.find(item => item.id === id);
+  const search = new URLSearchParams(location.search);
+  const id = search.get('id') || 'anniversary';
+  const event = id === 'anniversary' ? activities.anniversary : activities.list.find(item => item.id === id);
   const story = window.PXIDActivityPosters[id];
   const byId = name => document.getElementById(name);
   const returnedFrom = document.referrer ? new URL(document.referrer) : null;
@@ -80,6 +84,7 @@
     e.preventDefault();
     history.back();
   };
+  if (search.get('from') === 'my-activities') document.querySelector('.back').href = './#/profile/activities';
   if (!event || !story) {
     byId('unavailable').hidden = false;
     return;
@@ -118,6 +123,7 @@
   byId('poster').hidden = false;
 
   const signup = byId('signup');
+  const note = byId('signup-note');
   signup.closest('.bar').hidden = false;
   if (event.status === '已结束') {
     signup.textContent = '活动已结束';
@@ -126,15 +132,37 @@
   }
 
   const key = 'pxid-demo.activity.signup.' + id;
+  const api = window.PXIDMember;
+  let joined = false;
   function showSignedUp() {
-    signup.textContent = '已报名（演示）';
-    signup.disabled = true;
+    joined = true;
+    signup.textContent = '已报名 · 查看记录';
+    signup.disabled = false;
   }
-  try { if (localStorage.getItem(key) === '1') showSignedUp(); } catch {}
+
+  async function submit() {
+    signup.disabled = true;
+    signup.textContent = '正在登记…';
+    note.hidden = true;
+    try {
+      await api.submit('activity',{activityId:id});
+      try { localStorage.removeItem(key); } catch {}
+      showSignedUp();
+    } catch (error) {
+      signup.textContent = '立即报名';
+      signup.disabled = false;
+      note.textContent = error.name === 'AbortError' ? '提交超时，请重试报名' : error.message;
+      note.hidden = false;
+    }
+  }
   signup.onclick = () => {
-    try { localStorage.setItem(key, '1'); } catch {}
-    showSignedUp();
+    if (joined) location.assign('./#/profile/activities');
+    else submit();
   };
+  api.read().then(member=>{
+    if (member.records.some(record=>record.kind === 'activity' && record.activityId === id)) showSignedUp();
+    else if (!signup.disabled && localStorage.getItem(key) === '1') submit();
+  }).catch(()=>{});
 })();
 </script>
 <script src="./demo/fullscreen.js?v=2" defer></script>

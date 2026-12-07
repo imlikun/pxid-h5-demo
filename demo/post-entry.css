@@ -1,7 +1,7 @@
 .post-entry{
   position:fixed;
   right:max(16px,calc((100% - 420px) / 2 + 16px));
-  bottom:calc(24px + 59px + env(safe-area-inset-bottom,0px));
+  bottom:calc(24px + var(--pxid-inner-tab-space, 59px + env(safe-area-inset-bottom,0px)));
   width:52px;
   height:52px;
   border-radius:50%;

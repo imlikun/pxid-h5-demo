@@ -11,18 +11,21 @@
     { id:'trail-class', name:'林道技巧公开课', city:'湖州', venue:'浙江 · 莫干山', dates:['2027-01-05'], status:'待开始', image:'post/post17.jpg' },
     { id:'spring-launch', name:'春季新车发布会', city:'深圳', venue:'深圳 · 大鹏', dates:['2027-01-12'], status:'待开始', image:'post/post18.jpg' },
   ];
+  const anniversary = { id:'anniversary', name:'车主俱乐部 5 周年 · 川西环线溯源之旅', venue:'川西环线', dates:[], status:'招募中', image:'poster-bg.jpg' };
 
   function dateText(date) {
     const [, month, day] = date.split('-').map(Number);
     return month + '月' + day + '日';
   }
 
-  window.PXIDActivities = {
-    list,
+  const activities = {
+    list, anniversary,
     href: id => './activity-detail.html?id=' + encodeURIComponent(id),
     image: activity => './assets/discover-hd/events/' + activity.id + '-card.webp',
     poster: activity => './assets/discover-hd/events/' + activity.id + '.webp',
     dateText,
     datesText: activity => activity.dates.map(dateText).join(' - '),
   };
+  if (typeof module === 'object' && module.exports) module.exports = activities;
+  else window.PXIDActivities = activities;
 })();

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <script src="../../demo/theme.js?v=1"></script>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>定制爱车 · 品向智行</title>
+  <link rel="stylesheet" href="../../demo/fonts.css?v=1">
+  <link rel="stylesheet" href="../../demo/app-tokens.css?v=3">
+  <style id="v3-styles"></style>
+  <link rel="stylesheet" href="./configuration.css?v=5">
+  <script type="importmap">
+    {"imports":{"three":"./viewer/vendor/three.module.js","three/addons/":"./viewer/vendor/addons/"}}
+  </script>
+  <script src="../v3-screens.js?v=2" defer></script>
+  <script src="../../demo/app-tabs.js?v=2" defer></script>
+  <script src="../../demo/commerce.js?v=4" defer></script>
+  <script src="./catalog.js?v=1" defer></script>
+  <script src="./configurator.js?v=2" defer></script>
+  <script src="./viewer/review-bridge.js?v=4" type="module"></script>
+  <link rel="stylesheet" href="../../demo/theme.css?v=1">
+</head>
+<body class="v3-experience" data-mode="app" data-app-only>
+  <div class="desktop" id="experience-view">
+    <div class="device" id="device" data-page="config-models">
+      <main class="screen" id="screen"></main>
+      <div class="toast" id="toast" role="status" hidden></div>
+      <dialog class="sheet" id="sheet" aria-labelledby="sheet-title"></dialog>
+    </div>
+  </div>
+</body>
+</html>

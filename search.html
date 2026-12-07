@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+  <script src="./demo/theme.js?v=1"></script>
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>品向智行 · 搜索</title>
@@ -15,6 +16,7 @@
   --text-tertiary:#B4B4B4;
   --page-pad:23.3px;
   --radius-md:6px;
+  --search-safe-top:max(env(safe-area-inset-top,0px),var(--pxid-host-inset-top,0px));
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
@@ -27,8 +29,8 @@ body{
 /* 导航：返回 + 标题居中，高 50 */
 .nav{
   position:sticky;top:0;z-index:20;
-  height:50px;
-  padding-top:0;
+  height:calc(50px + var(--search-safe-top));
+  padding-top:var(--search-safe-top);
   display:flex;align-items:center;justify-content:center;
   background:var(--bg-page);
 }
@@ -88,6 +90,7 @@ body{
 <link rel="stylesheet" href="./demo/base.css?v=4">
 <link rel="stylesheet" href="./demo/fonts.css?v=1">
 <link rel="stylesheet" href="./demo/foldable.css?v=2">
+  <link rel="stylesheet" href="./demo/theme.css?v=1">
 </head>
 <body class="fold-layout fold-reading">
 <div class="app">
@@ -127,6 +130,7 @@ body{
 
 </div>
 <script src="./demo/fullscreen.js?v=2" defer></script>
-<script src="./demo/app.js?v=18" defer></script>
+<script src="./demo/app-tabs.js?v=5" defer></script>
+<script src="./demo/app.js?v=26" defer></script>
 </body>
 </html>

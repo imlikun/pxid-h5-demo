@@ -1,6 +1,16 @@
 #remotePosts{display:flex;flex-direction:column;gap:inherit}
 .feed__more{align-self:center;max-width:100%}
 
+.fold-discover :is(.feed,#remotePosts) > article[data-post]:has(~ article[data-post]:not([hidden]), ~ #remotePosts > article[data-post]:not([hidden]))::after,
+.fold-discover #remotePosts:has(~ article[data-post]:not([hidden])) > article[data-post]:not(:has(~ article[data-post]:not([hidden])))::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: -12px;
+  border-bottom: 1px solid var(--pxid-color-line, #EDEEF1);
+  pointer-events: none;
+}
+
 /* 图片网格：3 列等分，格 121.3×122，间距 4.67 */
 .pc__grid{
   margin-top:19.4px;

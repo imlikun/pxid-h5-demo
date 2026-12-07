@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+  <script src="./demo/theme.js?v=1"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>品向智行 · 推荐</title>
@@ -75,7 +76,7 @@ body{
   right:var(--page-pad);height:42px;border:none;border-radius:6px;  /* 原固定 373.3 在 360dp 会右侧被裁 */
   background:#FFFFFF;color:var(--text-button);font-size:var(--fs-btn);font-weight:500;
   font-family:inherit;cursor:pointer}
-.hero__dots{position:absolute;left:50%;transform:translateX(-50%);top:492px;display:flex;align-items:center;gap:8px;list-style:none;width:max-content}
+.hero__dots{position:absolute;left:50%;transform:translateX(-50%);top:490.7px;z-index:3;display:flex;align-items:center;gap:8px;list-style:none;width:max-content}
 .hero__dot{position:relative;width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.6)}
 .hero__dot::after{content:'';position:absolute;inset:-13px -4px}
 .hero__dot--on{width:23.3px;height:6px;border-radius:3px;background:#FFFFFF}
@@ -95,8 +96,8 @@ body{
   text-align:center;font-size:14px;color:#FFFFFF;
 }
 
-/* 热门话题：四卡底与标题间距收紧到 24（原 52.7 视觉太空，坤哥 2026-12-03） */
-.topics{margin:24px 0 0}
+/* 快捷入口底部到热门话题标题的间距 */
+.topics{margin:36px 0 0}
 .topics__head{
   display:flex;align-items:center;justify-content:space-between;
   padding:0 var(--page-pad) 0 24.3px;
@@ -225,11 +226,14 @@ body{
 
 </style>
 <link rel="stylesheet" href="./demo/base.css?v=4">
-<link rel="stylesheet" href="./demo/discover-feed.css?v=2">
+<link rel="stylesheet" href="./demo/discover-feed.css?v=3">
 <link rel="stylesheet" href="./demo/fonts.css?v=1">
 <link rel="stylesheet" href="./demo/hero-media.css?v=1">
-<link rel="stylesheet" href="./demo/post-entry.css?v=1">
-<link rel="stylesheet" href="./demo/foldable.css?v=2">
+<link rel="stylesheet" href="./demo/post-entry.css?v=2">
+<link rel="stylesheet" href="./demo/foldable.css?v=5">
+<link rel="stylesheet" href="./demo/app-tokens.css?v=2">
+<link rel="stylesheet" href="./demo/app-tabs.css?v=3">
+  <link rel="stylesheet" href="./demo/theme.css?v=1">
 </head>
 <body class="fold-layout fold-home fold-discover fold-recommend">
 <div class="app">
@@ -558,8 +562,8 @@ body{
       </div>
     </article>
   </div>
-  <div style="padding:22px 0 calc(14px + 59px + env(safe-area-inset-bottom,0px));text-align:center">
-  <a href="probe.html" style="display:inline-block;padding:9px 18px;border:1px solid #d5d8dd;border-radius:18px;font-size:12px;color:#5f6368;text-decoration:none;background:#fff">环境探针（临时）</a>
+  <div style="padding:22px 0 calc(14px + var(--pxid-inner-tab-space, 59px + env(safe-area-inset-bottom,0px)));text-align:center">
+  <a href="probe.html" style="display:inline-block;padding:9px 18px;border:1px solid var(--pxid-color-line);border-radius:18px;font-size:12px;color:var(--pxid-color-action);text-decoration:none;background:var(--pxid-color-surface)">环境探针（临时）</a>
   </div>
   </div>
   <a class="post-entry" href="./post-compose.html" aria-label="发布">
@@ -568,8 +572,9 @@ body{
 </div>
 
 <script src="./demo/fullscreen.js?v=2" defer></script>
+<script src="./demo/app-tabs.js?v=4" data-root-tab="discover" data-tab-shell="true" defer></script>
 <script src="./demo/api.js?v=4" defer></script>
-<script src="./demo/app.js?v=22" defer></script>
+<script src="./demo/app.js?v=26" defer></script>
 <script>/* carousel-count */
 (function(){
   document.querySelectorAll('[data-carousel]').forEach(function(g){
@@ -592,8 +597,8 @@ body{
   window.addEventListener('scroll', f, {passive:true}); f();
 })();
 </script>
-<script src="./demo/hero-media.js?v=2" defer></script>
-<script src="./demo/hero-swipe.js?v=4" defer></script>
+<script src="./demo/hero-media.js?v=3" defer></script>
+<script src="./demo/hero-swipe.js?v=5" defer></script>
 <script src="./demo/post-entry.js?v=1" defer></script>
 </body>
 </html>

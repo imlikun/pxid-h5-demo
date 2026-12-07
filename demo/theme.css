@@ -1,0 +1,144 @@
+/* PXID H5 夜间模式。背景、文字和操作状态由同一组色值控制。 */
+:root[data-theme="dark"] {
+  --night-window: #111316;
+  --night-surface: #181B1F;
+  --night-panel: #23272E;
+  --night-field: #2A2F37;
+  --night-line: #373C45;
+  --night-ink: #F1F3F6;
+  --night-body: #E1E5EB;
+  --night-muted: #ADB6C2;
+  --night-faint: #949FAC;
+  --night-link: #9AB3FF;
+  --night-primary: #EDF1F8;
+  --night-on-primary: #181B1F;
+  --pxid-color-surface: var(--night-surface);
+  --pxid-color-ink: var(--night-ink);
+  --pxid-color-body: var(--night-body);
+  --pxid-color-action: var(--night-muted);
+  --pxid-color-muted: var(--night-faint);
+  --pxid-color-line: var(--night-line);
+  --pxid-color-panel: var(--night-panel);
+  --pxid-color-notice: var(--night-panel);
+  --pxid-color-field: var(--night-field);
+  --pxid-color-link: var(--night-link);
+  --pxid-color-cta: var(--night-primary);
+  --pxid-color-on-cta: var(--night-on-primary);
+  --pxid-color-cta-quiet: var(--night-field);
+  --pxid-color-cta-quiet-text: var(--night-body);
+  --pxid-color-dialog-backdrop: rgba(0,0,0,.62);
+  --pxid-color-native-tab-surface: var(--night-surface);
+  --pxid-color-native-tab-idle-reference: var(--night-muted);
+  --pxid-color-native-tab-active-reference: var(--night-link);
+  --pxid-color-top-tab-idle: var(--night-muted);
+  --bg-page: var(--night-surface);
+  --bg-card: var(--night-panel);
+  --bg-block: var(--night-panel);
+  --bg-chip: var(--night-panel);
+  --bg-search: var(--night-field);
+  --bg-sub: var(--night-panel);
+  --surface-sub: var(--night-panel);
+  --line: var(--night-line);
+  --line-border: var(--night-line);
+  --link-blue: var(--night-link);
+  --text-body: var(--night-body);
+  --text-primary: var(--night-ink);
+  --text-secondary: var(--night-muted);
+  --text-sub: var(--night-muted);
+  --text-tertiary: var(--night-faint);
+  --poster-paper: var(--night-surface);
+  --poster-ink: var(--night-ink);
+  --poster-muted: var(--night-muted);
+  color: var(--night-body);
+  background-color: var(--night-window);
+  color-scheme: dark;
+}
+
+:where(html[data-theme="dark"]) body { color:var(--night-body); background-color:var(--night-window); }
+:where(html[data-theme="dark"]) :is(.app, .content-frame, .fold-content, .feed, .fold-reading .nav,
+  .fold-reading .bar, .fold-reading .actions, .fold-reading .tools, .fold-reading .subnav,
+  .nav--solid, .demo-nav-on-paper, .demo-dialog, .post-menu, .demo-video-dialog, .bar__note, .fold-reading .tabs, .fold-reading .foot),
+:where(html[data-theme="dark"]) #evsheet {
+  background-color:var(--night-surface); color:var(--night-body); border-color:var(--night-line);
+}
+:where(html[data-theme="dark"]) :is(.nav--solid, .demo-nav-on-paper) { box-shadow:0 1px 0 var(--night-line); }
+:where(html[data-theme="dark"]) :is(.nav--solid, .demo-nav-on-paper) :is(.nav__tab, .nav__btn) { color:var(--night-muted); }
+:where(html[data-theme="dark"]) :is(.nav--solid, .demo-nav-on-paper) .nav__tab--on { color:var(--night-ink); }
+:where(html[data-theme="dark"]) :is(.nav--solid, .demo-nav-on-paper) .nav__underline { background-color:var(--night-ink); }
+
+:where(html[data-theme="dark"]) :is(.pc__name, .pc__text, .author__name, .body-text, .demo-comment,
+  .prod__name, .prod__price, .art-title, .intro h3, .fold-reading h1, .fold-reading h2) { color:var(--night-ink); }
+:where(html[data-theme="dark"]) :is(.demo-muted, .demo-submit-row, .demo-empty, .demo-comment__meta,
+  .demo-dialog__close, .post-entry, .actions__icon, .bar__icon, .featured-shelf__more, .rteaser__more,
+  .tool, .bar__note, .fold-reading .intro p) { color:var(--night-muted); }
+:where(html[data-theme="dark"]) :is(.tag, .pc__topic, .demo-article-tag, .body-text .tag, .demo-comment__meta button) { color:var(--night-link); }
+
+:where(html[data-theme="dark"]) :is(.demo-field, .demo-comment__avatar, .demo-result-list a, .demo-option,
+  .actions__input, .bar__input, .searchbox, .search__field, .picked__item, .author__badge,
+  .nav__publish[disabled], .bar__btn:disabled, .tag-pill, .tool-card) {
+  background-color:var(--night-field); color:var(--night-body); border-color:var(--night-line);
+}
+:where(html[data-theme="dark"]) :is(.demo-search-input, .demo-field, .member-form input, .member-form textarea, .member-form select) { color:var(--night-ink); }
+:where(html[data-theme="dark"]) :is(.member-form input, .member-form textarea, .member-form select) { background-color:var(--night-field); }
+:where(html[data-theme="dark"]) :is(.prod__pic, .featured-product .prod__pic, .pc__tile, .post-menu__divider, .poster-prepare,
+  .event__pic, .card .thumb, .tpl, .tpl:active, .tpl__pic, .tpl--plain .tpl__pic, .subcard, .topicbar, .mev__st) {
+  background-color:var(--night-panel); color:var(--night-body); border-color:var(--night-line);
+}
+:where(html[data-theme="dark"]) :is(.tpl__title, .subcard__text, .subcard__btn, .topicbar__text) { color:var(--night-ink); }
+:where(html[data-theme="dark"]) :is(.tpl__desc, .tpl__arrow) { color:var(--night-muted); }
+:where(html[data-theme="dark"]) .subcard__btn svg { stroke:currentColor; }
+:where(html[data-theme="dark"]) :is(.post-menu__item, .post-menu__item svg) { color:var(--night-ink); }
+:where(html[data-theme="dark"]) :is(.demo-button, .nav__publish--on, .bar__btn--buy, .action-dark, .sidenav__item--on,
+  .topicbar__btn, .mev__st--live) {
+  background-color:var(--night-primary); color:var(--night-on-primary); border-color:var(--night-primary);
+}
+:where(html[data-theme="dark"]) :is(.demo-button--light, .bar__btn--cart) {
+  background-color:var(--night-panel); color:var(--night-ink); border-color:var(--night-line);
+}
+:where(html[data-theme="dark"]) :is(.post-entry, .float) { background-color:var(--night-panel); color:var(--night-ink); }
+:where(html[data-theme="dark"]) .mev,
+:where(html[data-theme="dark"]) #evsheet .ev { border-color:var(--night-line); }
+:where(html[data-theme="dark"]) :is(.cal-ring, .cal-legend__ring) { border-color:var(--night-faint); }
+:where(html[data-theme="dark"]) :is(.cal-dot, .cal-legend__dot),
+:where(html[data-theme="dark"]) .cal-cell--today::before { background-color:var(--night-primary); }
+:where(html[data-theme="dark"]) .cal-cell--today span { color:var(--night-on-primary); }
+:where(html[data-theme="dark"]) :is(.mev__m, .mev__sub),
+:where(html[data-theme="dark"]) #evsheet .ev__s { color:var(--night-muted); }
+:where(html[data-theme="dark"]) :is(.demo-dialog, .post-menu)::backdrop { background:var(--pxid-color-dialog-backdrop); }
+:where(html[data-theme="dark"]) :is(a,button,input,textarea,select):focus-visible { outline-color:var(--night-link); }
+
+.pxid-theme-marker {
+  position: fixed; z-index: 20; inset: 0; width: 84px; height: 84px; margin: auto;
+  display: grid; place-items: center; border-radius: 50%; pointer-events: none;
+  color: #ffe1a3; background: #2b3038;
+  border: 1px solid #ffffff22; box-shadow: 0 0 0 8px #cdd8f012, 0 10px 28px #080c1340;
+}
+.pxid-theme-marker[data-theme-target="light"] {
+  color: #8e531d; background: #fff6e3;
+  border-color: #dbb98755; box-shadow: 0 0 0 8px #fff1d928, 0 10px 28px #4d341524;
+}
+.pxid-theme-marker svg { display: block; width: 42px; height: 42px; }
+:root[data-pxid-theme-transition="fallback"] .pxid-theme-marker {
+  animation: pxid-theme-icon 620ms cubic-bezier(.22,.65,.25,1) both;
+}
+:root[data-pxid-theme-transition="snapshot"] .pxid-theme-marker { view-transition-name: pxid-theme-icon; }
+:root[data-pxid-theme-transition]::view-transition-group(root) { animation-duration: 620ms; }
+:root[data-pxid-theme-transition]::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+:root[data-pxid-theme-transition]::view-transition-new(root) {
+  animation: pxid-theme-expand 380ms 110ms cubic-bezier(.22,.65,.25,1) both;
+  mix-blend-mode: normal;
+}
+:root[data-pxid-theme-transition]::view-transition-group(pxid-theme-icon) { z-index: 1; animation-duration: 620ms; }
+:root[data-pxid-theme-transition]::view-transition-new(pxid-theme-icon) {
+  animation: pxid-theme-icon 620ms cubic-bezier(.22,.65,.25,1) both;
+  mix-blend-mode: normal;
+}
+@keyframes pxid-theme-expand {
+  from { clip-path: circle(0 at 50% 50%); }
+  to { clip-path: circle(75vmax at 50% 50%); }
+}
+@keyframes pxid-theme-icon {
+  0% { opacity: 0; transform: scale(.74) rotate(-12deg); }
+  23%, 69% { opacity: 1; transform: scale(1) rotate(0); }
+  100% { opacity: 0; transform: scale(.94) rotate(5deg); }
+}

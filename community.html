@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+  <script src="./demo/theme.js?v=1"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>品向智行 · 社区</title>
@@ -260,7 +261,7 @@ body{
   display:flex;
   flex-direction:column;
   gap:24.7px;
-  padding-bottom:calc(40px + 59px + env(safe-area-inset-bottom,0px))  /* 40 设计留白 + 59 原生 tab */;
+  padding-bottom:calc(40px + var(--pxid-inner-tab-space, 59px + env(safe-area-inset-bottom,0px)));
 }
 .pc{position:relative}
 
@@ -336,11 +337,14 @@ body{
 
 </style>
 <link rel="stylesheet" href="./demo/base.css?v=4">
-<link rel="stylesheet" href="./demo/discover-feed.css?v=2">
+<link rel="stylesheet" href="./demo/discover-feed.css?v=3">
 <link rel="stylesheet" href="./demo/fonts.css?v=1">
 <link rel="stylesheet" href="./demo/hero-media.css?v=1">
-<link rel="stylesheet" href="./demo/post-entry.css?v=1">
-<link rel="stylesheet" href="./demo/foldable.css?v=2">
+<link rel="stylesheet" href="./demo/post-entry.css?v=2">
+<link rel="stylesheet" href="./demo/foldable.css?v=5">
+<link rel="stylesheet" href="./demo/app-tokens.css?v=2">
+<link rel="stylesheet" href="./demo/app-tabs.css?v=3">
+  <link rel="stylesheet" href="./demo/theme.css?v=1">
 </head>
 <body class="fold-layout fold-home fold-discover fold-community">
 
@@ -413,7 +417,7 @@ body{
   </div>
 
   <!-- 俱乐部横幅 -->
-  <div class="club" onclick="location.href='topic-detail.html'" style="cursor:pointer">
+  <div class="club" style="cursor:pointer">
     <img src="./assets/v2/club_bg.jpg" alt="品向智行俱乐部" loading="lazy" decoding="async" fetchpriority="low">
     <div class="club__txt">
       <div class="club__t">俱乐部</div>
@@ -796,14 +800,18 @@ body{
 <script>
 (function(){
   var t=document.querySelectorAll('.nav__tab');
-  if(t[0]) t[0].onclick=function(){location.href='recommend.html'};
-  if(t[1]) t[1].onclick=function(){location.href='community.html'};
-  if(t[2]) t[2].onclick=function(){location.href='activity.html'};
+  t.forEach(function (tab, index) {
+    tab.onclick=function () {
+      var target=['recommend.html','community.html','activity.html'][index];
+      if (!window.PXIDAppTabs?.openInShell?.(target)) location.assign(target);
+    };
+  });
 })();
 </script>
 <script src="./demo/fullscreen.js?v=2" defer></script>
+<script src="./demo/app-tabs.js?v=4" data-root-tab="discover" data-tab-shell="true" defer></script>
 <script src="./demo/api.js?v=4" defer></script>
-<script src="./demo/app.js?v=22" defer></script>
+<script src="./demo/app.js?v=26" defer></script>
 <script>/* nav-solid */
 (function(){
   var nav=document.querySelector('.nav'); if(!nav) return;
@@ -811,8 +819,8 @@ body{
   window.addEventListener('scroll', f, {passive:true}); f();
 })();
 </script>
-<script src="./demo/hero-media.js?v=2" defer></script>
-<script src="./demo/hero-swipe.js?v=4" defer></script>
+<script src="./demo/hero-media.js?v=3" defer></script>
+<script src="./demo/hero-swipe.js?v=5" defer></script>
 <script src="./demo/post-entry.js?v=1" defer></script>
 </body>
 </html>

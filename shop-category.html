@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+  <script src="./demo/theme.js?v=1"></script>
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>品向智行 · 精选分类</title>
@@ -24,15 +25,16 @@ body{
 }
 .app{
   position:relative;width:min(420px,100%);margin:0 auto;
-  height:100vh;display:flex;flex-direction:column;
+  height:100vh;height:100dvh;display:flex;flex-direction:column;
   background:var(--bg-page);overflow:hidden;
 }
 
 /* 顶部：返回 + 搜索 */
 .topbar{
   flex:none;display:flex;align-items:center;gap:8px;
-  height:56px;
-  padding:0 12px 0 6px;
+  --category-inset:max(var(--pxid-host-inset-top,0px),env(safe-area-inset-top,0px));
+  height:calc(56px + var(--category-inset));
+  padding:var(--category-inset) 12px 0 6px;
   background:var(--bg-page);
 }
 .topbar__back{
@@ -46,6 +48,16 @@ body{
   font-size:15px;color:var(--text-tertiary);
 }
 .searchbar svg{width:18px;height:18px;flex:none}
+.category-tabs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));flex:none}
+.category-tabs > * {
+  position:relative;display:grid;min-height:44px;place-items:center;
+  color:var(--text-primary);text-decoration:none;font-size:17px
+}
+.category-tabs [aria-current]{font-weight:600}
+.category-tabs [aria-current]::after{
+  content:"";position:absolute;inset:auto 0 3px;width:36.9px;height:2.4px;margin-inline:auto;
+  border-radius:2px;background:currentColor
+}
 
 /* 主体：左导航 + 右内容 */
 .main{flex:1;min-height:0;display:flex;border-top:1px solid var(--line-border)}
@@ -141,6 +153,7 @@ body{
 <link rel="stylesheet" href="./demo/base.css?v=4">
 <link rel="stylesheet" href="./demo/fonts.css?v=1">
 <link rel="stylesheet" href="./demo/foldable.css?v=2">
+  <link rel="stylesheet" href="./demo/theme.css?v=1">
 </head>
 <body class="fold-layout fold-reading">
 <div class="app">
@@ -154,6 +167,11 @@ body{
       <span>搜索商品</span>
     </div>
   </div>
+
+  <nav class="category-tabs" aria-label="精选导航">
+    <a href="./featured.html">精选</a>
+    <span aria-current="page">分类</span>
+  </nav>
 
   <div class="main">
 
@@ -228,6 +246,6 @@ body{
 
 </div>
 <script src="./demo/fullscreen.js?v=2" defer></script>
-<script src="./demo/app.js?v=18" defer></script>
+<script src="./demo/app.js?v=27" defer></script>
 </body>
 </html>
