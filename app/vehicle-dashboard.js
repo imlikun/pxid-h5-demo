@@ -96,7 +96,7 @@
     </section>`;
   }
 
-  function modelStage(model, name) {
+  function modelStage(model, name, settings, icon) {
     const viewer = modeled.has(model) ? `
       <div class="vehicle-model-slot" data-vehicle-model="${model}" data-model-kind="owner" data-model-options="{}">
         <span class="vehicle-model-hint">拖动旋转 · 双指缩放</span>
@@ -109,6 +109,7 @@
     return `<div class="vehicle-stage">
       <img src="${cutout(model) || photo(model)}" alt="${escape(name)} 整车" decoding="async"${cutout(model) ? ' data-cutout' : ''}>
       ${viewer}
+      <a class="vehicle-settings-link" href="${settings}" aria-label="车辆设置" title="车辆设置">${icon('settings')}</a>
     </div>`;
   }
 
@@ -140,7 +141,7 @@
           <a href="#profile/messages" aria-label="消息通知">${icon('bell')}</a>
         </div>` : ''}
       </header>
-      ${modelStage(model,name)}
+      ${modelStage(model,name,base+'/vehicle-settings',icon)}
       <div class="vehicle-panel">
         <dl class="vehicle-readings">
           <div><dt>预计续航</dt><dd>${demo.range}<small>km</small></dd></div>
@@ -164,12 +165,9 @@
         </div>` : `<a class="vehicle-detail-link" href="${base}/details">
           ${icon('info')}<span><strong>车辆详情</strong><small>查看里程、锁车状态和电量</small></span>${next}
         </a>`}
-        <a class="vehicle-detail-link vehicle-settings-link" href="${base}/vehicle-settings">
-          ${icon('settings')}<strong>车辆设置</strong>${next}
-        </a>
       </div>
       <section class="vehicle-tool-section">
-        <div class="vehicle-section-heading"><h2>用车工具</h2><a href="${base}/settings">${icon('settings')}设置</a></div>
+        <div class="vehicle-section-heading"><h2>用车工具</h2><a href="${base}/settings" aria-label="更多用车工具">更多${next}</a></div>
         <div class="vehicle-tools">${preferredTools().map(id=>{
           const [label,glyph,copy,link] = tools[id];
           const caption = id === 'fence' ? (active.fence ? '已开启' : '未开启') : id === 'care' && car ? care : copy;
@@ -289,7 +287,14 @@
 
   const vehicleLink = (href,label,primary=false) => `<a class="action vehicle-action${primary ? ' action-dark' : ''}" href="${href}">${label}</a>`;
   const readings = items => `<dl class="member-record">${items.map(([name,value])=>`<div><dt>${name}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>`;
-  const map = (description,fence=false) => `<figure class="vehicle-map${fence ? ' vehicle-map--fence' : ''}"><img src="../assets/v2/routes/map-hongze.svg" alt="${description}"></figure>`;
+  const demoLocation = '淮安 · 洪泽区';
+  const vehicleMap = (icon, fence = false) => `<figure class="vehicle-map${fence ? ' vehicle-fence-map' : ''}"${fence ? ' data-fence-active="false"' : ''}>
+    <img src="./media/hongze-fence-basemap.svg" width="640" height="400" alt="淮安市洪泽区真实路网">
+    ${fence ? '<svg class="vehicle-fence-map__overlay" viewBox="0 0 640 400" aria-hidden="true"><circle cx="320" cy="200" r="116.28"/></svg>' : ''}
+    <div class="vehicle-map__pin">${icon('pin')}<span>演示车位</span></div>
+    <figcaption><span class="vehicle-map__scale">500 米</span>
+      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></figcaption>
+  </figure>`;
 
   const inspectionParts = [
     {key:'motor', name:'电机', state:'normal', art:'./configurator/media/part-p5-motor.webp'},
@@ -435,8 +440,8 @@
     diagram.querySelector('img').decode().then(start,start);
   }
 
-  function mountPosition(root, fenceLink) {
-    root.innerHTML = map('沿河绿道示意地图') + '<div class="member-card"><h2>沿河绿道</h2><p>车辆定位示例</p></div>' +
+  function mountPosition(root, icon, fenceLink) {
+    root.innerHTML = vehicleMap(icon) + `<div class="member-card"><h2>${demoLocation}</h2><p>演示车辆位置</p></div>` +
       (fenceLink ? vehicleLink(fenceLink,'电子围栏') : '');
   }
 
@@ -764,14 +769,16 @@
       return;
     }
     if (key === 'position') {
-      return mountPosition(root,base+'/fence');
+      return mountPosition(root,icon,base+'/fence');
     }
     if (key === 'fence') {
-      root.innerHTML = map('示例围栏范围',true) + '<div class="member-card"><h2>车辆电子围栏</h2><p role="status"></p></div>' +
+      root.innerHTML = vehicleMap(icon,true) + `<div class="member-card"><h2>车辆电子围栏</h2><p>${demoLocation}，围栏半径 500 米</p><p role="status"></p></div>` +
         '<button type="button" class="action action-dark vehicle-action"></button>';
       const button = root.querySelector('button');
       const status = root.querySelector('[role=status]');
+      const preview = root.querySelector('.vehicle-fence-map');
       function sync() {
+        preview.dataset.fenceActive = String(active.fence);
         status.textContent = active.fence ? '演示围栏已开启' : '演示围栏未开启';
         button.textContent = active.fence ? '关闭演示围栏' : '启用演示围栏';
       }

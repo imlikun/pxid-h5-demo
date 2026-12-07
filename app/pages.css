@@ -351,10 +351,6 @@ body.has-app-navigation .content-frame {
 .maintenance-reminder .vehicle-cycle-metrics div + div { border-color:var(--pxid-color-line); }
 .maintenance-reminder .maintenance-reminder__hint { font-size:var(--pxid-font-size-meta); }
 .maintenance-checks-intro { margin-bottom:10px; font-size:var(--pxid-font-size-caption); }
-.maintenance-appointment {
-  position:sticky; bottom:0; padding-block:8px max(8px,env(safe-area-inset-bottom,0px));
-  background:var(--pxid-color-surface);
-}
 .maintenance-appointment .action { width:100%; }
 
 @media (prefers-reduced-motion:no-preference) {

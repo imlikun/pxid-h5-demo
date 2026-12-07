@@ -19,6 +19,12 @@
 .vehicle-stage:has(.vehicle-model-slot[data-model-ready="true"]) > img { visibility: hidden; }
 .vehicle-stage .vehicle-model-slot { position: absolute; inset: 0; pointer-events: none; isolation: isolate; }
 .vehicle-stage .vehicle-model-slot[data-model-ready="true"] { pointer-events: auto; }
+.vehicle-stage > .vehicle-settings-link {
+  position:absolute; z-index:2; inset:8px 8px auto auto; display:grid; place-items:center; width:44px; height:44px;
+  color:var(--pxid-color-ink); background:var(--pxid-color-surface); border:1px solid var(--pxid-color-line);
+  border-radius:var(--pxid-radius-control);
+}
+.vehicle-settings-link svg { width:21px; height:21px; }
 .vehicle-model-host { position: absolute; inset: 0; }
 .vehicle-model-host canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .vehicle-model-controls, .vehicle-model-hint { display: none; }
@@ -66,14 +72,22 @@
 .vehicle-lock-state svg, .vehicle-lock-button svg { width: 17px; height: 17px; }
 .vehicle-lock {
   --lock-progress: 0%;
+  --lock-thumb-bg: #f7f8fb; --lock-thumb-ink: #232938;
   position: relative; min-width: 0; height: 50px; border-radius: var(--pxid-radius-control);
-  overflow: hidden; background: var(--pxid-color-panel); color: var(--pxid-color-ink);
+  overflow: hidden; background-color: #262c37; color: #fff;
+}
+.vehicle-lock[data-locked="false"] {
+  --lock-thumb-bg: #3158c3; --lock-thumb-ink: #fff;
+  background-color: #e8efff; color: #183474;
 }
 .vehicle-lock__thumb {
   position: absolute; z-index: 1; inset-block-start: 5px;
   left: clamp(5px,calc(var(--lock-progress) - 20px),calc(100% - 45px));
   display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
-  color: var(--pxid-color-on-cta, #fff); background: var(--pxid-color-cta); pointer-events: none;
+  color: var(--lock-thumb-ink); background-color: var(--lock-thumb-bg); pointer-events: none;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .vehicle-lock, .vehicle-lock__thumb { transition:background-color .18s ease, color .18s ease; }
 }
 .vehicle-lock__thumb svg, .vehicle-lock__end svg { width: 18px; height: 18px; }
 .vehicle-lock__end { display: grid; place-items: center; position: absolute; right: 12px; top: 16px; opacity: .63; }
@@ -91,9 +105,6 @@
 .vehicle-detail-link strong, .vehicle-detail-link small { display: block; }
 .vehicle-detail-link small { margin-top: 1px; color: var(--pxid-color-action); font-size: 12px; }
 .vehicle-detail-link > svg:last-child, .vehicle-dashboard .item-row > svg { width: 17px; height: 17px; }
-.vehicle-settings-link { min-height:48px; }
-.vehicle-settings-link strong { font-size:var(--pxid-font-size-button); }
-
 .vehicle-mileage {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; column-gap: 8px;
   padding: 4px 3px; border-top: 1px solid var(--pxid-color-line); color: var(--pxid-color-action);
@@ -138,12 +149,30 @@
   border-radius: 20px; color: var(--pxid-color-on-cta, #fff); background: var(--pxid-color-cta); font-size: 13px;
 }
 .vehicle-toast:empty { margin: 0; }
-.vehicle-map { position: relative; margin: 0; border-radius: var(--pxid-radius-control); overflow: hidden; background: var(--pxid-color-panel); }
-.vehicle-map img { height: 230px; object-fit: cover; }
-.vehicle-map--fence::after {
-  content: ''; position: absolute; inset: 14% 27%; border: 2px solid var(--pxid-color-link);
-  border-radius: 50%; background: color-mix(in srgb,var(--pxid-color-link) 15%,transparent);
+.vehicle-map {
+  position:relative; margin:0; border-radius:var(--pxid-radius-control); overflow:hidden; color:#1f2937; background:#edf0e9;
 }
+.vehicle-map > img { height:auto; aspect-ratio:8 / 5; object-fit:contain; }
+.vehicle-fence-map__overlay { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.vehicle-fence-map__overlay circle {
+  fill:#3b68ff24; stroke:#315bef; stroke-width:2; stroke-dasharray:5 4; vector-effect:non-scaling-stroke;
+}
+.vehicle-fence-map[data-fence-active="true"] .vehicle-fence-map__overlay circle { fill:#3b68ff35; stroke-dasharray:none; }
+.vehicle-map__pin {
+  position:absolute; top:50%; left:50%; translate:-50% -50%; display:grid; place-items:center; width:32px; height:32px;
+  color:#fff; background:#2453d8; border:2px solid #fff; border-radius:50%; box-shadow:0 2px 6px #24356640;
+}
+.vehicle-map__pin svg { width:17px; height:17px; }
+.vehicle-map__pin span {
+  position:absolute; top:50%; left:calc(100% + 6px); translate:0 -50%; padding:3px 6px; white-space:nowrap;
+  color:#1f2937; background:#fffffff2; border-radius:4px; font-size:11px; font-weight:650;
+}
+.vehicle-map figcaption {
+  position:absolute; inset:auto 0 0; display:flex; justify-content:space-between; align-items:end;
+  gap:4px; padding:6px; line-height:1.2; font-size:10px;
+}
+.vehicle-map figcaption a, .vehicle-map__scale { padding:2px 4px; background:#fffffff2; border-radius:2px; }
+.vehicle-map__scale { width:18.17%; border-bottom:2px solid #354354; text-align:center; }
 .vehicle-auxiliary .vehicle-action { justify-content: center; width: 100%; margin: 0; }
 .vehicle-inspection {
   --inspection-normal: #1c704c;

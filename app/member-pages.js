@@ -37,12 +37,15 @@
   };
   const profileSettings = [['关于品向智行','#profile/about'],['联系与帮助','#service/help']];
   const careMonthlyPrice = 19;
+  const dataMonthlyPrice = 9;
+  const dataYearlyPrice = 99;
   const renewalPages = {
     data:{
       title:'流量卡续费', planTitle:'车机流量套餐', confirm:'确认演示续费', success:'演示流量已续费',
       plans:{
-        month:{label:'月套餐', price:9, unit:'月', description:'1 GB · 30 天'},
-        year:{label:'年套餐', price:99, unit:'年', description:'12 GB · 365 天'},
+        month:{label:'月套餐', price:dataMonthlyPrice, unit:'月', description:'1 GB · 30 天'},
+        year:{label:'年套餐', price:dataYearlyPrice, unit:'年', description:'12 GB · 365 天',
+          offer:'省 ¥' + (12 * dataMonthlyPrice - dataYearlyPrice)},
       },
     },
     care:{
@@ -106,7 +109,7 @@
     });
   }
 
-  function openWelcomeGift(root, icon, onClaim) {
+  function openWelcomeGift(root, icon, {canClaim = true, onBind, onDismiss} = {}) {
     const currentYear = Number(new Intl.DateTimeFormat('en',{year:'numeric',timeZone:'Asia/Shanghai'}).format(Date.now()));
     const years = Array.from({length:currentYear - 1899}, (_, index)=>currentYear - index);
     const dialog = document.createElement('dialog');
@@ -116,10 +119,10 @@
       <button type="button" class="welcome-gift__close" data-gift-close aria-label="关闭欢迎礼">${icon('close')}</button>
       <div class="welcome-gift__steps">
         <section class="welcome-gift__step" data-gift-step="invite">
-          <div class="welcome-gift__intro"><h2 tabindex="-1">你的绑车欢迎礼</h2><p>首次绑定车辆可领，每个账号限一次。</p></div>
+          <div class="welcome-gift__intro"><h2 tabindex="-1">你的绑车欢迎礼</h2><p>${canClaim ? '首次绑定车辆可领，每个账号限一次。' : '首次成功绑定车辆后可领取。'}</p></div>
           <div class="welcome-gift__preview"><img src="${welcomeGiftImage}" width="640" height="640" alt="" decoding="async"></div>
           <div class="welcome-gift__actions">
-            <button type="button" class="action action-dark" data-gift-next>打开欢迎礼</button>
+            <button type="button" class="action action-dark" data-gift-next>${canClaim ? '打开欢迎礼' : '去绑定车辆'}</button>
             <button type="button" class="action welcome-gift__later" data-gift-close>稍后领取</button>
           </div>
         </section>
@@ -140,7 +143,7 @@
             <div class="welcome-gift__ticket-copy"><img src="./media/logo-white.svg" alt="" width="48" height="12"><strong>补签卡</strong></div>
             <div class="welcome-gift__ticket-amount">${icon('calendar')}<span data-gift-quantity></span></div>
           </div>
-          <button type="button" class="action action-dark" data-gift-finish>${onClaim ? '收下' : '去签到积分'}</button>
+          <button type="button" class="action action-dark" data-gift-finish>去签到积分</button>
         </section>
       </div>
     </div>`;
@@ -148,7 +151,7 @@
     const form = dialog.querySelector('form');
     const submit = form.querySelector('[type=submit]');
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-    let reward;
+    let claimed = false;
 
     function showStep(step) {
       const start = steps.offsetHeight;
@@ -166,7 +169,7 @@
       active.querySelector('h2').focus({preventScroll:true});
     }
 
-    function close(after) {
+    function close(after = onDismiss) {
       if (submit.disabled || !dialog.open || dialog.hasAttribute('data-closing')) return;
       dialog.dataset.closing = '';
       const finish = () => { dialog.close(); after?.(); };
@@ -180,15 +183,15 @@
 
     dialog.addEventListener('close',()=>{
       dialog.remove();
-      if (reward && root.isConnected) onClaim?.(reward);
+      if (claimed) root.querySelector('[data-gift-open]')?.remove();
     });
     dialog.addEventListener('cancel',event=>{ event.preventDefault(); close(); });
     dialog.addEventListener('click',event=>{ if (event.target === dialog) close(); });
     dialog.querySelectorAll('[data-gift-close]').forEach(button=>{ button.onclick = () => close(); });
-    dialog.querySelector('[data-gift-next]').onclick = () => showStep('profile');
-    dialog.querySelector('[data-gift-finish]').onclick = () => close(onClaim ? null : ()=>{ location.hash = '#profile/points'; });
+    dialog.querySelector('[data-gift-next]').onclick = () => canClaim ? showStep('profile') : close(onBind);
+    dialog.querySelector('[data-gift-finish]').onclick = () => close(()=>{ location.hash = '#profile/points'; });
     bindForm(form,'welcome-gift',result=>{
-      reward = result.welcomeGift;
+      claimed = true;
       dialog.querySelector('[data-gift-quantity]').textContent = '×' + result.rewardCards;
       showStep('reward');
     });
@@ -501,8 +504,6 @@
         root.innerHTML = `<div class="member-card points-summary"><h2>积分 ${data.points}</h2><p>每日签到可得 1 积分。</p>${icon('calendar')}</div>
           <form class="member-form" data-daily-checkin><p class="member-state" role="status"></p><button class="action action-dark"
           type="submit" ${data.checkedIn ? 'disabled' : ''}>${data.checkedIn ? '今日已签到' : '今日签到'}</button></form>
-          ${gift.canClaim ? `<button type="button" class="welcome-gift-entry" data-gift-open><img src="${welcomeGiftImage}" width="48" height="38" alt="">
-            <span><strong>绑车欢迎礼</strong><small>领取首次绑车奖励</small></span>${icon('next')}</button>` : ''}
           ${gift.claimed ? `<section class="member-card checkin-cards">
             <h2 tabindex="-1" data-gift-balance>补签卡 <span>${gift.cards} 张</span></h2>
             <p>每张可补签昨天一次，获得 1 积分。</p>
@@ -511,10 +512,6 @@
             <p class="member-state" role="status">${pointsStatus}</p>
           </section>` : ''}`;
         bindForm(root.querySelector('[data-daily-checkin]'),'checkin',()=>loadMember(root,show));
-        root.querySelector('[data-gift-open]')?.addEventListener('click',()=>openWelcomeGift(root,icon,welcomeGift=>{
-          show({...data,welcomeGift},'欢迎礼已到账');
-          root.querySelector('[data-gift-balance]').focus({preventScroll:true});
-        }));
         const makeup = root.querySelector('[data-makeup-checkin]');
         if (makeup) bindForm(makeup,'make-up',result=>{
           show({...data,welcomeGift:result.welcomeGift,points:result.points},'昨天补签成功，积分 +1');
@@ -684,7 +681,7 @@
     const active = hasDemoRenewal(key);
     const root = outer(page,entry.title,back,heading,`
       <p class="renewal-status" data-data-renewed${active ? '' : ' hidden'}>${entry.success}</p>
-      ${renewalPlans(key)}${links([['我的车库','#profile/vehicles'],['联系客服','#service/customer-service']])}`);
+      ${renewalPlans(key)}${links([['联系客服','#service/customer-service']])}`);
     bindRenewalPlans(root,key,step,()=>{ root.querySelector('[data-data-renewed]').hidden = false; });
   }
 
@@ -711,7 +708,6 @@
 
   const vehicleDraftKey = 'pxid-demo-bind-vehicle';
   let pendingVehicle;
-  let welcomeGiftVehicle = '';
   function setVehicleDraft(draft) {
     pendingVehicle = draft;
     try {
@@ -742,13 +738,14 @@
     return draft.source === 'models' ? '#service/bind-confirm' : '#profile/bind-confirm';
   }
 
-  function openVehicleBinding(page, view, chosenModel, back, heading) {
+  function openVehicleBinding(page, view, chosenModel, back, heading, icon) {
     const source = view === 'profile' ? 'profile' : 'models';
     const model = models.includes(chosenModel) ? chosenModel : 'P5';
     const pending = vehicleDraft();
     const previous = pending?.source === source && (source === 'profile' || pending.model === model) ? pending : null;
     const root = outer(page,'绑定车辆',source === 'models' ? '#models/' + model : back,heading,'');
     loadMember(root,data=>{
+      const gift = data.welcomeGift;
       root.innerHTML = `<div class="member-card"><h2>添加车辆</h2><p>模拟扫描车身二维码，或手动输入演示车辆识别码。</p>
         <button class="action" type="button" data-demo-vin>模拟扫码识别</button></div>
         <form class="member-form">
@@ -756,9 +753,15 @@
             spellcheck="false" autocomplete="off" autocapitalize="characters" value="${escape(previous?.vin)}"></label>
           <p class="member-state" role="status">演示识别码 ${demoVehicleId(model)}</p>
           <button class="action action-dark" type="submit">${data.account ? '下一步 · 确认车辆' : '登录并继续'}</button>
-        </form>`;
+        </form>
+        ${gift && !gift.claimed ? `<button type="button" class="welcome-gift-entry" data-gift-open><img src="${welcomeGiftImage}" width="48" height="38" alt="">
+          <span><strong>绑车欢迎礼</strong><small>${gift.canClaim ? '领取首次绑车奖励' : '首次绑车成功后可领取'}</small></span>${icon('next')}</button>` : ''}`;
       const field = root.querySelector('[name=vin]');
-      root.querySelector('[data-demo-vin]').onclick = () => {
+      const scan = root.querySelector('[data-demo-vin]');
+      root.querySelector('[data-gift-open]')?.addEventListener('click',()=>openWelcomeGift(root,icon,{
+        canClaim:gift.canClaim, onBind:()=>scan.focus(),
+      }));
+      scan.onclick = () => {
         field.value = demoVehicleId(model);
         root.querySelector('[role=status]').textContent = '已识别演示车辆';
       };
@@ -778,7 +781,7 @@
     });
   }
 
-  function openVehicleConfirmation(page, heading) {
+  function openVehicleConfirmation(page, heading, icon) {
     const draft = vehicleDraft();
     if (!draft) {
       location.replace('#profile/bind');
@@ -798,9 +801,17 @@
         <form class="member-form"><p class="member-state" role="status"></p><button class="action action-dark" type="submit">确认绑定</button>
         ${action('重新输入',vehicleBindEntry(draft))}</form>`;
       bindForm(root.querySelector('form'),'vehicle',result=>{
-        if (firstVehicle) welcomeGiftVehicle = result.record.id;
         setVehicleDraft(null);
-        location.replace('#profile/vehicles/' + result.record.id);
+        const next = '#profile/vehicles/' + encodeURIComponent(result.record.id);
+        if (!firstVehicle || data.welcomeGift?.claimed) {
+          location.replace(next);
+          return;
+        }
+        page.querySelector('.page-heading h1').textContent = '绑定成功';
+        document.title = '绑定成功 · 品向智行';
+        root.innerHTML = `<section class="member-card"><h2>${escape(window.PXIDVehicleDashboard.nameOf(draft.model))}</h2>
+          <p>车辆已绑定，可在爱车页查看。</p></section>${action('前往爱车',next,true)}`;
+        openWelcomeGift(root,icon,{onDismiss:()=>location.replace(next)});
       },()=>({model:draft.model,vin:draft.vin}));
     });
   }
@@ -828,13 +839,7 @@
           return;
         }
         if (title) vehicleUI.mountAuxiliary(root,key,car.model,car,icon);
-        else {
-          vehicleUI.mount(root,{ model:car.model, car, icon });
-          if (welcomeGiftVehicle === id) {
-            welcomeGiftVehicle = '';
-            if (data.welcomeGift?.canClaim) openWelcomeGift(root,icon);
-          }
-        }
+        else vehicleUI.mount(root,{ model:car.model, car, icon });
         return;
       }
       root.innerHTML = vehicleList(vehicles);
@@ -1186,8 +1191,8 @@
     if (view === 'virtual') return openVirtual(page,model,heading,icon,vehicleSubpage([id,...extra].join('/')));
     if (Object.hasOwn(labels,key)) return openRecords(page,key,id,back,heading);
     if (key === 'login') return openAccount(page,heading,id,extra);
-    if (key === 'bind') return openVehicleBinding(page,view,id,back,heading);
-    if (key === 'bind-confirm') return openVehicleConfirmation(page,heading);
+    if (key === 'bind') return openVehicleBinding(page,view,id,back,heading,icon);
+    if (key === 'bind-confirm') return openVehicleConfirmation(page,heading,icon);
     if (key === 'activity-scan') {
       return outer(page,'扫码参加活动','#profile/scan',heading,`<p>识别活动码后可查看活动详情。</p>` +
         action('识别演示活动码','../activity-detail.html?id=' + encodeURIComponent(activities[0].id),true));
@@ -1205,7 +1210,7 @@
     if (key === 'rescue') return openRescue(page,heading,icon);
     if (key === 'position') {
       const root = outer(page,'车辆位置','#service/rescue',heading,'');
-      return window.PXIDVehicleDashboard.mountPosition(root);
+      return window.PXIDVehicleDashboard.mountPosition(root,icon);
     }
     if (key === 'inspect') {
       const root = outer(page,'检测结果',back,heading,'');

@@ -290,6 +290,7 @@
         ${timing}
         <p class="maintenance-reminder__hint">${cycle}</p>
       </section>
+      <div class="maintenance-appointment">${action('预约保养', '#service/booking' + (knownModel ? '/' + knownModel : ''), 'action-dark')}</div>
       <section aria-labelledby="maintenance-checks-title">
         <h2 id="maintenance-checks-title">建议保养项目</h2>
         <p class="maintenance-checks-intro">骑行前检查轮胎、制动、车灯和电池固定情况。清洁或维护车辆前，先关闭车辆电源。</p>
@@ -298,17 +299,13 @@
       </section>
       <ul class="item-list">
         ${row('我的预约', 'calendar', '#profile/bookings')}
-        ${row('折叠与日常使用', 'book', '#service/guide')}
-        ${row('查看车辆说明书', 'file', '#service/manual' + (knownModel ? '/' + knownModel : ''))}
       </ul>
-      <div class="maintenance-appointment">${action('预约保养', '#service/booking' + (knownModel ? '/' + knownModel : ''), 'action-dark')}</div>
     </section>`;
   }
 
   async function bindMaintenance(requestedModel, requestedVehicle) {
     const heading = page.querySelector('#maintenance-reminder-title');
     const booking = page.querySelector('.maintenance-appointment a');
-    const manual = page.querySelector('a[href^="#service/manual"]');
     const knownModel = serviceModels.includes(requestedModel) ? requestedModel : '';
     if (knownModel && !requestedVehicle) return;
     const member = await window.PXIDMember.read().catch(() => null);
@@ -318,7 +315,6 @@
     const selectedModel = car?.model || knownModel || 'P9';
     heading.textContent = `${selectedModel} 保养提醒`;
     booking.href = '#service/booking/' + selectedModel + (car ? '/' + encodeURIComponent(car.id) : '');
-    if (car) manual.href = '#service/manual/' + selectedModel;
   }
 
   const serviceArticles = {
