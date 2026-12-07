@@ -1493,6 +1493,14 @@ window.PXID_DATA = {
     return image;
   }
 
+  function bindPostImages(nodes, images) {
+    nodes.forEach((node,index) => {
+      node.setAttribute('aria-label','查看第 ' + (index + 1) + ' 张图片');
+      node.setAttribute('aria-haspopup','dialog');
+    });
+    activate(nodes, (node,index) => (window.PXIDPostViewer || gallery)(images,index,node));
+  }
+
   function actionButton(node, label) {
     const replacement = element('button', node.className + ' demo-actions-input', label);
     replacement.type = 'button';
@@ -1566,8 +1574,12 @@ window.PXID_DATA = {
       one('.who__ava').src = post.avatar;
       one('.meta').textContent = '昨天 · ' + post.views + ' 浏览量';
       const cover = one('.cover img');
+      const previewImages = [];
       cover.hidden = !post.images.length;
-      if (post.images[0]) cover.src = post.images[0];
+      if (post.images[0]) {
+        cover.src = post.images[0];
+        previewImages.push(cover);
+      }
       const body = one('.body');
       const figures = all('.fig', body);
       const opening = all(':scope > p', body);
@@ -1581,9 +1593,12 @@ window.PXID_DATA = {
           figure.hidden = true;
           return;
         }
-        one('img', figure).src = source;
+        const image = one('img', figure);
+        image.src = source;
+        previewImages.push(image);
         one('figcaption', figure).textContent = '骑行随拍';
       });
+      bindPostImages(previewImages,post.images);
       if (tag) one('.tags').replaceChildren(tag);
       const sharing = button('↗', () => share(postURL(id), post.title), 'demo-article-share');
       sharing.setAttribute('aria-label', '分享');
@@ -1601,9 +1616,9 @@ window.PXID_DATA = {
       if (tag) text.append(document.createTextNode(' '), tag);
       const images = one('.gallery');
       images.classList.add('demo-tap-images');
-      images.replaceChildren(...post.images.map(postImage));
+      images.replaceChildren(...post.images.map((source,index)=>postImage(source,index,index > 0)));
       images.hidden = post.images.length === 0;
-      activate(all('img', images), (node, i) => gallery(post.images, i));
+      bindPostImages(all('img', images),post.images);
       all('.author, .actions, .nav [aria-label="分享"]').forEach(node => { node.hidden = false; });
       activate('.nav [aria-label="分享"]', () => share(postURL(id, null, false, remote), post.title));
     }
