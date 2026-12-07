@@ -9,6 +9,7 @@
   const links = items => `<ul class="item-list">${items.map(([label, href]) => `<li><a class="item-row" href="${href}"><span>${label}</span><span aria-hidden="true">›</span></a></li>`).join('')}</ul>`;
   const options = items => items.map(([id,label]) => `<option value="${escape(id)}">${escape(label)}</option>`).join('');
   const formsHint = '记录保存在本 H5，示例门店供选择时段。';
+  const welcomeGiftImage = './media/vehicle-welcome-gift.webp';
   const date = new Intl.DateTimeFormat('zh-CN',{dateStyle:'medium',timeStyle:'short'});
   const definitions = {
     booking:{ title:'我的预约', empty:'还没有预约记录', add:'预约保养', href:'#service/booking', status:'已登记 · 待确认' },
@@ -103,6 +104,97 @@
         if (form.isConnected) inputs.forEach(input=>{ input.disabled = false; });
       }
     });
+  }
+
+  function openWelcomeGift(root, icon, onClaim) {
+    const currentYear = Number(new Intl.DateTimeFormat('en',{year:'numeric',timeZone:'Asia/Shanghai'}).format(Date.now()));
+    const years = Array.from({length:currentYear - 1899}, (_, index)=>currentYear - index);
+    const dialog = document.createElement('dialog');
+    dialog.className = 'welcome-gift';
+    dialog.setAttribute('aria-label','绑车欢迎礼');
+    dialog.innerHTML = `<div class="welcome-gift__body">
+      <button type="button" class="welcome-gift__close" data-gift-close aria-label="关闭欢迎礼">${icon('close')}</button>
+      <div class="welcome-gift__steps">
+        <section class="welcome-gift__step" data-gift-step="invite">
+          <div class="welcome-gift__intro"><h2 tabindex="-1">你的绑车欢迎礼</h2><p>首次绑定车辆可领，每个账号限一次。</p></div>
+          <div class="welcome-gift__preview"><img src="${welcomeGiftImage}" width="640" height="640" alt="" decoding="async"></div>
+          <div class="welcome-gift__actions">
+            <button type="button" class="action action-dark" data-gift-next>打开欢迎礼</button>
+            <button type="button" class="action welcome-gift__later" data-gift-close>稍后领取</button>
+          </div>
+        </section>
+        <section class="welcome-gift__step" data-gift-step="profile" hidden>
+          <div class="welcome-gift__intro"><h2 tabindex="-1">完善用车资料</h2><p>资料选填，你也可以直接领取。</p></div>
+          <form class="member-form">
+            <div class="welcome-gift__fields">
+              <label>性别<select name="gender"><option value="">暂不填写</option><option value="male">男</option><option value="female">女</option></select></label>
+              <label>出生年份<select name="birthYear"><option value="">暂不填写</option>${years.map(year=>`<option value="${year}">${year} 年</option>`).join('')}</select></label>
+            </div>
+            <p class="member-state" role="status"></p>
+            <button type="submit" class="action action-dark">领取欢迎礼</button>
+          </form>
+        </section>
+        <section class="welcome-gift__step" data-gift-step="reward" hidden>
+          <div class="welcome-gift__intro"><h2 tabindex="-1">欢迎礼已到账</h2><p>错过昨天的签到时，可用补签卡补上。</p></div>
+          <div class="welcome-gift__ticket">
+            <div class="welcome-gift__ticket-copy"><img src="./media/logo-white.svg" alt="" width="48" height="12"><strong>补签卡</strong></div>
+            <div class="welcome-gift__ticket-amount">${icon('calendar')}<span data-gift-quantity></span></div>
+          </div>
+          <button type="button" class="action action-dark" data-gift-finish>${onClaim ? '收下' : '去签到积分'}</button>
+        </section>
+      </div>
+    </div>`;
+    const steps = dialog.querySelector('.welcome-gift__steps');
+    const form = dialog.querySelector('form');
+    const submit = form.querySelector('[type=submit]');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    let reward;
+
+    function showStep(step) {
+      const start = steps.offsetHeight;
+      steps.getAnimations().forEach(animation=>animation.cancel());
+      steps.querySelector('[data-gift-step]:not([hidden])').hidden = true;
+      const active = steps.querySelector(`[data-gift-step="${step}"]`);
+      active.hidden = false;
+      if (!reducedMotion.matches) {
+        const height = steps.offsetHeight;
+        steps.animate([{height:start+'px',overflow:'clip'},{height:height+'px',overflow:'clip'}],
+          {duration:255,easing:'cubic-bezier(.22,.75,.22,1)'});
+        active.animate([{opacity:0,translate:'0 7px'},{opacity:1,translate:'0 0'}],
+          {duration:205,easing:'ease-out'});
+      }
+      active.querySelector('h2').focus({preventScroll:true});
+    }
+
+    function close(after) {
+      if (submit.disabled || !dialog.open || dialog.hasAttribute('data-closing')) return;
+      dialog.dataset.closing = '';
+      const finish = () => { dialog.close(); after?.(); };
+      if (reducedMotion.matches) {
+        finish();
+      } else {
+        dialog.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(calc(100% + 24px))',opacity:0}],
+          {duration:185,easing:'cubic-bezier(.4,0,.8,.2)',fill:'forwards'}).finished.then(finish,finish);
+      }
+    }
+
+    dialog.addEventListener('close',()=>{
+      dialog.remove();
+      if (reward && root.isConnected) onClaim?.(reward);
+    });
+    dialog.addEventListener('cancel',event=>{ event.preventDefault(); close(); });
+    dialog.addEventListener('click',event=>{ if (event.target === dialog) close(); });
+    dialog.querySelectorAll('[data-gift-close]').forEach(button=>{ button.onclick = () => close(); });
+    dialog.querySelector('[data-gift-next]').onclick = () => showStep('profile');
+    dialog.querySelector('[data-gift-finish]').onclick = () => close(onClaim ? null : ()=>{ location.hash = '#profile/points'; });
+    bindForm(form,'welcome-gift',result=>{
+      reward = result.welcomeGift;
+      dialog.querySelector('[data-gift-quantity]').textContent = '×' + result.rewardCards;
+      showStep('reward');
+    });
+    root.append(dialog);
+    dialog.showModal();
+    steps.querySelector('h2').focus({preventScroll:true});
   }
 
   async function compressImage(file) {
@@ -385,7 +477,7 @@
         if (name) name.textContent = result.nickname;
       });
     }
-    function show(data) {
+    function show(data, pointsStatus = '') {
       if (key === 'messages') {
         const routes = { booking:'bookings',feedback:'feedback-log',repair:'work-orders',activity:'activities',vehicle:'vehicles' };
         const records = data.records.filter(record=>Object.hasOwn(routes,record.kind));
@@ -405,10 +497,29 @@
         return;
       }
       if (key === 'points') {
-        root.innerHTML = `<div class="member-card"><h2>积分 ${data.points}</h2><p>每日签到可得 1 积分。</p></div>
-          <form class="member-form"><p class="member-state" role="status"></p><button class="action action-dark"
-          type="submit" ${data.checkedIn ? 'disabled' : ''}>${data.checkedIn ? '今日已签到' : '今日签到'}</button></form>`;
-        bindForm(root.querySelector('form'),'checkin',()=>loadMember(root,show));
+        const gift = data.welcomeGift || {};
+        root.innerHTML = `<div class="member-card points-summary"><h2>积分 ${data.points}</h2><p>每日签到可得 1 积分。</p>${icon('calendar')}</div>
+          <form class="member-form" data-daily-checkin><p class="member-state" role="status"></p><button class="action action-dark"
+          type="submit" ${data.checkedIn ? 'disabled' : ''}>${data.checkedIn ? '今日已签到' : '今日签到'}</button></form>
+          ${gift.canClaim ? `<button type="button" class="welcome-gift-entry" data-gift-open><img src="${welcomeGiftImage}" width="48" height="38" alt="">
+            <span><strong>绑车欢迎礼</strong><small>领取首次绑车奖励</small></span>${icon('next')}</button>` : ''}
+          ${gift.claimed ? `<section class="member-card checkin-cards">
+            <h2 tabindex="-1" data-gift-balance>补签卡 <span>${gift.cards} 张</span></h2>
+            <p>每张可补签昨天一次，获得 1 积分。</p>
+            ${gift.cards ? `<form class="member-form" data-makeup-checkin><p class="member-state" role="status"></p>
+              <button class="action" type="submit" ${gift.makeupDay ? '' : 'disabled'}>${gift.makeupDay ? '补签昨天' : '昨天已签到'}</button></form>` : ''}
+            <p class="member-state" role="status">${pointsStatus}</p>
+          </section>` : ''}`;
+        bindForm(root.querySelector('[data-daily-checkin]'),'checkin',()=>loadMember(root,show));
+        root.querySelector('[data-gift-open]')?.addEventListener('click',()=>openWelcomeGift(root,icon,welcomeGift=>{
+          show({...data,welcomeGift},'欢迎礼已到账');
+          root.querySelector('[data-gift-balance]').focus({preventScroll:true});
+        }));
+        const makeup = root.querySelector('[data-makeup-checkin]');
+        if (makeup) bindForm(makeup,'make-up',result=>{
+          show({...data,welcomeGift:result.welcomeGift,points:result.points},'昨天补签成功，积分 +1');
+          root.querySelector('[data-gift-balance]').focus({preventScroll:true});
+        },()=>({day:gift.makeupDay}));
         return;
       }
       if (data.account && (key === 'account' || accountSection)) {
@@ -424,7 +535,7 @@
         ];
         root.innerHTML = `<div class="member-card"><h2 data-profile-name>${escape(data.nickname || data.account)}</h2>
           <p>账号 ${escape(data.account)}</p></div>
-          <div class="settings-list">${sections.map(([id,label,content])=>`
+          <div class="settings-list profile-account-sections">${sections.map(([id,label,content])=>`
             <details class="settings-disclosure" name="profile-settings"${id===accountSection?' open':''}>
               <summary><span>${label}</span>${icon('down')}</summary>
               <div class="settings-panel">${content}</div>
@@ -600,6 +711,7 @@
 
   const vehicleDraftKey = 'pxid-demo-bind-vehicle';
   let pendingVehicle;
+  let welcomeGiftVehicle = '';
   function setVehicleDraft(draft) {
     pendingVehicle = draft;
     try {
@@ -678,12 +790,15 @@
         location.replace('#profile/login/bind');
         return;
       }
+      const firstVehicle = !data.records.some(record=>record.kind === 'vehicle');
+      if (firstVehicle) new Image().src = welcomeGiftImage;
       root.innerHTML = `<div class="member-card"><h2>确认绑定 ${draft.model}</h2><p>请核对演示车辆信息。</p>
         <dl class="member-record"><div><dt>车型</dt><dd>${draft.model}</dd></div>
         <div><dt>车辆识别码</dt><dd>${draft.vin}</dd></div></dl></div>
         <form class="member-form"><p class="member-state" role="status"></p><button class="action action-dark" type="submit">确认绑定</button>
         ${action('重新输入',vehicleBindEntry(draft))}</form>`;
       bindForm(root.querySelector('form'),'vehicle',result=>{
+        if (firstVehicle) welcomeGiftVehicle = result.record.id;
         setVehicleDraft(null);
         location.replace('#profile/vehicles/' + result.record.id);
       },()=>({model:draft.model,vin:draft.vin}));
@@ -713,7 +828,13 @@
           return;
         }
         if (title) vehicleUI.mountAuxiliary(root,key,car.model,car,icon);
-        else vehicleUI.mount(root,{ model:car.model, car, icon });
+        else {
+          vehicleUI.mount(root,{ model:car.model, car, icon });
+          if (welcomeGiftVehicle === id) {
+            welcomeGiftVehicle = '';
+            if (data.welcomeGift?.canClaim) openWelcomeGift(root,icon);
+          }
+        }
         return;
       }
       root.innerHTML = vehicleList(vehicles);
@@ -773,44 +894,26 @@
 
   function startWelcomeVideo(welcome) {
     const video = welcome.querySelector('video');
-    const control = welcome.querySelector('.account-welcome__playback');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const lifecycle = new AbortController();
     const options = {signal:lifecycle.signal};
-    let playingOnRequest;
     video.muted = true;
-
-    function updateControl() {
-      const playing = !video.paused;
-      const label = playing ? '暂停背景视频' : '播放背景视频';
-      control.dataset.playing = String(playing);
-      control.setAttribute('aria-label',label);
-      control.title = label;
-    }
 
     function syncPlayback() {
       const automatic = !reduced.matches && !navigator.connection?.saveData;
-      if (!window.PXIDAppTabs.foreground() || !(playingOnRequest ?? automatic) || video.error) {
+      if (!window.PXIDAppTabs.foreground() || !automatic || video.error) {
         video.pause();
         return;
       }
       if (!video.hasAttribute('src')) video.src = './media/login-ride-loop.mp4';
-      video.play().catch(updateControl);
+      video.play().catch(()=>{});
     }
 
-    control.onclick = () => {
-      playingOnRequest = video.paused;
-      syncPlayback();
-    };
-    video.addEventListener('play',updateControl,options);
     video.addEventListener('playing',()=>{
       welcome.dataset.videoReady = '';
-      updateControl();
     },options);
-    video.addEventListener('pause',updateControl,options);
     video.addEventListener('error',()=>{
       delete welcome.dataset.videoReady;
-      control.hidden = true;
     },options);
     document.addEventListener('visibilitychange',syncPlayback,options);
     window.addEventListener('pxid-tab-visibility',syncPlayback,options);
@@ -827,7 +930,7 @@
     syncPlayback();
   }
 
-  function showAccountWelcome(page, welcome, back, icon) {
+  function showAccountWelcome(page, welcome) {
     const tabs = window.PXIDAppTabs;
     document.title = '欢迎来到品向智行';
     page.innerHTML = `<section class="account-welcome" aria-labelledby="account-welcome-title">
@@ -835,14 +938,6 @@
       <video class="account-welcome__film" aria-hidden="true" muted playsinline loop preload="none" disablepictureinpicture disableremoteplayback></video>
       <header class="account-welcome__header">
         <img src="./media/logo-white.svg" alt="PXID" width="76" height="19">
-        <div class="account-welcome__controls">
-          <button type="button" class="account-welcome__playback" aria-label="播放背景视频" title="播放背景视频">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path class="account-welcome__play-mark" d="m9 6 9 6-9 6z"/><path class="account-welcome__pause-mark" d="M9 6v12m6-12v12"/>
-            </svg>
-          </button>
-          <button type="button" class="account-welcome__close" aria-label="关闭登录欢迎页">${icon('close')}</button>
-        </div>
       </header>
       <div class="account-welcome__entry">
         <div class="account-welcome__intro"><h1 id="account-welcome-title" tabindex="-1">欢迎来到<br>品向智行</h1>
@@ -862,11 +957,6 @@
       };
     }
     bindQuickSignIn(page);
-    page.querySelector('.account-welcome__close').onclick = () => {
-      if (tabs.finishStartupLogin('browse')) return;
-      if (history.state?.pxidAppBack) history.back();
-      else location.replace(back);
-    };
     page.querySelector('.account-welcome__browse').onclick = () => {
       if (welcome.endsWith('/bind')) setVehicleDraft(null);
       if (!tabs.finishStartupLogin('browse')) location.assign(tabs.href('models/P5'));
@@ -889,29 +979,40 @@
     },'正在退出…');
   }
 
-  function openAccount(page, heading, next, extra, icon) {
+  function openAccount(page, heading, next, extra) {
     const draft = next === 'bind' ? vehicleDraft() : null;
-    const back = draft ? vehicleBindEntry(draft) : '#profile';
+    const query = new URLSearchParams(location.search);
+    const configurationId = Number(query.get('configuration'));
+    const model = query.get('model');
+    let checkout;
+    if (next === 'purchase' && Number.isSafeInteger(configurationId) && configurationId > 0 &&
+        Object.hasOwn(window.PXIDCatalog.models,model)) {
+      checkout = new URL('../shop-detail.html',location.href);
+      checkout.searchParams.set('id','model-' + model.toLowerCase());
+      checkout.searchParams.set('configuration',String(configurationId));
+    }
+    const back = checkout ? './configurator/?from=profile#config-done' : draft ? vehicleBindEntry(draft) : '#profile';
     const welcome = next === 'bind' ? '#profile/login/bind' : '#profile/login';
-    const showForm = next === 'form' || (next === 'bind' && extra[0] === 'form');
+    const showForm = next === 'form' || ((next === 'bind' || checkout) && extra[0] === 'form');
     page.innerHTML = '<section class="detail-body member-content"></section>';
     let creating = false;
     let method = 'password';
-    function resumeBinding() {
-      if (!draft) return false;
-      location.replace(vehicleConfirmation(draft));
+    function resumeAction() {
+      if (checkout) location.replace(checkout.href);
+      else if (draft) location.replace(vehicleConfirmation(draft));
+      else return false;
       return true;
     }
     function render(data) {
       if (data.account) {
-        if (resumeBinding() || window.PXIDAppTabs?.finishStartupLogin?.()) return;
+        if (resumeAction() || window.PXIDAppTabs?.finishStartupLogin?.()) return;
         const root = outer(page,'账号管理',back,heading,'');
         root.innerHTML = `<div class="member-card"><h2>${escape(data.account)}</h2><p>已登录品向智行 H5</p></div>` + logoutForm();
         bindLogout(root);
         return;
       }
       if (!showForm) {
-        showAccountWelcome(page,welcome,back,icon);
+        showAccountWelcome(page,welcome);
         return;
       }
       const title = '账号登录 / 注册';
@@ -930,7 +1031,7 @@
       document.title = title + ' · 品向智行';
       page.innerHTML = `<section class="account-login">
         <img class="account-login__photo" src="./media/p1-first-frame.webp" alt="" fetchpriority="high">
-        ${heading(title,welcome)}
+        ${heading(title,checkout ? back : welcome)}
         <div class="account-login__entry">
           <div class="account-login__methods" role="tablist" aria-label="登录方式">${modes.map(([id,text])=>`
             <button type="button" id="login-tab-${id}" role="tab" data-login-method="${id}" aria-controls="login-panel-${id}">${text}</button>`).join('')}</div>
@@ -981,7 +1082,7 @@
         return window.PXIDAccount.submit(creating ? 'register' : 'login',fields);
       },()=>{
         try { localStorage.removeItem('pxid_nick'); } catch {}
-        if (!resumeBinding() && !window.PXIDAppTabs?.finishStartupLogin?.()) location.hash = 'profile';
+        if (!resumeAction() && !window.PXIDAppTabs?.finishStartupLogin?.()) location.hash = 'profile';
       });
     }
     loadMember(page.querySelector('.member-content'),render);
@@ -1084,7 +1185,7 @@
     const back = view === 'profile' ? '#profile' : '#service';
     if (view === 'virtual') return openVirtual(page,model,heading,icon,vehicleSubpage([id,...extra].join('/')));
     if (Object.hasOwn(labels,key)) return openRecords(page,key,id,back,heading);
-    if (key === 'login') return openAccount(page,heading,id,extra,icon);
+    if (key === 'login') return openAccount(page,heading,id,extra);
     if (key === 'bind') return openVehicleBinding(page,view,id,back,heading);
     if (key === 'bind-confirm') return openVehicleConfirmation(page,heading);
     if (key === 'activity-scan') {

@@ -5,6 +5,7 @@
   const {models:V2_MODELS, modelOrder:models, labels:V2_LABELS, introductions:modelIntroductions, assets} =
     window.PXIDConfigurationCatalog;
   const api = window.PXIDConfigurations;
+  const shop = window.PRODUCTS;
   const screen = document.querySelector('#screen');
   const dialog = document.querySelector('#sheet');
   const device = document.querySelector('#device');
@@ -19,6 +20,7 @@
   const image = key => assets[key] || assets.p9;
   const v2Gallery = (key, caption, format = '') => ({key, caption, format});
   let plansStatus = 'loading';
+  let signedIn = false;
   let pendingRead;
   let saveInProgress = false;
   let lastSave;
@@ -455,6 +457,22 @@
     if (!dialog.open) dialog.showModal();
   }
 
+  function purchaseAction(plan) {
+    const productId = 'model-' + plan.model.toLowerCase();
+    if (!shop[productId]?.price) {
+      return '<a class="button soft wide config-purchase" href="../#service/customer-service">联系门店购买</a>';
+    }
+    if (!Number.isSafeInteger(plan.id)) return '';
+    const target = new URL(signedIn ? '../../shop-detail.html' : '../',location.href);
+    target.searchParams.set('configuration',String(plan.id));
+    if (signedIn) target.searchParams.set('id',productId);
+    else {
+      target.searchParams.set('model',plan.model);
+      target.hash = 'profile/login/purchase/form';
+    }
+    return `<a class="button dark wide config-purchase" href="${escapeHtml(target.href)}">${signedIn ? '全款购买' : '登录购买'}</a>`;
+  }
+
   function savedConfigPage() {
     let content;
     if (plansStatus === 'loading') {
@@ -467,12 +485,12 @@
         <div class="section-header"><h2>${escapeHtml(plan.model)} 定制方案</h2><span class="small">已保存</span></div>
         <dl class="summary">${plan.lines.map(([label,value]) => `<dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd>`).join('')}</dl>
         <button class="button soft wide" data-v2="reopen" data-value="${escapeHtml(plan.model)}">继续定制 ${escapeHtml(plan.model)}</button>
+        ${purchaseAction(plan)}
       </section>`).join('');
     } else {
       content = `<section class="section">${empty('settings','还没有保存的定制','选好车型与配置后，可在这里查看方案。',button('选择车型','config-models','dark'))}</section>`;
     }
-    const profileLink = state.tab === 'profile' ? '' : `<section class="section">${button('前往我的','profile','soft wide')}</section>`;
-    return sub('我的定制',content + profileLink,iconButton('plus','新建定制','data-v2="choose"'));
+    return sub('我的定制',content,iconButton('plus','新建定制','data-v2="choose"'));
   }
 
   function render({ focus = false } = {}) {
@@ -489,8 +507,9 @@
     if (pendingRead) return pendingRead;
     plansStatus = 'loading';
     if (state.route !== 'config-models') render();
-    pendingRead = api.list().then(plans => {
+    pendingRead = Promise.all([api.list(),window.PXIDAccount.read().catch(()=>null)]).then(([plans,account]) => {
       v2Saved = plans;
+      signedIn = Boolean(account);
       plansStatus = 'ready';
     }).catch(() => {
       plansStatus = 'error';
@@ -581,7 +600,6 @@
     if (action === 'reload-plans') refreshPlans();
     if (go === 'config-done') navigate(go);
     if (go === 'config-models') v2Choose();
-    if (go === 'profile') location.assign('../#profile');
   });
   addEventListener('popstate', () => { if (dialog.open) dialog.close(); readRoute({focus:true}); });
   addEventListener('pageshow', event => { if (event.persisted && state.route === 'config-done') refreshPlans(); });

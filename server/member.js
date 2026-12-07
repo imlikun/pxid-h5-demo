@@ -11,6 +11,8 @@ const activities = new Map([...list, anniversary].map(item => [item.id, item]));
 const shanghaiDay = new Intl.DateTimeFormat('sv-SE', { timeZone:'Asia/Shanghai' });
 const recordPrefixes = { booking:'YY', feedback:'FK', repair:'GD', activity:'HD', checkin:'JF', vehicle:'CL' };
 const mediaPrefix = '/demo-api/member/media/';
+const welcomeGiftCards = 2;
+const yesterday = () => shanghaiDay.format(Date.now() - 86400000);
 
 function normalized(kind, body) {
   const { model, store, slot, service, category, activityId } = body;
@@ -56,6 +58,10 @@ module.exports = function mountMember(app, db) {
       id TEXT PRIMARY KEY, record_id TEXT NOT NULL REFERENCES member_records(id) ON DELETE CASCADE,
       mime TEXT NOT NULL, bytes BLOB NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS member_welcome_gifts (
+      visitor TEXT PRIMARY KEY, claimed_at INTEGER NOT NULL, cards INTEGER NOT NULL CHECK (cards >= 0),
+      gender TEXT, birth_year INTEGER
+    );
   `);
 
   const getProfile = db.prepare('SELECT nickname FROM member_profiles WHERE visitor=?');
@@ -67,6 +73,22 @@ module.exports = function mountMember(app, db) {
   const insertMedia = db.prepare('INSERT INTO member_media VALUES (?, ?, ?, ?)');
   const readMedia = db.prepare('SELECT m.mime, m.bytes FROM member_media m JOIN member_records r ON m.record_id=r.id WHERE m.id=? AND r.visitor=?');
   const record = row => ({ id:row.id, kind:row.kind, createdAt:row.created_at, ...JSON.parse(row.payload) });
+  const hasVehicle = db.prepare("SELECT 1 FROM member_records WHERE visitor=? AND kind='vehicle' LIMIT 1");
+  const getGift = db.prepare('SELECT cards FROM member_welcome_gifts WHERE visitor=?');
+  const addGift = db.prepare(`INSERT INTO member_welcome_gifts (visitor, claimed_at, cards, gender, birth_year)
+    VALUES (?, ?, ?, ?, ?) ON CONFLICT(visitor) DO NOTHING`);
+  const spendCard = db.prepare('UPDATE member_welcome_gifts SET cards=cards-1 WHERE visitor=? AND cards>0');
+
+  function readWelcomeGift(visitor, account) {
+    const gift = account && getGift.get(visitor);
+    const day = yesterday();
+    const cards = gift?.cards || 0;
+    return {
+      canClaim:Boolean(account && !gift && hasVehicle.get(visitor)),
+      claimed:Boolean(gift), cards,
+      makeupDay:cards && !find.get(visitor, 'checkin', day) ? day : null,
+    };
+  }
 
   const save = db.transaction((visitor, kind, key, payload, images) => {
     const digest = crypto.createHash('sha256').update(JSON.stringify(payload));
@@ -80,6 +102,13 @@ module.exports = function mountMember(app, db) {
     insert.run(id, visitor, kind, key, JSON.stringify(stored), fingerprint, createdAt);
     images.forEach((image, index) => insertMedia.run(id + '-' + index, id, image.mime, image.bytes));
     return { id, kind, createdAt, ...stored };
+  });
+
+  const makeUpCheckin = db.transaction((visitor, day) => {
+    if (find.get(visitor, 'checkin', day)) return '昨天已经签到';
+    if (!spendCard.run(visitor).changes) return '补签卡已用完';
+    save(visitor, 'checkin', day, { day }, []);
+    return '';
   });
 
   app.use('/member', requireVisitor);
@@ -113,9 +142,10 @@ module.exports = function mountMember(app, db) {
 
   app.get('/member', (req, res) => {
     const visitor = res.locals.h5Visitor;
+    const account = res.locals.h5Account;
     const day = shanghaiDay.format(Date.now());
-    res.json({ ok:true, member:{ account:res.locals.h5Account?.username || null, nickname:getProfile.get(visitor)?.nickname || '', records:getRecords.all(visitor).map(record),
-      points:points.get(visitor).count, checkedIn:Boolean(find.get(visitor, 'checkin', day)) } });
+    res.json({ ok:true, member:{ account:account?.username || null, nickname:getProfile.get(visitor)?.nickname || '', records:getRecords.all(visitor).map(record),
+      points:points.get(visitor).count, checkedIn:Boolean(find.get(visitor, 'checkin', day)), welcomeGift:readWelcomeGift(visitor, account) } });
   });
 
   app.get('/member/media/:id', (req, res) => {
@@ -137,6 +167,26 @@ module.exports = function mountMember(app, db) {
       if (!nickname || Array.from(nickname).length > 20) return res.status(400).json({ ok:false, error:'请输入 1 至 20 字的昵称' });
       setProfile.run(visitor, nickname);
       return res.json({ ok:true, nickname });
+    }
+    if (kind === 'welcome-gift' || kind === 'make-up') {
+      const account = res.locals.h5Account;
+      if (!account) return res.status(401).json({ ok:false, error:'请先登录账号' });
+      if (kind === 'welcome-gift') {
+        if (!hasVehicle.get(visitor)) return res.status(403).json({ ok:false, error:'绑定车辆后可领取欢迎礼' });
+        const { gender = '', birthYear = '' } = body;
+        const year = Number(shanghaiDay.format(Date.now()).slice(0, 4));
+        if (!['', 'male', 'female'].includes(gender) || typeof birthYear !== 'string' || (birthYear &&
+          (!/^\d{4}$/.test(birthYear) || Number(birthYear) < 1900 || Number(birthYear) > year))) {
+          return res.status(400).json({ ok:false, error:'请检查选填资料' });
+        }
+        addGift.run(visitor, Date.now(), welcomeGiftCards, gender || null, birthYear ? Number(birthYear) : null);
+        return res.json({ ok:true, rewardCards:welcomeGiftCards, welcomeGift:readWelcomeGift(visitor, account) });
+      }
+      const day = yesterday();
+      if (body.day !== day) return res.status(409).json({ ok:false, error:'日期已更新，请重新打开签到积分' });
+      const error = makeUpCheckin.immediate(visitor, day);
+      if (error) return res.status(409).json({ ok:false, error });
+      return res.json({ ok:true, points:points.get(visitor).count, welcomeGift:readWelcomeGift(visitor, account) });
     }
     if (kind === 'vehicle' && !res.locals.h5Account) {
       return res.status(401).json({ ok:false, error:'登录后才能绑定车辆' });

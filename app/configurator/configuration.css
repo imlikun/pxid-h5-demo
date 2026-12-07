@@ -22,6 +22,7 @@ body[data-app-only] #device {
 
 #device[data-page="config-done"] .toast { bottom: 20px; }
 .config-status { margin-block: 0 12px; color: var(--muted); }
+.config-purchase { margin-block-start:8px; text-decoration:none; min-height:var(--pxid-height-cta); }
 body[data-app-only] :is(.v2-head,.subhead) { min-height: 50px; }
 .v2-head h1, .subhead h1 { font-size:var(--pxid-font-size-tab); font-weight:var(--pxid-font-weight-semibold); }
 body[data-app-only] #device:is([data-page="config"], [data-page="config-models"]) {

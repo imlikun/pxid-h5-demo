@@ -39,15 +39,15 @@ body{
 
 /* 搜索框：实测 top 49 / 373.4×46.7 / 左 23.3 */
 .fold-featured .fold-discover .featured-nav{
-  position:fixed;inset:0 var(--frame-inset-right,0px) auto var(--frame-inset-left,0px);
+  position:fixed;inset:var(--featured-tab-offset,63px) var(--frame-inset-right,0px) auto var(--frame-inset-left,0px);
   z-index:20;margin-inline:auto;max-width:var(--frame-width,420px);
-  height:calc(110px + var(--fold-top-inset,0px));pointer-events:none;
+  height:calc(47px + var(--fold-top-inset,0px));pointer-events:none;
 }
-.featured-nav :is(.hero__search,.hero__tab){pointer-events:auto}
+.featured-nav .hero__tab{pointer-events:auto}
 .featured-nav.nav--solid{background:var(--pxid-color-surface);box-shadow:0 1px 0 var(--pxid-color-line)}
 .hero__search{
   position:absolute;
-  top:calc(9px + var(--fold-top-inset,0px));left:var(--btn-pad);right:var(--btn-pad);height:46.7px;
+  top:9px;left:var(--btn-pad);right:var(--btn-pad);height:46.7px;
   display:flex;align-items:center;gap:8px;
   border-radius:6px;
   background:rgba(255,255,255,.16);
@@ -60,7 +60,7 @@ body{
 
 /* Tab：两枚各宽 185，圆心 117.5 / 302.5（实测 116.4 / 301.4）*/
 .hero__tabs{
-  position:absolute;top:calc(63px + var(--fold-top-inset,0px));left:0;right:0;
+  position:absolute;top:var(--fold-top-inset,0px);left:0;right:0;
   display:flex;justify-content:center;
   z-index:3;
 }
@@ -77,11 +77,10 @@ body{
   content:'';position:absolute;left:50%;transform:translateX(-50%);
   bottom:0;width:36.9px;height:2.4px;border-radius:1.2px;background:#fff;
 }
-.featured-nav.nav--solid .hero__search{background:var(--pxid-color-panel);color:var(--pxid-color-action);backdrop-filter:none}
-.featured-nav.nav--solid .hero__search svg,.featured-nav.nav--solid .hero__tab{color:var(--pxid-color-action)}
+.featured-nav.nav--solid .hero__tab{color:var(--pxid-color-action)}
 .featured-nav.nav--solid .hero__tab--on{color:var(--pxid-color-ink)}
 .featured-nav.nav--solid .hero__tab--on::after{background:var(--pxid-color-ink)}
-.featured-shelf{scroll-margin-block-start:calc(120px + var(--fold-top-inset,0px))}
+.featured-shelf{scroll-margin-block-start:calc(56px + var(--fold-top-inset,0px))}
 
 /* Hero 文案（逐项绝对定位，全部来自实测）*/
 .hero__title{
@@ -193,10 +192,6 @@ body{
 
   <header class="fold-discover">
     <nav class="featured-nav nav" aria-label="精选导航">
-      <div class="hero__search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-        <span>搜索装备</span>
-      </div>
       <div class="hero__tabs">
         <button type="button" class="hero__tab hero__tab--on" aria-current="page">精选</button>
         <button type="button" class="hero__tab">分类</button>
@@ -220,6 +215,10 @@ body{
       <video data-src="./assets/video/hero-r4.mp4" muted loop playsinline webkit-playsinline preload="none"></video>
     </div>
     <div class="hero__mask"></div>
+    <div class="hero__search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+      <span>搜索装备</span>
+    </div>
 
     <div class="hero__title">冬季骑行装备</div>
     <div class="hero__sub">通勤和林道都用得上的装备</div>
@@ -317,6 +316,6 @@ body{
 <script src="./demo/fullscreen.js?v=2" defer></script>
 <script src="./demo/app-tabs.js?v=4" data-root-tab="featured" data-tab-shell="true" defer></script>
 <script src="./demo/hero-media.js?v=3" defer></script>
-<script src="./demo/app.js?v=27" defer></script>
+<script src="./demo/app.js?v=28" defer></script>
 </body>
 </html>

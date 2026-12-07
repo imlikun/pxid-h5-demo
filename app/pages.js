@@ -111,6 +111,7 @@
     .profile-page .profile-user strong, .profile-page .profile-car-label strong {
       font-size: var(--pxid-font-size-section); font-weight: var(--pxid-font-weight-semibold); letter-spacing:0;
     }
+    .profile-page .profile-stats, .profile-page .profile-stats button + button { border:0; }
     .profile-stats strong { font-size: var(--pxid-font-size-tab); }
     .profile-stats span { color: var(--pxid-color-action); }
     .profile-page :is(.row small, .profile-user small, .profile-car-label small) { color: var(--pxid-color-action); }
@@ -151,7 +152,6 @@
       filter: brightness(.76) saturate(.86);
       mask-image: linear-gradient(90deg, transparent, #000 29%);
     }
-    :host-context(html[data-theme="dark"]) .profile-stats button + button { border-color:var(--pxid-color-line); }
     :host-context(html[data-theme="dark"]) .profile-shortcuts .tool-glyph { color:var(--pxid-color-ink); }
     #device.device[data-page="detail"] {
       --intro-action-height: calc(60px + env(safe-area-inset-bottom, 0px));
@@ -409,6 +409,14 @@
           const items = document.createElement('ul');
           for (const item of order.items) {
             items.append(node('li', `${item.name} × ${item.quantity} · ${money.format(item.unitCents * item.quantity / 100)}`));
+          }
+          if (order.configuration?.lines?.length) {
+            const details = document.createElement('details');
+            details.append(node('summary',order.configuration.model+' 定制方案'));
+            for (const [label,value] of order.configuration.lines) details.append(node('p',label+' '+value));
+            const configuration = document.createElement('li');
+            configuration.append(details);
+            items.append(configuration);
           }
           card.append(top, node('p', date.format(order.createdAt)), items, node('strong', '订单合计 ' + money.format(order.totalCents / 100)));
           if (order.address) {

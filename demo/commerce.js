@@ -71,6 +71,10 @@
 
   window.PXIDConfigurations = {
     saveKey:checkoutKey,
+    async get(id) {
+      await ensureSession();
+      return (await request('configurations/' + encodeURIComponent(id))).plan;
+    },
     async save(key, fields) {
       await ensureSession();
       return (await request('configurations', { ...fields, saveKey:key })).plan;

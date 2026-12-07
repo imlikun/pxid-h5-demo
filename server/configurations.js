@@ -1,8 +1,16 @@
 const path = require('node:path');
-const { requireVisitor } = require('./visitor-session');
+const { guestOwner, requireVisitor } = require('./visitor-session');
 
 const { models } = require(process.env.PXID_CONFIG_CATALOG || path.join(__dirname, '../app/configurator/catalog.js'));
 const bagSides = { left:'左侧', right:'右侧', both:'两侧' };
+const record = row => ({ ...JSON.parse(row.payload), id:row.id, savedAt:row.created_at });
+
+function readOwnedConfiguration(db, req, visitor, id) {
+  if (!Number.isSafeInteger(id) || id < 1) return null;
+  const row = db.prepare(`SELECT id, payload, created_at FROM configuration_saves
+    WHERE id = ? AND visitor IN (?, ?)`).get(id,visitor,guestOwner(req) || visitor);
+  return row ? record(row) : null;
+}
 
 function normalizePlan(model, choices, bagSide) {
   if (typeof model !== 'string' || !Object.hasOwn(models, model)
@@ -47,22 +55,21 @@ module.exports = function mountConfigurations(app, db) {
   `);
 
   const readLatest = db.prepare(`
-    SELECT payload, created_at FROM configuration_saves
+    SELECT id, payload, created_at FROM configuration_saves
     WHERE visitor = ? AND id IN (
       SELECT MAX(id) FROM configuration_saves WHERE visitor = ? GROUP BY model
     ) ORDER BY id DESC
   `);
-  const findSave = db.prepare('SELECT payload, created_at FROM configuration_saves WHERE visitor=? AND save_key=?');
+  const findSave = db.prepare('SELECT id, payload, created_at FROM configuration_saves WHERE visitor=? AND save_key=?');
   const writeSave = db.prepare('INSERT INTO configuration_saves (visitor, model, save_key, payload, created_at) VALUES (?, ?, ?, ?, ?)');
-  const record = row => ({ ...JSON.parse(row.payload), savedAt:row.created_at });
 
   const save = db.transaction((visitor, key, plan) => {
     const payload = JSON.stringify(plan);
     const previous = findSave.get(visitor, key);
     if (previous) return previous.payload === payload ? record(previous) : null;
     const savedAt = Date.now();
-    writeSave.run(visitor, plan.model, key, payload, savedAt);
-    return { ...plan, savedAt };
+    const saved = writeSave.run(visitor, plan.model, key, payload, savedAt);
+    return { ...plan, id:Number(saved.lastInsertRowid), savedAt };
   });
 
   app.use('/configurations', requireVisitor);
@@ -70,6 +77,12 @@ module.exports = function mountConfigurations(app, db) {
   app.get('/configurations', (req, res) => {
     const visitor = res.locals.h5Visitor;
     res.json({ ok:true, plans:readLatest.all(visitor, visitor).map(record) });
+  });
+
+  app.get('/configurations/:id', (req, res) => {
+    const plan = readOwnedConfiguration(db,req,res.locals.h5Visitor,Number(req.params.id));
+    if (!plan) return res.status(404).json({ ok:false, error:'找不到这份定制方案' });
+    res.json({ ok:true, plan });
   });
 
   app.post('/configurations', (req, res) => {
@@ -84,3 +97,4 @@ module.exports = function mountConfigurations(app, db) {
     res.json({ ok:true, plan:saved });
   });
 };
+module.exports.readOwnedConfiguration = readOwnedConfiguration;

@@ -2243,7 +2243,11 @@ window.PXID_DATA = {
     show(0);
     const navigation = one('.featured-nav');
     if (navigation) {
-      const paintNavigation = () => navigation.classList.toggle('nav--solid', window.scrollY > 80);
+      const paintNavigation = () => {
+        const offset = Math.max(0,63 - Math.max(0,window.scrollY));
+        navigation.style.setProperty('--featured-tab-offset', offset + 'px');
+        navigation.classList.toggle('nav--solid',offset === 0);
+      };
       window.addEventListener('scroll',paintNavigation,{passive:true});
       window.addEventListener('pageshow',paintNavigation);
       paintNavigation();
@@ -2466,10 +2470,17 @@ window.PXID_DATA = {
     return line;
   }
 
-  function orderDialog(lines, fromCart = false) {
+  function orderDialog(lines, fromCart = false, configuration = null) {
     const fullPrice = lines.reduce((total, [item, count]) => total + item.price * count, 0);
     const body = element('form', 'demo-options');
-    lines.forEach(([item, count]) => body.append(element('p','demo-muted', item.name + ' × ' + count)));
+    if (configuration) {
+      body.append(element('p','',configuration.model + ' 定制方案'));
+      const options = element('ul','demo-muted');
+      configuration.lines.forEach(([label,value]) => options.append(element('li','',label + ' ' + value)));
+      body.append(options);
+    } else {
+      lines.forEach(([item, count]) => body.append(element('p','demo-muted', item.name + ' × ' + count)));
+    }
     const key = window.PXIDCommerce.checkoutKey();
     const items = lines.map(([item, count]) => ({ productId:item.id, quantity:count }));
     for (const [name, title, type, limit, autocomplete] of [
@@ -2490,7 +2501,7 @@ window.PXID_DATA = {
     const status = element('p', 'demo-muted');
     status.setAttribute('role', 'status');
     status.hidden = true;
-    const submit = element('button','demo-button','提交订单');
+    const submit = element('button','demo-button',configuration ? '提交全款订单' : '提交订单');
     submit.type = 'submit';
     body.addEventListener('submit',async event => {
       event.preventDefault();
@@ -2502,7 +2513,10 @@ window.PXID_DATA = {
       status.hidden = false;
       status.textContent = '正在保存订单…';
       try {
-        const order = await window.PXIDCommerce.checkout(key, items, { address, fromCart, rememberAddress:checkbox.checked });
+        const order = await window.PXIDCommerce.checkout(key, items, {
+          address, fromCart, rememberAddress:checkbox.checked,
+          ...(configuration ? {configurationId:configuration.id} : {}),
+        });
         sheet.close();
         const result = element('div', 'demo-options');
         result.append(
@@ -2518,7 +2532,7 @@ window.PXID_DATA = {
         close.disabled = false;
       }
     });
-    body.append(element('p', '', '合计 ' + price(fullPrice)), status, submit);
+    body.append(element('p', '', (configuration ? '全款金额（演示） ' : '合计 ') + price(fullPrice)), status, submit);
     const sheet = dialog('确认订单', body);
     const close = one('.demo-dialog__close', sheet);
     window.PXIDCommerce.address().then(address => {
@@ -2666,7 +2680,36 @@ window.PXID_DATA = {
       } catch { toast('加入购物车失败，请重试'); }
       finally { addToCart.disabled = false; }
     };
-    one('.bar__btn--buy').onclick = () => orderDialog([[item, count]]);
+    const buy = one('.bar__btn--buy');
+    const configurationId = Number(params.get('configuration'));
+    if (!params.has('configuration')) {
+      buy.onclick = () => orderDialog([[item, count]]);
+      return;
+    }
+    addToCart.hidden = true;
+    buy.textContent = '全款购买';
+    const openConfigurationOrder = async () => {
+      if (buy.disabled) return;
+      buy.disabled = true;
+      try {
+        const plan = await window.PXIDConfigurations.get(configurationId);
+        if (params.get('id') !== 'model-' + plan.model.toLowerCase() || item.id !== params.get('id')) {
+          toast('订单与定制车型不匹配');
+          return;
+        }
+        if (!(await window.PXIDAccount.read())) {
+          go(url('app/',{configuration:plan.id, model:plan.model},'profile/login/purchase/form'));
+          return;
+        }
+        orderDialog([[item,1]],false,plan);
+      } catch (error) {
+        toast(error.message || '暂时无法读取定制方案');
+      } finally {
+        buy.disabled = false;
+      }
+    };
+    buy.onclick = openConfigurationOrder;
+    openConfigurationOrder();
 
   }
 
