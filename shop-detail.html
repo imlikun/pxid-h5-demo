@@ -145,13 +145,17 @@ body{
 
 /* 参数表 */
 .spec-table{
-  width:100%;border-collapse:collapse;margin-top:14px;
+  width:100%;table-layout:fixed;border-collapse:collapse;margin-top:14px;
   font-size:13px;
   background:var(--bg-block);border-radius:var(--radius-md);overflow:hidden;
 }
-.spec-table td{padding:10px 12px;border-bottom:1px solid rgba(0,0,0,.05)}
-.spec-table tr:last-child td{border-bottom:none}
-.spec-table td:first-child{width:88px;color:var(--text-secondary)}
+.spec-table :is(th,td){
+  padding:10px 12px;border-bottom:1px solid var(--pxid-color-line,var(--line-border));
+  text-align:start;vertical-align:top;overflow-wrap:anywhere;
+}
+.spec-table tr:last-child :is(th,td){border-bottom:none}
+.spec-table th{width:36%;color:var(--pxid-color-ink,var(--text-primary));font-weight:var(--pxid-font-weight-semibold,600)}
+.spec-table td{color:var(--pxid-color-action,var(--text-primary));font-weight:var(--pxid-font-weight-normal,400)}
 
 /* 配件使用与保养 */
 .wash{display:flex;justify-content:space-between;margin-top:14px;padding:0 4px}
@@ -296,8 +300,8 @@ body{
     </div>
 
     <div class="section">
-      <div class="section__title">规格参数</div>
-      <table class="spec-table" id="specs"></table>
+      <div class="section__title" id="specs-title">规格参数</div>
+      <table class="spec-table" id="specs" aria-labelledby="specs-title"></table>
     </div>
 
   </div>
@@ -500,7 +504,7 @@ body{
   }).join('');
   document.getElementById('descImg').src = p.images[2] || p.images[0];
   document.getElementById('specs').innerHTML = p.specs.map(function(r){
-    return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>';
+    return '<tr><th scope="row">' + r[0] + '</th><td>' + r[1] + '</td></tr>';
   }).join('');
 
   if (p.notices && p.notices.length) {
