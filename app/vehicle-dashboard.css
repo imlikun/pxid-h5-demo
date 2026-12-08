@@ -134,6 +134,12 @@
   border: 0; background: none; color: var(--pxid-color-ink); font-weight: 650; cursor: pointer;
 }
 .vehicle-mileage button svg { width: 16px; height: 16px; }
+.vehicle-mileage button[data-due="true"], .vehicle-headline__actions [data-maintenance-bell],
+.vehicle-cycle-status[data-due="true"], .vehicle-cycle-metrics dd[data-due="true"] { color:var(--pxid-color-brand-ink); }
+.vehicle-headline__actions [data-maintenance-bell] {
+  border-radius:50%;
+  background-color:color-mix(in srgb,var(--pxid-color-brand-red) 9%,transparent);
+}
 .vehicle-tool-section { margin-top: 21px; }
 .vehicle-tool-section h2 { margin-bottom: 10px; }
 .vehicle-section-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
@@ -143,7 +149,7 @@
 .vehicle-maintenance { scroll-margin-block-start: calc(var(--page-top-inset, 0px) + 10px); }
 .vehicle-cycle-status { display: flex; align-items: center; gap: 6px; font-size: var(--pxid-font-size-caption); font-weight: 600; }
 .vehicle-cycle-status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #779166; }
-.vehicle-cycle-status[data-due="true"]::before { background: #b2793f; }
+.vehicle-cycle-status[data-due="true"]::before { background:currentColor; }
 .vehicle-cycle-metrics { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
 .vehicle-cycle-metrics div { padding: 7px 10px; }
 .vehicle-cycle-metrics div + div { border-inline-start: 1px solid var(--pxid-color-line); }
@@ -151,6 +157,38 @@
 .vehicle-cycle-metrics dd { font-weight: 650; font-variant-numeric: tabular-nums; }
 .vehicle-maintenance > p { margin-block: 10px; font-size: var(--pxid-font-size-caption); }
 .vehicle-maintenance .vehicle-action { justify-content: center; width: 100%; }
+.vehicle-maintenance__warning {
+  display:flex; align-items:flex-start; gap:9px; margin-block:10px 7px; padding:11px 12px;
+  border-inline-start:2px solid var(--pxid-color-brand-ink); border-radius:var(--pxid-radius-control);
+  color:var(--pxid-color-brand-ink); background:color-mix(in srgb,var(--pxid-color-brand-red) 8%,var(--pxid-color-surface));
+}
+.vehicle-maintenance__warning svg { width:19px; height:19px; margin-block-start:2px; }
+.vehicle-maintenance__warning p { color:var(--pxid-color-action); font-size:var(--pxid-font-size-meta); }
+.vehicle-maintenance-dialog {
+  position:fixed; inset:auto 0 0; width:min(100%,var(--pxid-width-home-max)); max-width:none;
+  max-height:calc(100dvh - 24px); margin:0 auto; padding:20px var(--pxid-space-page) max(20px,env(safe-area-inset-bottom,0px));
+  border:1px solid var(--pxid-color-line); border-radius:var(--pxid-radius-sheet) var(--pxid-radius-sheet) 0 0;
+  background:var(--pxid-color-surface); color:var(--pxid-color-ink); overflow:auto;
+}
+.vehicle-maintenance-dialog::backdrop { background:var(--pxid-color-dialog-backdrop); }
+.vehicle-maintenance-dialog h2 { margin-block:10px 6px; font-size:var(--pxid-font-size-hero); }
+.vehicle-maintenance-dialog__icon {
+  display:grid; place-items:center; width:44px; height:44px; border-radius:50%;
+  color:var(--pxid-color-brand-ink); background:color-mix(in srgb,var(--pxid-color-brand-red) 12%,transparent);
+}
+.vehicle-maintenance-dialog__content { display:grid; gap:10px; }
+.vehicle-maintenance-dialog__content p { color:var(--pxid-color-action); font-size:var(--pxid-font-size-caption); }
+.vehicle-maintenance-dialog__content .vehicle-maintenance-dialog__hint { font-size:var(--pxid-font-size-meta); }
+.vehicle-maintenance-dialog__content > .vehicle-action { background:var(--pxid-color-brand-red); color:#fff; }
+.vehicle-maintenance-dialog__actions, .maintenance-message__actions { display:flex; flex-wrap:wrap; gap:8px; }
+.vehicle-maintenance-dialog__actions > *, .maintenance-message__actions > * { flex:1 1 124px; }
+.maintenance-message {
+  border-color:color-mix(in srgb,var(--pxid-color-brand-red) 33%,var(--pxid-color-line));
+  background:color-mix(in srgb,var(--pxid-color-brand-red) 5%,var(--pxid-color-surface));
+}
+.maintenance-message__heading { display:flex; align-items:flex-start; gap:9px; color:var(--pxid-color-brand-ink); }
+.maintenance-message__heading svg { width:21px; height:21px; margin-block-start:4px; }
+.maintenance-message__heading p, .maintenance-message > p { font-size:var(--pxid-font-size-meta); }
 .vehicle-tools { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
 .vehicle-tools :is(a,button) {
   display: grid; justify-items: start; min-height: 90px; padding: 10px 11px;
@@ -170,11 +208,6 @@
   position:relative; margin:0; border-radius:var(--pxid-radius-control); overflow:hidden; color:#1f2937; background:#edf0e9;
 }
 .vehicle-map > img { height:auto; aspect-ratio:8 / 5; object-fit:contain; }
-.vehicle-fence-map__overlay { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
-.vehicle-fence-map__overlay circle {
-  fill:#3b68ff24; stroke:#315bef; stroke-width:2; stroke-dasharray:5 4; vector-effect:non-scaling-stroke;
-}
-.vehicle-fence-map[data-fence-active="true"] .vehicle-fence-map__overlay circle { fill:#3b68ff35; stroke-dasharray:none; }
 .vehicle-map__pin {
   position:absolute; top:50%; left:50%; translate:-50% -50%; display:grid; place-items:center; width:32px; height:32px;
   color:#fff; background:#2453d8; border:2px solid #fff; border-radius:50%; box-shadow:0 2px 6px #24356640;
@@ -190,18 +223,58 @@
 }
 .vehicle-map figcaption a, .vehicle-map__scale { padding:2px 4px; background:#fffffff2; border-radius:2px; }
 .vehicle-map__scale { width:18.17%; border-bottom:2px solid #354354; text-align:center; }
+.vehicle-fence-map__viewport { width:100%; height:auto; aspect-ratio:4/3; touch-action:none; cursor:grab; }
+.vehicle-fence-map[data-fence-editing="true"] .vehicle-fence-map__viewport { cursor:crosshair; }
+.vehicle-fence-map__viewport:active { cursor:grabbing; }
+.vehicle-fence-map__viewport:focus-visible { outline:2px solid var(--pxid-color-brand-red); outline-offset:-2px; }
+.vehicle-fence-map :is(.vehicle-fence-map__region,.vehicle-fence-map__line) {
+  fill:#bc1e211c; stroke:var(--pxid-color-brand-red); stroke-width:2; stroke-linejoin:round;
+  stroke-dasharray:5 4; vector-effect:non-scaling-stroke;
+}
+.vehicle-fence-map .vehicle-fence-map__line { fill:none; }
+.vehicle-fence-map[data-fence-active="true"] .vehicle-fence-map__region { fill:#bc1e2133; stroke-dasharray:none; }
+.vehicle-fence-map__pins { fill:var(--pxid-color-brand-red); stroke:#fff; stroke-width:1.2; }
+.vehicle-fence-map #fence-pin-shape circle { fill:#fff; stroke:none; }
+.vehicle-fence-map__position circle { fill:#202020; stroke:#fff; stroke-width:1.5; }
+.vehicle-fence-map__position .vehicle-fence-map__location-core { fill:#fff; stroke:none; }
+.vehicle-fence-map__position text {
+  font-size:11px; font-weight:650; fill:#202020; stroke:#fff; stroke-width:3px; paint-order:stroke; stroke-linejoin:round;
+}
+.vehicle-map__keyboard { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.vehicle-fence-map__controls {
+  display:grid; gap:1px; position:absolute; inset:8px 8px auto auto;
+  background:#dadada; box-shadow:0 2px 6px #0002; border-radius:6px; overflow:hidden;
+}
+.vehicle-fence-map__controls button {
+  display:grid; place-items:center; width:42px; height:42px; padding:0; border:0;
+  background:#fff; color:#202020; font-size:20px; cursor:pointer;
+}
+.vehicle-fence-map__controls button:disabled { color:#929292; cursor:default; }
+.vehicle-fence-map__controls button:focus-visible { outline:2px solid var(--pxid-color-brand-red); outline-offset:-3px; }
+.vehicle-fence-map__controls button svg { width:18px; height:18px; }
+.vehicle-fence-map figcaption { pointer-events:none; }
+.vehicle-fence-map figcaption a { pointer-events:auto; }
+.vehicle-fence-panel header { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+.vehicle-fence-panel header span { color:var(--pxid-color-brand-ink); font-size:var(--pxid-font-size-meta); font-weight:600; }
+.vehicle-fence-panel p { color:var(--pxid-color-action); font-size:var(--pxid-font-size-caption); }
+.vehicle-fence-panel .vehicle-fence-panel__hint { font-size:var(--pxid-font-size-meta); }
+.vehicle-fence-panel__tools, .vehicle-fence-panel__actions { display:flex; flex-wrap:wrap; gap:7px; }
+.vehicle-fence-panel__tools button { flex:1 1 3.5em; padding-inline:5px; font-size:var(--pxid-font-size-meta); }
+.vehicle-fence-panel__actions button { flex:1 1 115px; }
+.vehicle-fence-panel__actions button.action-dark:enabled { color:#fff; background:var(--pxid-color-brand-red); }
+.vehicle-fence-panel :is(button:disabled) { opacity:.48; }
 .vehicle-auxiliary .vehicle-action { justify-content: center; width: 100%; margin: 0; }
 .vehicle-inspection {
   --inspection-normal: #1c704c;
   --inspection-review: #92560e;
   --inspection-fault: #ad3632;
-  --inspection-beam: #168d72;
+  --inspection-beam: var(--pxid-color-brand-red);
 }
 :root[data-theme="dark"] .vehicle-inspection {
   --inspection-normal: #7edbb0;
   --inspection-review: #ffc274;
   --inspection-fault: #ffa39c;
-  --inspection-beam: #6ef7cc;
+  --inspection-beam: var(--pxid-color-brand-ink);
 }
 .vehicle-inspection__header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .vehicle-inspection__note { display: flex; flex-wrap: wrap; gap: 2px 6px; font-size: var(--pxid-font-size-meta); }
@@ -214,7 +287,7 @@
 .vehicle-inspection__number b { font-size: 32px; font-weight: 650; }
 .vehicle-inspection__number > span { font-size: 13px; font-weight: 600; }
 .vehicle-inspection__stage {
-  display: grid; place-items: center; padding: 13px 10px; overflow: hidden;
+  position:relative; isolation:isolate; display:grid; place-items:center; padding:13px 10px; overflow:hidden;
   border: 1px solid var(--pxid-color-line); border-radius: var(--pxid-radius-control);
   background:
     radial-gradient(ellipse at 50% 62%,color-mix(in srgb,var(--pxid-color-ink) 11%,transparent),transparent 72%),
@@ -222,15 +295,23 @@
 }
 .vehicle-inspection__diagram { position: relative; width: min(100%,var(--vehicle-max)); }
 .vehicle-inspection__vehicle { width: 100%; height: auto; }
-.vehicle-inspection__sweep {
-  position: absolute; z-index: 1; inset-block: -7px; left: var(--inspection-sweep,0%); width: 2px;
-  pointer-events: none; background: var(--inspection-beam);
-  box-shadow: 0 0 10px 2px color-mix(in srgb,var(--inspection-beam) 55%,transparent);
+.vehicle-inspection__radar {
+  --radar-line:color-mix(in srgb,var(--inspection-beam) 23%,transparent);
+  position:absolute; z-index:1; width:min(46%,158px); aspect-ratio:1; pointer-events:none; overflow:hidden;
+  border:1px solid var(--radar-line); border-radius:50%; opacity:.52;
+  background:
+    linear-gradient(90deg,transparent 49.6%,var(--radar-line) 50%,transparent 50.4%),
+    linear-gradient(0deg,transparent 49.6%,var(--radar-line) 50%,transparent 50.4%),
+    radial-gradient(circle closest-side,transparent 24%,var(--radar-line) 25%,transparent 26%,
+      transparent 49%,var(--radar-line) 50%,transparent 51%,transparent 74%,var(--radar-line) 75%,transparent 76%);
 }
-.vehicle-inspection__sweep::before {
-  content: ''; position: absolute; inset-block: 0; right: 0; width: 29px;
-  background: linear-gradient(90deg,transparent,color-mix(in srgb,var(--inspection-beam) 26%,transparent));
+.vehicle-inspection[data-scanning="true"] .vehicle-inspection__radar { opacity:1; }
+.vehicle-inspection[data-scanning="true"] .vehicle-inspection__radar::before {
+  content:""; position:absolute; inset:0; transform:rotate(var(--inspection-angle,0deg));
+  background:conic-gradient(transparent 292deg,color-mix(in srgb,var(--inspection-beam) 36%,transparent) 359deg,var(--inspection-beam) 360deg);
 }
+.vehicle-inspection[data-scanning="true"] :is(.vehicle-inspection__number) { color:var(--inspection-beam); }
+.vehicle-inspection[data-scanning="true"] .vehicle-inspection__track > span { background:var(--inspection-beam); }
 .vehicle-inspection [data-status="normal"] { --inspection-tone: var(--inspection-normal); }
 .vehicle-inspection [data-status="review"] { --inspection-tone: var(--inspection-review); }
 .vehicle-inspection [data-status="fault"] { --inspection-tone: var(--inspection-fault); }
@@ -250,18 +331,21 @@
   display: block; height: 100%; border-radius: inherit; background: var(--inspection-normal);
   transform-origin: left center; transform: scaleX(var(--inspection-progress,0));
 }
-.vehicle-inspection__items > div {
-  display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 47px; padding: 5px 8px;
-  border-top: 1px solid var(--pxid-color-line);
+.vehicle-inspection__items > * { border-top:1px solid var(--pxid-color-line); }
+.vehicle-inspection__item {
+  display:flex; justify-content:space-between; align-items:center; gap:8px; min-height:48px; padding:5px 4px;
 }
-.vehicle-inspection__items dt { display: flex; align-items: center; gap: 10px; min-width: 0; font-weight: 600; }
-.vehicle-inspection__items dt img {
-  display: block; flex: none; width: clamp(34px,10.8vw,42px); height: clamp(34px,10.8vw,42px);
-  border: 1px solid var(--pxid-color-line); border-radius: 6px; object-fit: contain; background: #e7ebee;
-}
-:root[data-theme="dark"] .vehicle-inspection__items dt img { background: #3a424a; }
-.vehicle-inspection__items dd {
-  display: flex; align-items: center; gap: 7px; color: var(--inspection-tone); font-size: var(--pxid-font-size-caption);
+.vehicle-inspection__items summary { list-style:none; cursor:pointer; }
+.vehicle-inspection__items summary::-webkit-details-marker { display:none; }
+.vehicle-inspection__part { display:flex; align-items:center; gap:10px; min-width:0; font-weight:600; }
+.vehicle-inspection__part-icon { width:30px; height:30px; color:var(--pxid-color-ink); }
+.vehicle-inspection__items .member-record { margin-block:0 8px; padding:0 9px; background:var(--pxid-color-panel); border-radius:var(--pxid-radius-control); }
+.vehicle-inspection__items .member-record > div { grid-template-columns:minmax(0,1.08fr) minmax(0,1fr); }
+.vehicle-inspection__items .member-record > div:first-child { border-top:0; }
+.vehicle-inspection__expand { width:15px; height:15px; color:var(--pxid-color-action); }
+.vehicle-inspection__items details[open] .vehicle-inspection__expand { transform:rotate(180deg); }
+.vehicle-inspection__outcome {
+  display:flex; align-items:center; gap:7px; color:var(--inspection-tone); font-size:var(--pxid-font-size-caption);
 }
 .vehicle-inspection__mark {
   display: grid; width: 26px; height: 26px; place-items: center; border-radius: 50%;
@@ -275,7 +359,7 @@
 @keyframes vehicle-inspection-row { from { opacity: 0; transform: translateY(3px); } }
 @keyframes vehicle-inspection-result { from { opacity: 0; transform: scale(.65); } }
 @media (prefers-reduced-motion: no-preference) {
-  .vehicle-inspection__items > div { animation: vehicle-inspection-row 230ms ease-out both; }
+  .vehicle-inspection__items > * { animation: vehicle-inspection-row 230ms ease-out both; }
   .vehicle-inspection__pin svg, .vehicle-inspection__mark svg {
     animation: vehicle-inspection-result 260ms cubic-bezier(.2,.8,.25,1.25) both;
   }

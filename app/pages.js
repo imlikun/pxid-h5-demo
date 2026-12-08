@@ -215,6 +215,8 @@
     wrench: '<path d="M21 7a6 6 0 0 1-7.5 5.8l-6.7 6.7a2.1 2.1 0 0 1-3-3l6.7-6.7a6 6 0 0 1 5.8-7.5L13 5.6l.8 3.1 3.1.8L21 5.4Z"/>',
     scan: '<path d="M8 3H4v4m12-4h4v4M4 17v4h4m12-4v4h-4M3 12h18"/>',
     bell: '<path d="M18 8a6 6 0 0 0-12 0c0 6-1 7-2.5 9h17C19 15 18 14 18 8Zm-8 12a2 2 0 0 0 4 0"/>',
+    'bell-alert': '<path d="M18 8a6 6 0 0 0-12 0c0 6-1 7-2.5 9h17C19 15 18 14 18 8Zm-8 12a2 2 0 0 0 4 0M12 6.8v4.1m0 2.8h.01"/>',
+    warning: '<path d="M11 4a1.2 1.2 0 0 1 2 0l8 14a1.15 1.15 0 0 1-1 1.7H4A1.15 1.15 0 0 1 3 18zm1 5v4m0 3h.01"/>',
     moon: '<path d="M20.7 14a8.6 8.6 0 0 1-10.7-10.7A9 9 0 1 0 20.7 14Z"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/>',
     next: '<path d="m9 5 7 7-7 7"/>',
@@ -295,9 +297,9 @@
 
   function maintenanceDetail(requestedModel) {
     const knownModel = serviceModels.includes(requestedModel) ? requestedModel : '';
-    const { status, timing, cycle, reminder } = window.PXIDVehicleDashboard.maintenanceReading;
+    const { due, status, timing, cycle, reminder } = window.PXIDVehicleDashboard.maintenanceReading;
     return `${heading('用车保养', '#service')}<section class="detail-body service-document">
-      <section class="service-info-card maintenance-reminder" aria-labelledby="maintenance-reminder-title">
+      <section class="service-info-card maintenance-reminder" data-due="${due}" aria-labelledby="maintenance-reminder-title">
         <div class="maintenance-reminder__heading">
           <h2 id="maintenance-reminder-title">${knownModel ? knownModel + ' 保养提醒' : '保养提醒'}</h2>
           ${status}
@@ -947,12 +949,15 @@
     if (route === 'models') updateModelMode(page.firstElementChild?.shadowRoot);
   });
   const updateVideo = () => syncModelVideo(page.firstElementChild?.shadowRoot);
+  const showVehicleReminder = () => page.querySelector('.vehicle-dashboard')?.dispatchEvent(new Event('pxid-vehicle-visible'));
   reducedMotion.addEventListener('change', updateVideo);
   document.addEventListener('visibilitychange', updateVideo);
+  document.addEventListener('visibilitychange', showVehicleReminder);
   window.addEventListener('pxid-owner-change', () => { if (route === 'owner') render(); });
   window.addEventListener('pxid-tab-visibility', () => {
     const shadow = page.firstElementChild?.shadowRoot;
     syncModelVideo(shadow);
+    showVehicleReminder();
     if (isRoot && route === 'profile' && shadow && (tabs.foreground?.() ?? !document.hidden)) refreshProfile(shadow);
   });
 

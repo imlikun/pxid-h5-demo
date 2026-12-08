@@ -17,7 +17,10 @@
   const cycle = { km:1000, days:90 };
   const remainingKm = cycle.km - (demo.odometer - demo.lastServiceOdometer);
   const remainingDays = cycle.days - demo.daysSinceService;
-  const cycleStatus = remainingKm <= 0 ? '里程到期' : remainingDays <= 0 ? '时间到期' : '未到期';
+  const isDue = remainingKm <= 0 || remainingDays <= 0;
+  const isOverdue = remainingKm < 0 || remainingDays < 0;
+  const cycleStatus = remainingKm < 0 ? '里程超期' : remainingDays < 0 ? '时间超期' :
+    remainingKm === 0 ? '里程到期' : remainingDays === 0 ? '时间到期' : '未到期';
   const defaultTools = ['position','ride','inspect','fence'];
   const toolsKey = 'pxid-h5-owner-tools';
   const lockKey = 'pxid-h5-owner-lock-style';
@@ -49,14 +52,20 @@
   const stateKey = (model,car) => 'pxid-h5-demo-control:' + (car?.id || model);
   const number = value => value.toLocaleString('zh-CN');
   const remaining = (value,unit) => value === 0 ? '已到期' : `${value > 0 ? '剩余' : '超出'} ${number(Math.abs(value))} ${unit}`;
+  const dueReasons = [
+    remainingKm < 0 ? `已超过保养里程 ${number(Math.abs(remainingKm))} km` : remainingKm === 0 ? '已达到保养里程' : '',
+    remainingDays < 0 ? `已超过保养周期 ${number(Math.abs(remainingDays))} 天` : remainingDays === 0 ? '已达到时间周期' : '',
+  ].filter(Boolean);
   const maintenanceReading = {
-    status: `<span class="vehicle-cycle-status" data-due="${remainingKm <= 0 || remainingDays <= 0}">${cycleStatus}</span>`,
+    due:isDue,
+    title:isOverdue ? '保养已超期' : '保养已到期',
+    status: `<span class="vehicle-cycle-status" data-due="${isDue}">${cycleStatus}</span>`,
     timing: `<dl class="vehicle-cycle-metrics">
-      <div><dt>里程周期</dt><dd>${remaining(remainingKm,'km')}</dd></div>
-      <div><dt>时间周期</dt><dd>${remaining(remainingDays,'天')}</dd></div>
+      <div><dt>里程周期</dt><dd data-due="${remainingKm <= 0}">${remaining(remainingKm,'km')}</dd></div>
+      <div><dt>时间周期</dt><dd data-due="${remainingDays <= 0}">${remaining(remainingDays,'天')}</dd></div>
     </dl>`,
     cycle: `示例周期为 ${number(cycle.km)} km 或 ${cycle.days} 天，以先到为准。`,
-    reminder: remainingKm <= 0 || remainingDays <= 0 ? `本期${cycleStatus}，可预约门店。` : '按当前里程和时间查看下次保养。',
+    reminder: isDue ? dueReasons.join('，') + '，请尽快预约保养。' : '按当前里程和时间查看下次保养。',
   };
 
   function read(storage, key, fallback) {
@@ -85,15 +94,97 @@
     return Object.hasOwn(styles,saved) ? saved : 'slide';
   }
 
-  function maintenanceCycle(model,car) {
-    const appointment = `#service/booking/${encodeURIComponent(model)}/${encodeURIComponent(car.id)}`;
-    return `<section class="vehicle-tool-section vehicle-maintenance" id="owner-vehicle-data" aria-labelledby="owner-maintenance-title">
+  const bookingAddress = (model,car) => `#service/booking/${encodeURIComponent(model)}/${encodeURIComponent(car.id)}`;
+  const maintenanceNotice = car => isDue ? {
+    key:`pxid-h5-maintenance-notice:${car.id}:${demo.lastServiceOdometer}`,
+    booking:bookingAddress(car.model,car),
+    model:car.model,
+  } : null;
+  const noticePreferences = notice => read(localStorage,notice.key,{});
+  const shownMaintenance = new Set();
+  const oneDay = 86_400_000;
+
+  function setNoticeMuted(notice,muted) {
+    if (!write(localStorage,notice.key,{muted})) return false;
+    if (!muted) shownMaintenance.delete(notice.key);
+    return true;
+  }
+
+  function maintenanceCycle(model,car,icon) {
+    return `<section class="vehicle-tool-section vehicle-maintenance" data-due="${isDue}"
+      id="owner-vehicle-data" aria-labelledby="owner-maintenance-title">
       <div class="vehicle-section-heading"><h2 id="owner-maintenance-title" tabindex="-1">保养周期</h2>
         ${maintenanceReading.status}</div>
+      ${isDue ? `<div class="vehicle-maintenance__warning">${icon('warning')}<div><strong>${maintenanceReading.title}</strong>
+        <p>${maintenanceReading.reminder}</p></div></div>` : ''}
       ${maintenanceReading.timing}
       <p>${maintenanceReading.cycle}</p>
-      ${vehicleLink(appointment,'预约保养',true)}
+      ${vehicleLink(bookingAddress(model,car),'预约保养',true)}
     </section>`;
+  }
+
+  function maintenanceDialog(notice,icon) {
+    return `<dialog class="vehicle-maintenance-dialog" aria-labelledby="vehicle-maintenance-dialog-title">
+      <div class="vehicle-maintenance-dialog__icon">${icon('bell-alert')}</div>
+      <h2 id="vehicle-maintenance-dialog-title">${maintenanceReading.title}</h2>
+      <div class="vehicle-maintenance-dialog__content" data-maintenance-summary>
+        <p>${escape(notice.model)} · ${maintenanceReading.reminder}</p>
+        ${vehicleLink(notice.booking,'预约保养',true)}
+        <div class="vehicle-maintenance-dialog__actions">
+          <button type="button" class="action" data-maintenance-snooze>稍后提醒</button>
+          <button type="button" class="action" data-maintenance-mute>不再提醒</button>
+        </div>
+      </div>
+      <div class="vehicle-maintenance-dialog__content" data-maintenance-confirm hidden>
+        <p>因未按随车说明书要求保养造成的相关部件损坏，可能不在质保范围内。具体以随车三包凭证及适用规定为准。</p>
+        <p class="vehicle-maintenance-dialog__hint">确认后关闭本周期的保养弹窗。保养提醒可在消息通知中查看。</p>
+        <div class="vehicle-maintenance-dialog__actions">
+          <button type="button" class="action" data-maintenance-cancel>返回</button>
+          <button type="button" class="action action-dark" data-maintenance-apply>确认不再提醒</button>
+        </div>
+        <p class="member-state" role="status"></p>
+      </div>
+    </dialog>`;
+  }
+
+  function bindMaintenanceDialog(root,notice) {
+    const dialog = root.querySelector('.vehicle-maintenance-dialog');
+    const title = dialog.querySelector('h2');
+    const summary = dialog.querySelector('[data-maintenance-summary]');
+    const confirm = dialog.querySelector('[data-maintenance-confirm]');
+    const notification = confirm.querySelector('[role=status]');
+    const mute = summary.querySelector('[data-maintenance-mute]');
+    const cancel = confirm.querySelector('[data-maintenance-cancel]');
+    function show() {
+      const {muted,until} = noticePreferences(notice);
+      if (!root.isConnected || muted || until > Date.now() || shownMaintenance.has(notice.key) ||
+          !window.PXIDAppTabs.foreground() || document.querySelector('dialog[open]')) return;
+      dialog.showModal();
+      shownMaintenance.add(notice.key);
+    }
+    function snooze() {
+      write(localStorage,notice.key,{muted:false,until:Date.now()+oneDay});
+    }
+    function showConfirmation(confirming) {
+      summary.hidden = confirming;
+      confirm.hidden = !confirming;
+      title.textContent = confirming ? '关闭本周期的保养弹窗？' : maintenanceReading.title;
+      (confirming ? cancel : mute).focus();
+    }
+    dialog.addEventListener('cancel',event=>{
+      if (confirm.hidden) snooze();
+      else { event.preventDefault(); showConfirmation(false); }
+    });
+    dialog.querySelector('[data-maintenance-snooze]').onclick = () => { snooze(); dialog.close(); };
+    dialog.querySelector('a').onclick = () => { snooze(); dialog.close(); };
+    mute.onclick = () => showConfirmation(true);
+    cancel.onclick = () => showConfirmation(false);
+    confirm.querySelector('[data-maintenance-apply]').onclick = () => {
+      if (setNoticeMuted(notice,true)) dialog.close();
+      else notification.textContent = '暂时无法保存提醒设置，请重试。';
+    };
+    root.addEventListener('pxid-vehicle-visible',show);
+    show();
   }
 
   function modelStage(model, name, settings, icon) {
@@ -120,6 +211,8 @@
     const style = preferredLock();
     const next = icon('next');
     const care = car ? (window.PXIDDemoRenewals?.careSummary().title ?? '权益即将到期') : '';
+    const notice = car && maintenanceNotice(car);
+    const fence = window.PXIDVehicleFence.read(model,car,active.fence);
     let feedbackTimer;
     let holdTimer;
     root.classList.add('vehicle-dashboard');
@@ -132,7 +225,8 @@
         ${car ? `<div class="vehicle-headline__actions">
           <a href="${inspection}" aria-label="开始自检" title="开始自检">${icon('diagnostics')}</a>
           <a href="#profile/scan" aria-label="扫码">${icon('scan')}</a>
-          <a href="#profile/messages" aria-label="消息通知">${icon('bell')}</a>
+          <a href="#profile/messages" aria-label="消息通知${notice ? '，有保养提醒' : ''}"${notice ? ' data-maintenance-bell' : ''}>
+            ${icon(notice ? 'bell-alert' : 'bell')}</a>
         </div>` : ''}
       </header>
       ${modelStage(model,name,base+'/vehicle-settings',icon)}
@@ -158,7 +252,7 @@
         </div>
         ${car ? `<div class="vehicle-mileage">
           <span>总里程 <strong>${number(demo.odometer)} km</strong></span>
-          <button type="button" aria-controls="owner-vehicle-data">${cycleStatus === '未到期' ? '保养周期' : cycleStatus}${icon('down')}</button>
+          <button type="button" aria-controls="owner-vehicle-data" data-due="${isDue}">${isDue ? cycleStatus : '保养周期'}${icon('down')}</button>
         </div>` : `<a class="vehicle-detail-link" href="${base}/details">
           ${icon('info')}<span><strong>车辆详情</strong><small>查看里程、锁车状态和电量</small></span>${next}
         </a>`}
@@ -167,12 +261,12 @@
         <div class="vehicle-section-heading"><h2>用车工具</h2><a href="${base}/settings" aria-label="更多用车工具">更多${next}</a></div>
         <div class="vehicle-tools">${preferredTools().map(id=>{
           const [label,glyph,copy,link] = tools[id];
-          const caption = id === 'fence' ? (active.fence ? '已开启' : '未开启') : id === 'care' && car ? care : copy;
+          const caption = id === 'fence' ? (fence.enabled ? '已开启' : '未开启') : id === 'care' && car ? care : copy;
           const target = toolLinks[id] || link || base + '/' + id;
           return `<a href="${target}">${icon(glyph)}<strong>${label}</strong><small>${caption}</small></a>`;
         }).join('')}</div>
       </section>
-      ${car ? maintenanceCycle(model,car) : `<section class="vehicle-tool-section">
+      ${car ? maintenanceCycle(model,car,icon) : `<section class="vehicle-tool-section">
         <h2>车辆养护</h2>
         <ul class="item-list">
           <li><a class="item-row" href="${maintenancePage}"><span>用车保养</span>${next}</a></li>
@@ -182,7 +276,8 @@
         </ul>
       </section>
       <a class="action vehicle-exit" href="#models/${model}">退出虚拟体验</a>`}
-      <p class="vehicle-toast" role="status"></p>`;
+      <p class="vehicle-toast" role="status"></p>
+      ${notice ? maintenanceDialog(notice,icon) : ''}`;
     const art = root.querySelector('.vehicle-stage img');
     art.addEventListener('error',()=>{
       art.removeAttribute('data-cutout');
@@ -275,6 +370,7 @@
       alternate.onclick = event=>{ if (event.detail === 0) toggleLock(); };
     }
     syncSlider();
+    if (notice) bindMaintenanceDialog(root,notice);
 
     if (modeled.has(model)) {
       import('./configurator/viewer/review-bridge.js?v=5').catch(() => {
@@ -285,22 +381,33 @@
 
   const vehicleLink = (href,label,primary=false) => `<a class="action vehicle-action${primary ? ' action-dark' : ''}" href="${href}">${label}</a>`;
   const readings = items => `<dl class="member-record">${items.map(([name,value])=>`<div><dt>${name}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>`;
-  const demoLocation = '淮安 · 洪泽区';
-  const vehicleMap = (icon, fence = false) => `<figure class="vehicle-map${fence ? ' vehicle-fence-map' : ''}"${fence ? ' data-fence-active="false"' : ''}>
-    <img src="./media/hongze-fence-basemap.svg" width="640" height="400" alt="淮安市洪泽区真实路网">
-    ${fence ? '<svg class="vehicle-fence-map__overlay" viewBox="0 0 640 400" aria-hidden="true"><circle cx="320" cy="200" r="116.28"/></svg>' : ''}
+  const {basemap} = window.PXIDVehicleFence;
+  const vehicleMap = icon => `<figure class="vehicle-map">
+    <img src="${basemap.src}" width="${basemap.width}" height="${basemap.height}" alt="${basemap.location}的真实路网">
     <div class="vehicle-map__pin">${icon('pin')}<span>演示车位</span></div>
     <figcaption><span class="vehicle-map__scale">500 米</span>
       <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></figcaption>
   </figure>`;
 
   const inspectionParts = [
-    {key:'motor', name:'电机', state:'normal', art:'./configurator/media/part-p5-motor.webp'},
-    {key:'battery', name:'电池', state:'normal', art:'./configurator/media/part-p5-battery.webp'},
-    {key:'headlamp', name:'大灯', state:'normal', art:'./media/inspect-headlamp.webp'},
-    {key:'brake', name:'刹车', state:'normal', art:'./media/inspect-brake.webp'},
-    {key:'taillight', name:'尾灯', state:'fault', art:'./media/inspect-taillight.webp'},
-    {key:'display', name:'仪表', state:'review', art:'./media/inspect-display.webp'},
+    {key:'motor', name:'电机', state:'normal',
+      lines:'<path d="M12 5h8l2 3 4 2v3l3 2v5l-3 2v3l-5 2-1 2h-8l-1-2-5-2v-3l-3-2v-5l3-2v-3l4-2z"/><circle cx="16" cy="17" r="8"/><circle cx="16" cy="17" r="3.3"/><path d="M13 17H9m14 0h-4m-3 3.3V24m0-14v3.7m9-7 4-2"/>',
+      readings:[['驱动响应','正常'],['控制器通信','正常'],['故障码','无']]},
+    {key:'battery', name:'电池', state:'normal',
+      lines:'<path d="M8 8h13l4 4v13l-4 4H8l-3-3V11zM10 8V5h9v3m2 0v21M8 12h10M8 25h10"/><path d="m14 14-4 6h4l-1 3 4-6h-4z"/>',
+      readings:[['剩余电量',demo.charge + '%'],['电池管理系统通信','正常'],['充电状态','未充电']]},
+    {key:'headlamp', name:'大灯', state:'normal',
+      lines:'<rect x="3.5" y="6" width="17" height="16" rx="4"/><rect x="6.5" y="9" width="11" height="10" rx="2"/><path d="M9 22v5h6v-5m6-11 7-3m-7 6h8m-8 3 7 3"/>'
+    },
+    {key:'brake', name:'刹车', state:'normal',
+      lines:'<path d="M11 5a4 4 0 0 1 10 0 4 4 0 0 1 6 6 4 4 0 0 1 0 10 4 4 0 0 1-6 6 4 4 0 0 1-10 0 4 4 0 0 1-6-6 4 4 0 0 1 0-10 4 4 0 0 1 6-6Z"/><circle cx="16" cy="16" r="7"/><circle cx="16" cy="16" r="2.5"/><path d="M16 6v3m0 14v3M6 16h3m14 0h3m-17-7 2 2m10 10 2 2m0-14-2 2m-10 10-2 2"/>'
+    },
+    {key:'taillight', name:'尾灯', state:'fault',
+      lines:'<path d="M6 9h20l-1.6 8a3.5 3.5 0 0 1-3.4 3H11a3.5 3.5 0 0 1-3.4-3zM6 12h20m-14 3h8m-9 5-2 4h14l-2-4m-16-3-2 2m24-2 2 2"/>'
+    },
+    {key:'display', name:'仪表', state:'review',
+      lines:'<rect x="7" y="3.5" width="18" height="22" rx="3"/><rect x="9.8" y="7" width="12.4" height="13" rx="1"/><path d="M12 25.5v3h8v-3m-7-11 3-3 3 3m-4 8h2"/>',
+      readings:[['仪表通信','间歇中断'],['显示状态','需检查连接'],['处理建议','预约门店检查']]},
   ];
   const inspectionStates = {
     normal:{label:'正常',mark:'<path d="m6 12 4 4 8-8"/>'},
@@ -322,7 +429,19 @@
     return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inspectionStates[state].mark}</svg>`;
   }
 
-  function mountInspection(root, model) {
+  function inspectionPartRow({name,lines,state,key,readings:details},icon) {
+    const row = `<span class="vehicle-inspection__part">
+      <svg class="vehicle-inspection__part-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor"
+        stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${lines}</svg>${name}
+    </span><span class="vehicle-inspection__outcome">${inspectionStates[state].label}
+      <span class="vehicle-inspection__mark">${inspectionMark(state)}</span>
+      ${details ? icon('down','vehicle-inspection__expand') : ''}</span>`;
+    const attributes = `data-part="${key}" data-status="${state}" hidden`;
+    return details ? `<details ${attributes}><summary class="vehicle-inspection__item">${row}</summary>
+      ${readings(details)}</details>` : `<div ${attributes}><div class="vehicle-inspection__item">${row}</div></div>`;
+  }
+
+  function mountInspection(root, model, icon) {
     const diagramModel = Object.hasOwn(inspectionLayouts,model) ? model : 'P5';
     const layout = inspectionLayouts[diagramModel];
     const imageLabel = diagramModel === model ? '示例检测' : 'P5 示例检测';
@@ -331,7 +450,11 @@
       const [x,y] = layout[part.key];
       return {...part,x,y};
     }).sort((first,second)=>first.x-second.x || first.y-second.y);
+    const sweepOrder = items.map(({key,name,x,y})=>({
+      key,name, angle:(Math.atan2((x-50)*width,(50-y)*height)*180/Math.PI + 360)%360,
+    })).sort((first,second)=>first.angle-second.angle);
     const total = items.length;
+    const duration = 3100;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const counts = Object.entries(inspectionStates).map(([state,{label}])=>
       `${items.filter(item=>item.state===state).length} 项${label}`);
@@ -344,19 +467,17 @@
       </header>
       <p class="vehicle-inspection__note" data-inspection-note>${imageLabel}</p>
       <div class="vehicle-inspection__stage">
+        <div class="vehicle-inspection__radar" aria-hidden="true"></div>
         <div class="vehicle-inspection__diagram" style="--vehicle-max:${Math.round(184*width/height)}px">
           <img class="vehicle-inspection__vehicle" width="${width}" height="${height}" src="${cutout(diagramModel)}" alt="${escape(nameOf(diagramModel))} 整车">
-          <div class="vehicle-inspection__sweep" aria-hidden="true" hidden></div>
           ${items.map(({name,state,x,y,key})=>`<span class="vehicle-inspection__pin" data-part="${key}" data-status="${state}"
             style="--part-x:${x}%;--part-y:${y}%" title="${name} · ${inspectionStates[state].label}" aria-hidden="true" hidden>${inspectionMark(state)}</span>`).join('')}
         </div>
       </div>
       <div class="vehicle-inspection__track" role="progressbar" aria-label="车辆自检进度" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="0"><span></span></div>
-      <dl class="vehicle-inspection__items" aria-label="检测项目">
-        ${items.map(({name,art,state,key})=>`<div data-part="${key}" data-status="${state}" hidden>
-          <dt><img src="${art}" alt="" width="42" height="42" decoding="async">${name}</dt>
-          <dd>${inspectionStates[state].label}<span class="vehicle-inspection__mark">${inspectionMark(state)}</span></dd></div>`).join('')}
-      </dl>
+      <div class="vehicle-inspection__items" role="group" aria-label="检测项目">
+        ${items.map(part=>inspectionPartRow(part,icon)).join('')}
+      </div>
     </section>
     <div class="vehicle-inspection__actions" hidden>
       ${vehicleLink('#service/repair','登记车辆问题',true)}
@@ -367,32 +488,24 @@
     const note = root.querySelector('[data-inspection-note]');
     const percentage = root.querySelector('.vehicle-inspection__number b');
     const diagram = root.querySelector('.vehicle-inspection__diagram');
-    const sweep = root.querySelector('.vehicle-inspection__sweep');
+    const radar = root.querySelector('.vehicle-inspection__radar');
+    const inspection = root.querySelector('.vehicle-inspection');
     const track = root.querySelector('.vehicle-inspection__track');
-    const pins = [...root.querySelectorAll('.vehicle-inspection__pin')];
-    const rows = [...root.querySelector('.vehicle-inspection__items').children];
+    const pins = new Map([...diagram.querySelectorAll('[data-part]')].map(pin=>[pin.dataset.part,pin]));
+    const rows = new Map([...root.querySelector('.vehicle-inspection__items').children].map(row=>[row.dataset.part,row]));
     const actions = root.querySelector('.vehicle-inspection__actions');
     const announcement = root.querySelector('[role=status]');
-
-    // Let the beam pause at each part before continuing the horizontal sweep.
-    let previousX = 0;
-    let depart = 0;
-    const legs = [...items,{x:100}].map(({x})=>{
-      const leg = {from:previousX,to:x,depart,arrive:depart+165+(x-previousX)*12};
-      previousX = x;
-      depart = leg.arrive+115;
-      return leg;
-    });
-    const duration = legs[total].arrive;
 
     function start() {
       if (!root.isConnected) return;
       title.textContent = '正在自检';
-      note.textContent = imageLabel + ' · ' + items[0].name;
+      note.textContent = imageLabel + ' · 正在扫描整车';
       announcement.textContent = '';
       actions.hidden = true;
-      sweep.hidden = reduced.matches;
-      rows.forEach(row=>{ row.hidden = true; });
+      inspection.dataset.scanning = String(!reduced.matches);
+      track.setAttribute('aria-valuenow','0');
+      track.setAttribute('aria-valuetext',`0 / ${total} 项`);
+      rows.forEach(row=>{ row.hidden = true; row.removeAttribute('open'); });
       pins.forEach(pin=>{ pin.hidden = true; });
       let completed = 0;
       const started = performance.now();
@@ -400,23 +513,24 @@
       function draw(now) {
         if (!root.isConnected) return;
         const elapsed = reduced.matches ? duration : Math.min(duration,now-started);
+        const progress = elapsed/duration;
+        const angle = progress*360;
         const previousCount = completed;
-        while (completed < total && elapsed >= legs[completed].arrive) {
-          rows[completed].hidden = false;
-          pins[completed].hidden = false;
+        while (completed < total && angle >= sweepOrder[completed].angle) {
+          const { key } = sweepOrder[completed];
+          rows.get(key).hidden = false;
+          pins.get(key).hidden = false;
           completed++;
         }
-        if (completed !== previousCount || elapsed === 0) {
-          note.textContent = completed < total ? imageLabel + ' · ' + items[completed].name : imageLabel;
+        if (completed !== previousCount) {
+          note.textContent = completed < total ? imageLabel + ' · 扫描' + sweepOrder[completed].name : imageLabel;
           track.setAttribute('aria-valuenow',String(completed));
           track.setAttribute('aria-valuetext',`${completed} / ${total} 项`);
         }
-        const leg = legs[completed];
-        const fraction = Math.max(0,Math.min(1,(elapsed-leg.depart)/(leg.arrive-leg.depart)));
-        diagram.style.setProperty('--inspection-sweep',`${leg.from+(leg.to-leg.from)*fraction}%`);
-        track.style.setProperty('--inspection-progress',elapsed/duration);
-        const progress = String(Math.floor(elapsed/duration*100));
-        if (percentage.textContent !== progress) percentage.textContent = progress;
+        radar.style.setProperty('--inspection-angle',angle + 'deg');
+        track.style.setProperty('--inspection-progress',progress);
+        const percent = String(Math.floor(progress*100));
+        if (percentage.textContent !== percent) percentage.textContent = percent;
         if (elapsed < duration) {
           requestAnimationFrame(draw);
           return;
@@ -424,7 +538,7 @@
         title.textContent = '自检已完成';
         note.innerHTML = summaryMarkup;
         announcement.textContent = '自检已完成。' + summary;
-        sweep.hidden = true;
+        inspection.dataset.scanning = 'false';
         actions.hidden = false;
       }
 
@@ -439,7 +553,7 @@
   }
 
   function mountPosition(root, icon, fenceLink) {
-    root.innerHTML = vehicleMap(icon) + `<div class="member-card"><h2>${demoLocation}</h2><p>演示车辆位置</p></div>` +
+    root.innerHTML = vehicleMap(icon) + `<div class="member-card"><h2>${basemap.location}</h2><p>演示车辆位置</p></div>` +
       (fenceLink ? vehicleLink(fenceLink,'电子围栏') : '');
   }
 
@@ -761,7 +875,7 @@
         ...(car ? [['车辆识别码',car.vin]] : []), ['总里程',car ? number(demo.odometer) + ' km' : '待同步'], ['锁车状态',active.locked ? '已锁车' : '已解锁'],
         ['预计续航',demo.range + ' km'], ['剩余电量',demo.charge + '%'],
       ])}</section>
-      ${car ? maintenanceCycle(model,car) : `<section class="member-card"><h2>保养周期</h2><p>绑定车辆资料同步后可查看里程与时间提醒。</p>${vehicleLink('#service/booking','预约保养',true)}</section>`}
+      ${car ? maintenanceCycle(model,car,icon) : `<section class="member-card"><h2>保养周期</h2><p>绑定车辆资料同步后可查看里程与时间提醒。</p>${vehicleLink('#service/booking','预约保养',true)}</section>`}
       ${vehicleLink(base+'/inspect/result','车辆检测')}${vehicleLink(base+'/position','车辆位置')}
       ${Object.hasOwn(models,model) ? vehicleLink('#model/'+model,'查看车型介绍') : ''}${vehicleLink('#service/manual/'+encodeURIComponent(model),'车辆说明书')}`;
       return;
@@ -770,26 +884,10 @@
       return mountPosition(root,icon,base+'/fence');
     }
     if (key === 'fence') {
-      root.innerHTML = vehicleMap(icon,true) + `<div class="member-card"><h2>车辆电子围栏</h2><p>${demoLocation}，围栏半径 500 米</p><p role="status"></p></div>` +
-        '<button type="button" class="action action-dark vehicle-action"></button>';
-      const button = root.querySelector('button');
-      const status = root.querySelector('[role=status]');
-      const preview = root.querySelector('.vehicle-fence-map');
-      function sync() {
-        preview.dataset.fenceActive = String(active.fence);
-        status.textContent = active.fence ? '演示围栏已开启' : '演示围栏未开启';
-        button.textContent = active.fence ? '关闭演示围栏' : '启用演示围栏';
-      }
-      button.onclick = () => {
-        active.fence = !active.fence;
-        write(sessionStorage,stateKey(model,car),active);
-        sync();
-      };
-      sync();
-      return;
+      return window.PXIDVehicleFence.mount(root,model,car,icon,active.fence);
     }
     if (key === 'inspect/result') {
-      return mountInspection(root,model);
+      return mountInspection(root,model,icon);
     }
     if (key === 'vehicle-settings' || key === 'vehicle-settings/share' || key === 'novice') {
       const section = key === 'novice' ? 'novice' : key.endsWith('/share') ? 'share' : '';
@@ -802,5 +900,8 @@
     write(sessionStorage,stateKey(model),{ locked:true, fence:false });
   }
 
-  window.PXIDVehicleDashboard = { mount, mountAuxiliary, mountPosition, photo, cutout, nameOf, titleOf, address, resetVirtual, maintenanceReading };
+  window.PXIDVehicleDashboard = {
+    mount, mountAuxiliary, mountPosition, photo, cutout, nameOf, titleOf, address, resetVirtual,
+    maintenanceReading, maintenanceNotice, noticePreferences, setNoticeMuted,
+  };
 })();

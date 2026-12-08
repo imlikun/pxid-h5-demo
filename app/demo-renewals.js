@@ -15,8 +15,9 @@
   const benefits = [
     {id:'lock', name:'远程开关锁', icon:'lock', description:'用手机远程控制车锁', monthly:10},
     {id:'fence', name:'电子围栏', icon:'shield', description:'设置车辆活动范围', monthly:9},
-    {id:'alerts', name:'车辆异动提醒', icon:'bell', description:'接收异常震动消息', monthly:6},
+    {id:'alerts', name:'车辆异动手机提醒', icon:'bell', description:'车辆异常震动时在手机上接收提醒', monthly:6},
     {id:'health', name:'车辆健康报告', icon:'diagnostics', description:'查看每月部件健康摘要', monthly:5},
+    {id:'maintenance', name:'保养套餐', icon:'wrench', description:'门店基础检查、清洁和调校', monthly:15},
   ];
   const trial = ['lock','fence'];
   const dayMs = 86_400_000;

@@ -497,7 +497,7 @@
           <button type="button" class="action" data-version-check>检查更新</button>`)}
         ${disclosure('about','关于 App',`<strong>品向智行</strong><p>H5 体验版 ${escape(version)}</p>
           ${links([['联系与帮助','#service/help']])}`)}
-        ${disclosure('messages','消息推送',`<p>选择在站内「消息通知」中显示的类别。</p>
+        ${disclosure('messages','消息推送',`<p>选择在站内「消息通知」中显示的类别。待处理的保养提醒会保留。</p>
           <fieldset class="app-settings__choices" aria-label="站内消息类别">
             ${Object.entries(messageLabels).map(([id,label])=>`<label><span>${label}</span>
               <input type="checkbox" name="message" value="${id}"${preferences[id]!==false?' checked':''}></label>`).join('')}
@@ -603,9 +603,34 @@
         }
         const preferences = readMessagePreferences();
         const visible = records.filter(record=>preferences[messageGroups[record.kind]] !== false);
-        root.innerHTML = visible.length ? links(visible.slice(0,16).map(record=>[
+        const vehicleUI = window.PXIDVehicleDashboard;
+        const {title,reminder} = vehicleUI.maintenanceReading;
+        const notices = data.account ? records.filter(record=>record.kind === 'vehicle').map(vehicleUI.maintenanceNotice).filter(Boolean) : [];
+        root.innerHTML = notices.map((notice,index)=>`<article class="member-card maintenance-message" data-maintenance-message="${index}">
+          <div class="maintenance-message__heading">${icon('bell-alert')}
+            <div><h2>保养提醒</h2><p>${escape(notice.model)} · ${title}</p></div>
+          </div>
+          <p>${reminder}</p>
+          <div class="maintenance-message__actions">
+            ${action('预约保养',notice.booking,true)}
+            ${vehicleUI.noticePreferences(notice).muted ? '<button type="button" class="action" data-maintenance-restore>恢复弹窗提醒</button>' : ''}
+          </div>
+          <p class="member-state" role="status"></p>
+        </article>`).join('') + (visible.length ? links(visible.slice(0,16).map(record=>[
           escape(text(record)),recordAddress(record),
-        ])) : '<p>暂无服务消息</p>';
+        ])) : notices.length ? '' : '<p>暂无服务消息</p>');
+        for (const button of root.querySelectorAll('[data-maintenance-restore]')) {
+          button.onclick = () => {
+            const card = button.closest('[data-maintenance-message]');
+            const status = card.querySelector('[role=status]');
+            const restored = vehicleUI.setNoticeMuted(notices[Number(card.dataset.maintenanceMessage)],false);
+            status.textContent = restored ? '已恢复本周期的保养弹窗。' : '暂时无法保存提醒设置，请重试。';
+            if (restored) {
+              button.hidden = true;
+              card.querySelector('a').focus({preventScroll:true});
+            }
+          };
+        }
         return;
       }
       if (key === 'points') {
@@ -1124,7 +1149,7 @@
     syncPlayback();
   }
 
-  function showAccountWelcome(page, { expanded, back, onBrowse, onLogin }) {
+  function showAccountWelcome(page, { back, onBrowse, onLogin }) {
     const tabs = window.PXIDAppTabs;
     document.title = '欢迎来到品向智行';
     const methods = [['sms','手机短信'],['email','邮箱'],['password','账号密码']];
@@ -1133,13 +1158,12 @@
       <video class="account-welcome__film" aria-hidden="true" muted playsinline loop preload="none" disablepictureinpicture disableremoteplayback></video>
       <header class="account-welcome__header">
         <img src="./media/logo-white.svg" alt="PXID" width="76" height="19">
-        ${expanded ? `<a href="${back}" class="account-welcome__back">返回</a>` : ''}
+        <a href="${back}" class="account-welcome__back">返回</a>
       </header>
       <div class="account-welcome__entry">
-        <div class="account-welcome__intro"><h1 id="account-welcome-title" tabindex="-1">欢迎来到<br>品向智行</h1>
+        <div class="account-welcome__intro"><h1 id="account-welcome-title" tabindex="-1">欢迎来到品向智行</h1>
           <p>登录后查看车辆、预约及订单。</p></div>
-        <button type="button" class="account-welcome__primary" aria-expanded="false" aria-controls="account-login-methods">登录</button>
-        <section class="account-login__entry" id="account-login-methods" aria-label="账号登录" hidden>
+        <section class="account-login__entry" aria-label="登录和注册">
           <div class="account-login__methods" role="tablist" aria-label="登录方式">${methods.map(([id,text])=>`
             <button type="button" id="login-tab-${id}" role="tab" data-login-method="${id}" aria-controls="login-panel-${id}">${text}</button>`).join('')}</div>
           <section id="login-panel-sms" role="tabpanel" aria-labelledby="login-tab-sms" hidden>
@@ -1150,12 +1174,17 @@
           </section>
           <section id="login-panel-password" role="tabpanel" aria-labelledby="login-tab-password" hidden>
             <form class="member-form" data-password-form>
+              <fieldset class="account-login__intent" aria-label="账号操作">
+                <label><input type="radio" name="accountAction" value="login" checked><span>已有账号</span></label>
+                <label><input type="radio" name="accountAction" value="register"><span>新用户注册</span></label>
+              </fieldset>
               <div class="account-login__fields">
-                <label><span>账号</span><input name="username" autocomplete="username"
+                <label><span>账号</span><input name="username" type="text" autocomplete="username"
                   autocapitalize="none" spellcheck="false" minlength="4" maxlength="24" required></label>
                 <label><span>密码</span><input name="password" type="password" autocomplete="current-password"
                   maxlength="72" required></label>
               </div>
+              <p class="account-login__note" id="account-registration-hint" hidden>账号至少 4 位，可用英文字母、数字及 . _ -。密码至少 8 位。</p>
               <p class="member-state" role="status"></p>
               <button class="action account-login__submit" type="submit">登录</button>
             </form>
@@ -1166,7 +1195,6 @@
       </div>
     </section>`;
     const welcome = page.querySelector('.account-welcome');
-    const start = welcome.querySelector('.account-welcome__primary');
     const formPanel = welcome.querySelector('.account-login__entry');
     const buttons = [...formPanel.querySelectorAll('[data-login-method]')];
     function select(id, focus = false) {
@@ -1178,13 +1206,6 @@
         if (current && focus) button.focus();
       }
     }
-    function expand(focus = false) {
-      start.setAttribute('aria-expanded','true');
-      start.hidden = true;
-      formPanel.hidden = false;
-      welcome.dataset.loginExpanded = '';
-      select('password',focus);
-    }
     buttons.forEach((button,index)=>{
       button.onclick = () => select(button.dataset.loginMethod);
       button.onkeydown = event => {
@@ -1194,13 +1215,38 @@
         select(buttons[(index+buttons.length+movement[event.key])%buttons.length].dataset.loginMethod,true);
       };
     });
-    start.onclick = () => expand(true);
-    if (expanded) expand();
-    bindAction(formPanel.querySelector('[data-password-form]'),async fields=>{
+    select('password');
+    const form = formPanel.querySelector('[data-password-form]');
+    const { username, password } = form.elements;
+    const submit = form.querySelector('[type=submit]');
+    const status = form.querySelector('[role=status]');
+    const hint = form.querySelector('#account-registration-hint');
+    form.querySelector('.account-login__intent').onchange = () => {
+      const registering = form.elements.accountAction.value === 'register';
+      password.value = '';
+      password.autocomplete = registering ? 'new-password' : 'current-password';
+      password.minLength = registering ? 8 : 1;
+      username.autocomplete = registering ? 'section-signup username' : 'username';
+      hint.hidden = !registering;
+      for (const field of [username,password]) {
+        if (registering) field.setAttribute('aria-describedby',hint.id);
+        else field.removeAttribute('aria-describedby');
+      }
+      submit.textContent = registering ? '注册并登录' : '登录';
+      status.textContent = '';
+    };
+    bindAction(form,async ({accountAction,username,password})=>{
       await window.PXIDCart.read();
-      return window.PXIDAccount.submit('login',fields);
-    },onLogin,'正在登录…');
+      return window.PXIDAccount.submit(accountAction,{username,password});
+    },onLogin,'正在验证账号…');
     bindQuickSignIn(welcome);
+    welcome.querySelector('.account-welcome__back').onclick = event => {
+      if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (history.state?.pxidAppBack && (back === '#profile' || history.state?.pxidStartupForm)) {
+        event.preventDefault();
+        history.back();
+      } else if (back === '#profile' && tabs.returnToShell?.()) event.preventDefault();
+    };
     welcome.querySelector('.account-welcome__browse').onclick = () => {
       onBrowse();
       if (!tabs.finishStartupLogin('browse')) location.assign(tabs.href('models/P5'));
@@ -1223,7 +1269,7 @@
     },'正在退出…');
   }
 
-  function openAccount(page, heading, next, extra) {
+  function openAccount(page, heading, next) {
     const draft = next === 'bind' ? vehicleDraft() : null;
     const query = new URLSearchParams(location.search);
     const configurationId = Number(query.get('configuration'));
@@ -1236,7 +1282,6 @@
       checkout.searchParams.set('configuration',String(configurationId));
     }
     const back = checkout ? './configurator/?from=profile#config-done' : draft ? vehicleBindEntry(draft) : '#profile';
-    const showForm = next === 'form' || ((next === 'bind' || checkout) && extra[0] === 'form');
     page.innerHTML = '<section class="detail-body member-content"></section>';
     function resumeAction() {
       if (checkout) location.replace(checkout.href);
@@ -1253,7 +1298,6 @@
         return;
       }
       showAccountWelcome(page,{
-        expanded:showForm,
         back,
         onBrowse:()=>{ if (next === 'bind') setVehicleDraft(null); },
         onLogin:()=>{
@@ -1362,7 +1406,7 @@
     const back = view === 'profile' ? '#profile' : '#service';
     if (view === 'virtual') return openVirtual(page,model,heading,icon,vehicleSubpage([id,...extra].join('/')));
     if (Object.hasOwn(labels,key)) return openRecords(page,key,id,back,heading);
-    if (key === 'login') return openAccount(page,heading,id,extra);
+    if (key === 'login') return openAccount(page,heading,id);
     if (key === 'bind') return openVehicleBinding(page,view,id,back,heading,icon);
     if (key === 'bind-confirm') return openVehicleConfirmation(page,heading,icon);
     if (key === 'activity-scan') {
@@ -1387,7 +1431,7 @@
     }
     if (key === 'inspect') {
       const root = outer(page,'检测结果',back,heading,'');
-      return window.PXIDVehicleDashboard.mountAuxiliary(root,'inspect/result',model);
+      return window.PXIDVehicleDashboard.mountAuxiliary(root,'inspect/result',model,null,icon);
     }
     if (['booking','nearby-stores','store'].includes(key)) return openStoreBooking(page,key,id,model,extra,heading,icon);
     if (['trial','feedback','repair'].includes(key)) return openForm(page,key,id,model,back,heading);
