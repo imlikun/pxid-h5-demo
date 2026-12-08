@@ -60,21 +60,37 @@
       marker(start,'start');
       if (start.some((coordinate,index)=>coordinate !== finish[index])) marker(finish,'finish');
       if (interactive) {
-        this.current = marker(pointAt(this.ride.track,this.position || 0),'current');
+        this.travelled = L.polyline([],{interactive:false,className:'ride-map__travelled',color:red,weight:width}).addTo(map);
+        this.current = marker(start,'current');
+        this.drawProgress();
         L.control.zoom({position:'topright',zoomInTitle:'放大地图',zoomOutTitle:'缩小地图'}).addTo(map);
       }
-      map.fitBounds(line.getBounds(),{padding:interactive ? [24,24] : [10,10],maxZoom:17,animate:false});
+      const padding = interactive ? {paddingTopLeft:[18,18],paddingBottomRight:[55,18]} : {padding:[10,10]};
+      map.fitBounds(line.getBounds(),{...padding,maxZoom:17,animate:false});
     }
 
     set progress(value) {
       this.position = value;
-      if (this.current) this.current.setLatLng(pointAt(this.ride.track,value));
+      this.drawProgress();
+    }
+
+    drawProgress() {
+      if (!this.current) return;
+      const active = this.position != null;
+      this.toggleAttribute('data-previewing',active);
+      if (!active) return;
+      const track = this.ride.track;
+      const point = pointAt(track,this.position);
+      const distance = this.position * track.meters.at(-1);
+      const next = track.meters.findIndex(meters=>meters > distance);
+      this.travelled.setLatLngs(next < 0 ? track.coordinates : [...track.coordinates.slice(0,next),point]);
+      this.current.setLatLng(point);
     }
 
     disconnectedCallback() {
       this.visible?.disconnect();
       this.map?.remove();
-      this.current = this.map = null;
+      this.current = this.travelled = this.map = null;
     }
   });
 })();

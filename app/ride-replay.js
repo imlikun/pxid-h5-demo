@@ -2,16 +2,24 @@
   'use strict';
 
   const controls = {
-    play: ['播放回放', '<path d="M8 5.3v13.4a.8.8 0 0 0 1.24.67l10.09-6.7a.8.8 0 0 0 0-1.34l-10.09-6.7A.8.8 0 0 0 8 5.3Z"/>'],
-    pause: ['暂停回放', '<path d="M7 5h3v14H7zm7 0h3v14h-3z"/>'],
+    play: ['播放轨迹', '<path d="M8 5.3v13.4a.8.8 0 0 0 1.24.67l10.09-6.7a.8.8 0 0 0 0-1.34l-10.09-6.7A.8.8 0 0 0 8 5.3Z"/>'],
+    pause: ['暂停播放', '<path d="M7 5h3v14H7zm7 0h3v14h-3z"/>'],
     replay: ['重新播放', '<path d="M5 8v-4h2v3.1a7 7 0 1 1-1.73 8.44l1.87-.71A5 5 0 1 0 8.35 8H12v2H5Z"/>'],
   };
 
   const clamp = value => Math.max(0, Math.min(1, value));
   const mix = (start, end, amount) => start + (end - start) * amount;
-  function timeText(minutes, progress = 1) {
-    const seconds = Math.round(progress * minutes * 60);
-    return [Math.floor(seconds / 60), seconds % 60].map(value => String(value).padStart(2, '0')).join(':');
+  function sample(values, progress) {
+    const position = progress * (values.length - 1);
+    const i = Math.min(Math.floor(position), values.length - 2);
+    return mix(values[i], values[i + 1], position - i);
+  }
+
+  function timeText(seconds) {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor(seconds / 60) % 60;
+    const clock = [minutes, seconds % 60].map(value => String(value).padStart(2, '0')).join(':');
+    return hours ? `${hours}:${clock}` : clock;
   }
 
   function plot(canvas, draw) {
@@ -30,32 +38,39 @@
   }
 
   const controlIcon = path => `<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
-  function markup(ride, climb, peak) {
-    const date = `${Number(ride.day.slice(5, 7))} 月 ${Number(ride.day.slice(8))} 日`;
+  function markup(ride, duration) {
+    const date = `${Number(ride.day.slice(5, 7))}月${Number(ride.day.slice(8))}日`;
     return `
     <div class="ride-replay-stage">
       <header class="ride-track-heading">
         <h2>${ride.title}</h2>
-        <div><time datetime="${ride.day}T${ride.time}:00+08:00">${date} · ${ride.time}</time>
-          <span>${ride.vehicle} · IoT 演示</span></div>
+        <p><time datetime="${ride.day}T${ride.time}:00+08:00">${date} ${ride.time}</time>
+          <span>${ride.vehicle}</span><span class="ride-track-heading__source">IoT 演示</span></p>
       </header>
       <pxid-ride-map data-ride-id="${ride.id}" data-interactive></pxid-ride-map>
-      <div class="ride-player-panel">
-        <dl class="ride-replay__metrics" aria-label="行程概况">
-          <div><dt>行程里程</dt><dd>${ride.km.toFixed(1)} <small>km</small></dd></div>
-          <div><dt>用时</dt><dd>${ride.minutes} <small>分钟</small></dd></div>
-          <div><dt>爬升</dt><dd>${climb} <small>m</small></dd></div>
-        </dl>
-        <div class="ride-transport" role="group" aria-label="回放控制">
-          <button type="button" data-ride-toggle aria-label="${controls.play[0]}">${controlIcon(controls.play[1])}</button>
-          <div class="ride-transport__timeline">
-            <input type="range" data-ride-seek min="0" max="1000" value="0" aria-label="骑行回放进度" aria-valuetext="0 分 0 秒">
-            <div class="ride-transport__times" aria-hidden="true"><span data-ride-time>00:00</span><span>${timeText(ride.minutes)}</span></div>
-          </div>
-          <button type="button" data-ride-speed aria-label="播放速度 1 倍，点击切换">1×</button>
+      <div class="ride-route-toolbar">
+        <p class="ride-route-legend"><span>起点</span><span>终点</span></p>
+        <button type="button" data-ride-toggle aria-controls="ride-transport">
+          ${controlIcon(controls.play[1])}<span>${controls.play[0]}</span>
+        </button>
+      </div>
+      <div id="ride-transport" class="ride-transport" role="group" aria-label="回放控制" hidden>
+        <div class="ride-transport__timeline">
+          <input type="range" data-ride-seek min="0" max="1000" value="0" aria-label="骑行回放进度">
+          <div class="ride-transport__times" aria-hidden="true"><span data-ride-time>00:00</span><span>${timeText(duration)}</span></div>
         </div>
+        <button type="button" data-ride-speed aria-label="播放速度 1 倍，点击切换">1×</button>
       </div>
     </div>
+    <section class="ride-summary" aria-labelledby="ride-summary-title">
+      <h2 id="ride-summary-title">行程概况</h2>
+      <dl class="ride-replay__metrics">
+        <div><dt>行程里程</dt><dd>${ride.km.toFixed(1)} <small>km</small></dd></div>
+        <div><dt>骑行用时</dt><dd>${ride.minutes} <small>分钟</small></dd></div>
+        <div><dt>平均速度</dt><dd>${ride.average.toFixed(1)} <small>km/h</small></dd></div>
+        <div><dt>行程耗电</dt><dd>${ride.wh} <small>Wh</small></dd></div>
+      </dl>
+    </section>
     <section class="ride-analysis" aria-labelledby="ride-analysis-title">
       <div class="ride-analysis__heading">
         <h2 id="ride-analysis-title">骑行分析</h2>
@@ -64,18 +79,24 @@
           <button type="button" data-ride-series="elevation" aria-pressed="false">海拔</button>
         </div>
       </div>
-      <p class="ride-analysis__current"><span data-ride-axis>当前速度</span><strong data-ride-value>0.0</strong><span data-ride-unit>km/h</span></p>
-      <canvas data-ride-chart role="img" aria-label="示例骑行速度曲线"></canvas>
-      <dl class="ride-analysis__totals">
-        <div><dt>平均速度</dt><dd>${ride.average.toFixed(1)} <small>km/h</small></dd></div>
-        <div><dt>最高速度</dt><dd>${peak.toFixed(1)} <small>km/h</small></dd></div>
-        <div><dt>行程耗电</dt><dd>${ride.wh} <small>Wh</small></dd></div>
-      </dl>
+      <div class="ride-analysis__reading">
+        <p class="ride-analysis__current"><span data-ride-axis></span><strong data-ride-value></strong><span data-ride-unit></span></p>
+        <span data-ride-chart-time>拖动查看路线位置</span>
+      </div>
+      <div class="ride-analysis__plot">
+        <div data-ride-grid class="ride-analysis__scale" aria-hidden="true"></div>
+        <div class="ride-analysis__trace">
+          <canvas data-ride-chart role="img" aria-label="示例骑行速度曲线"></canvas>
+          <input type="range" data-ride-chart-seek min="0" max="1000" value="0" aria-label="查看轨迹时间点">
+        </div>
+        <div class="ride-analysis__times" aria-hidden="true"><span>00:00</span><span>${timeText(duration / 2)}</span><span>${timeText(duration)}</span></div>
+      </div>
     </section>`;
   }
 
   function connect(root, ride) {
     const { speedShape, elevations } = ride;
+    const duration = ride.minutes * 60;
     const travel = [0];
     for (let i = 1; i < speedShape.length; i++) {
       travel.push(travel.at(-1) + (speedShape[i - 1] + speedShape[i]) / 2);
@@ -84,20 +105,27 @@
     const speeds = speedShape.map(value => value * speedScale);
     const peak = Math.max(...speeds);
     const climb = elevations.reduce((total, value, i) => total + Math.max(0, value - (elevations[i - 1] ?? value)), 0);
+    const elevationMin = Math.floor(Math.min(...elevations) / 5) * 5;
+    const elevationMax = Math.max(elevationMin + 10, Math.ceil(Math.max(...elevations) / 5) * 5);
+    const elevationByTime = Array.from({length:121}, (_, i) => sample(elevations, distanceProgress(i / 120)));
     const series = {
-      speed: { label: '当前速度', unit: 'km/h', values: speeds, min: 0, max: Math.ceil(peak / 10) * 10 },
-      elevation: { label: '当前海拔', unit: 'm', values: elevations, min: Math.min(...elevations) - 2, max: Math.max(...elevations) + 2 },
+      speed: { label: '当前速度', summary: '最高速度', summaryValue: peak, unit: 'km/h', values: speeds, digits: 1, min: 0, max: Math.ceil(peak / 10) * 10 },
+      elevation: { label: '当前海拔', summary: '累计爬升', summaryValue: climb, unit: 'm', values: elevationByTime, digits: 0, min: elevationMin, max: elevationMax },
     };
-    root.innerHTML = markup(ride, climb, peak);
+    root.innerHTML = markup(ride, duration);
     const observe = new AbortController();
     const { signal } = observe;
     const select = selector => root.querySelector(selector);
     const map = select('pxid-ride-map');
     const toggle = select('[data-ride-toggle]');
+    const transport = select('#ride-transport');
     const speedButton = select('[data-ride-speed]');
     const seek = select('[data-ride-seek]');
     const elapsed = select('[data-ride-time]');
     const chart = select('[data-ride-chart]');
+    const chartSeek = select('[data-ride-chart-seek]');
+    const chartTime = select('[data-ride-chart-time]');
+    const chartGrid = select('[data-ride-grid]');
     const axis = select('[data-ride-axis]');
     const reading = select('[data-ride-value]');
     const unit = select('[data-ride-unit]');
@@ -108,6 +136,7 @@
     let frame = 0;
     let previousFrame = 0;
     let playing = false;
+    let previewing = false;
 
     function distanceProgress(progress) {
       const position = progress * (speedShape.length - 1);
@@ -118,57 +147,77 @@
     }
 
     function paintChart() {
-      const { values, min, max } = series[mode];
-      const position = (mode === 'speed' ? fraction : distanceProgress(fraction)) * (values.length - 1);
-      const i = Math.min(Math.floor(position), values.length - 2);
-      const current = mix(values[i], values[i + 1], position - i);
-      reading.textContent = current.toFixed(mode === 'speed' ? 1 : 0);
+      const { values, min, max, digits, label, summary, summaryValue } = series[mode];
+      const current = sample(values, fraction);
+      axis.textContent = previewing ? label : summary;
+      reading.textContent = (previewing ? current : summaryValue).toFixed(digits);
       const colors = getComputedStyle(root);
       plot(chart, (ctx, width, height) => {
-        const bottom = height - 6;
+        const bottom = height - 7;
         const top = 7;
+        const inset = 5;
         const yFor = value => bottom - (bottom - top) * (value - min) / (max - min);
         ctx.strokeStyle = colors.getPropertyValue('--pxid-color-line').trim();
         ctx.lineWidth = 1;
         ctx.beginPath();
         for (const y of [top, (top + bottom) / 2, bottom]) { ctx.moveTo(0, y); ctx.lineTo(width, y); }
         ctx.stroke();
-        const points = values.map((value, j) => [5 + (width - 10) * j / (values.length - 1), yFor(value)]);
+        const points = values.map((value, j) => [inset + (width - 2 * inset) * j / (values.length - 1), yFor(value)]);
         ctx.beginPath();
         points.forEach(([x, y], j) => j === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
-        ctx.strokeStyle = colors.getPropertyValue('--ride-graph').trim();
-        ctx.lineWidth = 2;
-        ctx.lineJoin = 'round';
-        ctx.stroke();
-        ctx.lineTo(width - 5, bottom);
-        ctx.lineTo(5, bottom);
+        ctx.lineTo(width - inset, bottom);
+        ctx.lineTo(inset, bottom);
         ctx.closePath();
         ctx.fillStyle = colors.getPropertyValue('--ride-graph-fill').trim();
         ctx.fill();
-        const x = mix(points[i][0], points[i + 1][0], position - i);
         ctx.beginPath();
-        ctx.fillStyle = ctx.strokeStyle;
+        points.forEach(([x, y], j) => j === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
+        const red = colors.getPropertyValue('--ride-graph').trim();
+        ctx.strokeStyle = red;
+        ctx.lineWidth = 2;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        if (!previewing) return;
+        const x = mix(inset, width - inset, fraction);
+        ctx.beginPath();
+        ctx.moveTo(x, top);
+        ctx.lineTo(x, bottom);
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.fillStyle = red;
         ctx.arc(x, yFor(current), 3.2, 0, Math.PI * 2);
         ctx.fill();
       });
     }
 
+    function updateSeries() {
+      const { min, max, unit: selectedUnit } = series[mode];
+      unit.textContent = selectedUnit;
+      chartGrid.innerHTML = [max, (min + max) / 2, min].map(value => `<span>${value}</span>`).join('');
+      paintChart();
+    }
+
     function paint(progress) {
       fraction = clamp(progress);
-      seek.value = String(Math.round(fraction * 1000));
-      const time = timeText(ride.minutes, fraction);
+      const seconds = Math.round(duration * fraction);
+      const time = timeText(seconds);
+      const positionLabel = `${Math.floor(seconds / 60)} 分 ${seconds % 60} 秒`;
+      for (const slider of [seek, chartSeek]) {
+        slider.value = String(Math.round(fraction * 1000));
+        slider.setAttribute('aria-valuetext', positionLabel);
+      }
       elapsed.textContent = time;
-      const [minutes, seconds] = time.split(':').map(Number);
-      seek.setAttribute('aria-valuetext', `${minutes} 分 ${seconds} 秒`);
+      chartTime.textContent = previewing ? time : '拖动查看路线位置';
       root.style.setProperty('--ride-progress', `${fraction * 100}%`);
-      map.progress = distanceProgress(fraction);
+      map.progress = previewing ? distanceProgress(fraction) : null;
       paintChart();
     }
 
     function paintButton() {
       const [label, path] = controls[playing ? 'pause' : fraction === 1 ? 'replay' : 'play'];
-      toggle.innerHTML = controlIcon(path);
-      toggle.setAttribute('aria-label', label);
+      const text = !playing && fraction > 0 && fraction < 1 && !transport.hidden ? '继续播放' : label;
+      toggle.innerHTML = `${controlIcon(path)}<span>${text}</span>`;
     }
 
     function pause() {
@@ -185,7 +234,9 @@
     }
 
     function play() {
-      if (fraction >= 1) paint(0);
+      previewing = true;
+      transport.hidden = false;
+      paint(fraction >= 1 ? 0 : fraction);
       playing = true;
       paintButton();
       previousFrame = performance.now();
@@ -198,26 +249,27 @@
       speedButton.textContent = `${rate}×`;
       speedButton.setAttribute('aria-label', `播放速度 ${rate} 倍，点击切换`);
     }, { signal });
-    seek.addEventListener('input', () => {
-      paint(Number(seek.value) / 1000);
-      if (fraction === 1) pause();
-      else paintButton();
-    }, { signal });
+    for (const slider of [seek, chartSeek]) {
+      slider.addEventListener('input', () => {
+        previewing = true;
+        paint(Number(slider.value) / 1000);
+        pause();
+      }, { signal });
+    }
     for (const button of chartOptions) {
       button.addEventListener('click', () => {
         mode = button.dataset.rideSeries;
         for (const option of chartOptions) option.setAttribute('aria-pressed', String(option === button));
-        axis.textContent = series[mode].label;
-        unit.textContent = series[mode].unit;
         chart.setAttribute('aria-label', `示例骑行${button.textContent}曲线`);
-        paintChart();
+        updateSeries();
       }, { signal });
     }
     document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); }, { signal });
     window.addEventListener('pxid-tab-visibility', () => { if (!window.PXIDAppTabs?.foreground?.()) pause(); }, { signal });
     window.addEventListener('pxid-themechange', paintChart, { signal });
-    const resize = new ResizeObserver(() => paint(fraction));
+    const resize = new ResizeObserver(paintChart);
     resize.observe(chart);
+    updateSeries();
     paint(0);
     return () => { pause(); observe.abort(); resize.disconnect(); };
   }

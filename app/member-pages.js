@@ -1604,7 +1604,7 @@
     const rides = window.PXIDDemoRides;
     const selected = id === 'demo' ? rides[0] : window.PXIDRideData.find(id);
     if (selected) {
-      return outer(page,'骑行回放','#profile/ride',heading,
+      return outer(page,'骑行详情','#profile/ride',heading,
         `<pxid-ride-replay data-ride-id="${selected.id}"></pxid-ride-replay>`);
     }
     const card = ride => {
