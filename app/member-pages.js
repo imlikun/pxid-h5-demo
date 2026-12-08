@@ -343,7 +343,7 @@
         zoomControl:false,attributionControl:false,zoomAnimation:false,minZoom:4,maxZoom:19,
         dragging:interactive,touchZoom:interactive,doubleClickZoom:interactive,
         scrollWheelZoom:false,boxZoom:interactive,keyboard:interactive,
-      }).setView(store.coordinates,16);
+      }).setView(store.coordinates,interactive ? 16 : 15);
       maps.set(viewport,map);
       let loaded = false;
       let failed = false;

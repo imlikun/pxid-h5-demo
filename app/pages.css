@@ -641,7 +641,7 @@ body.has-app-navigation .content-frame {
   padding:4px 8px; transform:translate(-50%,-50%); font-size:var(--pxid-font-size-meta);
   text-align:center; pointer-events:none;
 }
-.service-store__pin {
+.service-store__map .service-store__pin {
   display:grid; place-items:center; box-sizing:border-box;
   color:#fff; background:var(--pxid-color-brand-red); border:2px solid #fff; border-radius:50%;
   box-shadow:0 1px 5px #0005;
@@ -665,6 +665,10 @@ body.has-app-navigation .content-frame {
   display:flex; justify-content:space-between; align-items:center; gap:8px; padding:5px 12px 5px 16px;
 }
 .service-store-map-dialog h2 { margin:0; font-size:var(--pxid-font-size-tab); }
+.service-store-map-dialog > header button {
+  padding:0 10px; color:var(--pxid-color-ink); background:var(--pxid-color-panel);
+  border:1px solid var(--pxid-color-line); border-radius:var(--pxid-radius-control);
+}
 .service-store-map-dialog__body .service-store__map { height:100%; border-radius:0; }
 .service-store-map-dialog .leaflet-control-zoom a {
   width:44px; height:44px; line-height:44px; color:var(--pxid-color-ink); background:var(--pxid-color-surface);
