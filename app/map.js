@@ -2,6 +2,8 @@
   'use strict';
 
   const leafletDirectory = new URL('./vendor/leaflet/',document.currentScript.src);
+  const huaiAnBasemap = new URL('./media/shenzhen-east-road-geofence.svg',document.currentScript.src).href;
+  const huaiAnBounds = [[33.56084896,119.05443456],[33.64615104,119.15646544]];
   const tileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
   let engine;
 
@@ -32,5 +34,11 @@
     });
   }
 
-  window.PXIDMap = { load, streetTiles };
+  function streetFallback(L, map) {
+    const pane = map.createPane('street-fallback');
+    pane.style.zIndex = '190';
+    return L.imageOverlay(huaiAnBasemap,huaiAnBounds,{pane:'street-fallback',alt:''});
+  }
+
+  window.PXIDMap = { load, streetTiles, streetFallback };
 })();

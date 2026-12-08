@@ -1601,26 +1601,47 @@
   }
 
   function openRide(page, id, back, heading) {
-    const rides = window.PXIDDemoRides.filter(ride => ride.id);
-    const selected = id === 'demo' ? rides[0] : rides.find(ride => ride.id === id);
+    const rides = window.PXIDDemoRides;
+    const selected = id === 'demo' ? rides[0] : window.PXIDRideData.find(id);
     if (selected) {
       return outer(page,'骑行回放','#profile/ride',heading,
         `<pxid-ride-replay data-ride-id="${selected.id}"></pxid-ride-replay>`);
     }
-    const cards = rides.map(ride => {
+    const card = ride => {
       const date = `${Number(ride.day.slice(5, 7))} 月 ${Number(ride.day.slice(8))} 日`;
-      return `<li><a class="ride-example-link" href="#profile/ride/${ride.id}">
-        <img src="./media/${ride.cover}" alt="" loading="lazy" decoding="async">
-        <span class="ride-example-link__copy">
-          <strong>${ride.title}</strong>
-          <span><time datetime="${ride.day}T${ride.time}">${date} ${ride.time}</time> · ${ride.km.toFixed(1)} km · ${ride.minutes} 分钟</span>
-        </span>
-        <span class="ride-example-link__arrow" aria-hidden="true">›</span>
-      </a></li>`;
-    });
-    return outer(page,'骑行记录',back,heading,`
+      return `<li class="ride-history-card">
+        <pxid-ride-map data-ride-id="${ride.id}" aria-label="${escape(ride.title)}路线预览"></pxid-ride-map>
+        <div class="ride-history-card__copy">
+          <div class="ride-history-card__heading">
+            <a href="#profile/ride/${ride.id}" title="${escape(ride.title)}">${escape(ride.title)}</a>
+            <time datetime="${ride.day}T${ride.time}:00+08:00">${date} ${ride.time}</time>
+          </div>
+          <dl class="ride-history-card__metrics">
+            <div><dt>里程</dt><dd>${ride.km.toFixed(1)} <small>km</small></dd></div>
+            <div><dt>用时</dt><dd>${ride.minutes} <small>分钟</small></dd></div>
+            <div><dt>均速</dt><dd>${ride.average.toFixed(1)} <small>km/h</small></dd></div>
+            <div><dt>耗电</dt><dd>${ride.wh} <small>Wh</small></dd></div>
+          </dl>
+        </div>
+        <span class="ride-history-card__arrow" aria-hidden="true">›</span>
+      </li>`;
+    };
+    const root = outer(page,'骑行记录',back,heading,`
       <pxid-ride-stats></pxid-ride-stats>
-      <ul class="ride-examples" aria-label="演示行程">${cards.join('')}</ul>`);
+      <ul class="ride-history" aria-label="骑行记录列表"></ul>
+      <p class="ride-history__empty" hidden>这段时间没有骑行记录</p>`);
+    const stats = root.querySelector('pxid-ride-stats');
+    const list = root.querySelector('.ride-history');
+    const empty = root.querySelector('.ride-history__empty');
+    function showPeriod() {
+      const {periodStart,periodEnd} = stats.dataset;
+      const visible = rides.filter(ride=>periodStart <= ride.day && ride.day < periodEnd);
+      list.innerHTML = visible.map(card).join('');
+      list.hidden = !visible.length;
+      empty.hidden = Boolean(visible.length);
+    }
+    stats.addEventListener('pxid-ride-period',showPeriod);
+    showPeriod();
   }
 
   function openVirtual(page, model, heading, icon, key) {

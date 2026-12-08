@@ -9,7 +9,6 @@
   const world = [[-latitudeLimit,-180],[latitudeLimit,180]];
   const firstZoom = 16;
   const scaleMarks = [1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,100000,200000,500000,1000000,2000000];
-  const localBasemap = './media/shenzhen-east-road-geofence.svg';
   const basemap = {
     src:'./media/shenzhen-east-road-basemap.svg',
     location:'淮安市清江浦区深圳东路18号附近',
@@ -152,10 +151,7 @@
       zoomControl:false,attributionControl:false,doubleClickZoom:false,minZoom:4,maxZoom:20,zoomSnap:.5,
       maxBounds:world,maxBoundsViscosity:1,trackResize:false,
     }).setView(vehicleLocation,firstZoom);
-    const fallbackPane = live.createPane('fence-fallback');
-    fallbackPane.style.zIndex = '190';
-    const fallbackBounds = [latLng({x:-780,y:1300}),latLng({x:1420,y:-900})];
-    L.imageOverlay(localBasemap,fallbackBounds,{pane:'fence-fallback',alt:''}).addTo(live);
+    window.PXIDMap.streetFallback(L,live).addTo(live);
 
     let receivedTile = false;
     let failedTile = false;

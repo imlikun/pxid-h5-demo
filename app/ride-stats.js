@@ -11,6 +11,7 @@
   const firstDay = dateFromKey(rides.at(-1).day);
   const lastDay = dateFromKey(rides[0].day);
   const monthStart = (date, offset = 0) => new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + offset, 1));
+  let lastView;
 
   function periodStart(date, mode) {
     if (mode === 'month') return monthStart(date);
@@ -78,7 +79,7 @@
           <div class="ride-stats__columns" data-ride-columns role="group" aria-label="每日骑行里程"></div>
         </div>
         <output class="ride-stats__day-summary" data-ride-day-summary></output>
-        <div class="ride-stats__meta"><span>示例数据</span><a href="#profile/vehicles">我的车库</a></div>
+        <div class="ride-stats__meta"><span>IoT 演示数据</span><a href="#profile/vehicles">我的车库</a></div>
       </section>`;
 
     const select = selector => element.querySelector(selector);
@@ -87,15 +88,16 @@
     const columns = select('[data-ride-columns]');
     const summary = select('[data-ride-day-summary]');
     const axis = select('[data-ride-axis]');
-    let mode = 'week';
-    let start = periodStart(lastDay, mode);
-    let selectedDay = dateKey(lastDay);
+    let mode = lastView?.mode || 'week';
+    let start = lastView?.start || periodStart(lastDay, mode);
+    let selectedDay = lastView?.selectedDay || dateKey(lastDay);
     let days = [];
 
     function selectDay(index, focus = false) {
       const day = days[index];
       if (!day) return;
       selectedDay = day.key;
+      lastView = {mode,start,selectedDay};
       const bars = columns.querySelectorAll('[data-ride-day]');
       for (const [position, bar] of bars.entries()) {
         bar.tabIndex = position === index ? 0 : -1;
@@ -138,6 +140,9 @@
       const keep = days.findIndex(day => day.key === selectedDay);
       const latest = days.findLastIndex(day => day.count > 0);
       selectDay(keep >= 0 ? keep : Math.max(0, latest));
+      element.dataset.periodStart = dateKey(start);
+      element.dataset.periodEnd = dateKey(end);
+      element.dispatchEvent(new Event('pxid-ride-period'));
     }
 
     for (const button of modeButtons) button.addEventListener('click', () => {

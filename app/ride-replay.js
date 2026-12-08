@@ -29,91 +29,32 @@
     draw(context, width, height);
   }
 
-  function drawRoute(canvas, route, completion) {
-    plot(canvas, (ctx, width, height) => {
-      // The route coordinates were placed on a 390 × 680 portrait frame.
-      const source = route.map(([x, y]) => [x * 390, y * 680]);
-      const xs = source.map(([x]) => x);
-      const ys = source.map(([, y]) => y);
-      const left = Math.min(...xs);
-      const top = Math.min(...ys);
-      const spanX = Math.max(...xs) - left;
-      const spanY = Math.max(...ys) - top;
-      const scale = Math.min((width - 16) / spanX, (height - 16) / spanY);
-      const points = source.map(([x, y]) => [
-        width / 2 + (x - left - spanX / 2) * scale,
-        height / 2 + (y - top - spanY / 2) * scale,
-      ]);
-      const lengths = points.slice(1).map(([x, y], i) => Math.hypot(x - points[i][0], y - points[i][1]));
-      const total = lengths.reduce((sum, length) => sum + length, 0);
-      ctx.beginPath();
-      points.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
-      ctx.lineJoin = 'round';
-      ctx.lineCap = 'round';
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = '#ffffff6b';
-      ctx.stroke();
-      ctx.strokeStyle = '#f6f7f9';
-      ctx.lineWidth = 2.5;
-      ctx.setLineDash([total * completion, total]);
-      if (completion > 0) ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = '#a8adb3';
-      for (const [x, y] of [points[0], points.at(-1)]) {
-        ctx.beginPath();
-        ctx.arc(x, y, 2.2, 0, 2 * Math.PI);
-        ctx.fill();
-      }
-      let remaining = total * completion;
-      const index = lengths.findIndex(length => {
-        if (remaining <= length) return true;
-        remaining -= length;
-        return false;
-      });
-      const [x, y] = index < 0 ? points.at(-1) : points[index].map((value, i) => mix(value, points[index + 1][i], remaining / lengths[index]));
-      ctx.beginPath();
-      ctx.fillStyle = '#1b1d21';
-      ctx.strokeStyle = '#f6f7f9';
-      ctx.lineWidth = 1.8;
-      ctx.arc(x, y, 3.6, 0, 2 * Math.PI);
-      ctx.fill();
-      ctx.stroke();
-    });
-  }
-
   const controlIcon = path => `<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
-  function markup(ride, climb, average, peak) {
-    const cover = `./media/${ride.cover}`;
+  function markup(ride, climb, peak) {
     const date = `${Number(ride.day.slice(5, 7))} 月 ${Number(ride.day.slice(8))} 日`;
     return `
     <div class="ride-replay-stage">
-    <figure class="ride-film" aria-labelledby="ride-film-title">
-      <img src="${cover}" alt="">
-      <video src="./media/${ride.video}" poster="${cover}" preload="metadata" playsinline muted disablepictureinpicture disableremoteplayback aria-hidden="true"></video>
-      <figcaption class="ride-film__heading">
-        <time datetime="${ride.day}T${ride.time}">${date} · ${ride.time}</time>
-        <h2 id="ride-film-title">${ride.title}</h2>
-        <p>${ride.vehicle} · 示例行程</p>
-      </figcaption>
-    </figure>
-    <div class="ride-player-panel">
-      <div class="ride-overview">
-        <canvas data-ride-route aria-hidden="true"></canvas>
-        <dl class="ride-film__readout" aria-label="行程概况">
-          <div class="ride-film__primary"><dt>行程里程</dt><dd class="ride-film__distance">${ride.km} <small>km</small></dd></div>
+      <header class="ride-track-heading">
+        <h2>${ride.title}</h2>
+        <div><time datetime="${ride.day}T${ride.time}:00+08:00">${date} · ${ride.time}</time>
+          <span>${ride.vehicle} · IoT 演示</span></div>
+      </header>
+      <pxid-ride-map data-ride-id="${ride.id}" data-interactive></pxid-ride-map>
+      <div class="ride-player-panel">
+        <dl class="ride-replay__metrics" aria-label="行程概况">
+          <div><dt>行程里程</dt><dd>${ride.km.toFixed(1)} <small>km</small></dd></div>
           <div><dt>用时</dt><dd>${ride.minutes} <small>分钟</small></dd></div>
           <div><dt>爬升</dt><dd>${climb} <small>m</small></dd></div>
         </dl>
-      </div>
-      <div class="ride-transport" role="group" aria-label="回放控制">
-        <button type="button" data-ride-toggle aria-label="${controls.play[0]}">${controlIcon(controls.play[1])}</button>
-        <div class="ride-transport__timeline">
-          <input type="range" data-ride-seek min="0" max="1000" value="0" aria-label="骑行回放进度" aria-valuetext="0 分 0 秒">
-          <div class="ride-transport__times" aria-hidden="true"><span data-ride-time>00:00</span><span>${timeText(ride.minutes)}</span></div>
+        <div class="ride-transport" role="group" aria-label="回放控制">
+          <button type="button" data-ride-toggle aria-label="${controls.play[0]}">${controlIcon(controls.play[1])}</button>
+          <div class="ride-transport__timeline">
+            <input type="range" data-ride-seek min="0" max="1000" value="0" aria-label="骑行回放进度" aria-valuetext="0 分 0 秒">
+            <div class="ride-transport__times" aria-hidden="true"><span data-ride-time>00:00</span><span>${timeText(ride.minutes)}</span></div>
+          </div>
+          <button type="button" data-ride-speed aria-label="播放速度 1 倍，点击切换">1×</button>
         </div>
-        <button type="button" data-ride-speed aria-label="播放速度 1 倍，点击切换">1×</button>
       </div>
-    </div>
     </div>
     <section class="ride-analysis" aria-labelledby="ride-analysis-title">
       <div class="ride-analysis__heading">
@@ -126,7 +67,7 @@
       <p class="ride-analysis__current"><span data-ride-axis>当前速度</span><strong data-ride-value>0.0</strong><span data-ride-unit>km/h</span></p>
       <canvas data-ride-chart role="img" aria-label="示例骑行速度曲线"></canvas>
       <dl class="ride-analysis__totals">
-        <div><dt>平均速度</dt><dd>${average.toFixed(1)} <small>km/h</small></dd></div>
+        <div><dt>平均速度</dt><dd>${ride.average.toFixed(1)} <small>km/h</small></dd></div>
         <div><dt>最高速度</dt><dd>${peak.toFixed(1)} <small>km/h</small></dd></div>
         <div><dt>行程耗电</dt><dd>${ride.wh} <small>Wh</small></dd></div>
       </dl>
@@ -134,30 +75,29 @@
   }
 
   function connect(root, ride) {
-    const { speedShape, elevations, route } = ride;
+    const { speedShape, elevations } = ride;
     const travel = [0];
     for (let i = 1; i < speedShape.length; i++) {
       travel.push(travel.at(-1) + (speedShape[i - 1] + speedShape[i]) / 2);
     }
-    const average = ride.km * 60 / ride.minutes;
-    const speedScale = average * (speedShape.length - 1) / travel.at(-1);
+    const speedScale = ride.average * (speedShape.length - 1) / travel.at(-1);
     const speeds = speedShape.map(value => value * speedScale);
+    const peak = Math.max(...speeds);
     const climb = elevations.reduce((total, value, i) => total + Math.max(0, value - (elevations[i - 1] ?? value)), 0);
     const series = {
-      speed: { label: '当前速度', unit: 'km/h', values: speeds, min: 0, max: 40 },
-      elevation: { label: '当前海拔', unit: 'm', values: elevations, min: 10, max: 60 },
+      speed: { label: '当前速度', unit: 'km/h', values: speeds, min: 0, max: Math.ceil(peak / 10) * 10 },
+      elevation: { label: '当前海拔', unit: 'm', values: elevations, min: Math.min(...elevations) - 2, max: Math.max(...elevations) + 2 },
     };
-    root.innerHTML = markup(ride, climb, average, Math.max(...speeds));
+    root.innerHTML = markup(ride, climb, peak);
     const observe = new AbortController();
     const { signal } = observe;
     const select = selector => root.querySelector(selector);
-    const film = select('video');
+    const map = select('pxid-ride-map');
     const toggle = select('[data-ride-toggle]');
     const speedButton = select('[data-ride-speed]');
     const seek = select('[data-ride-seek]');
     const elapsed = select('[data-ride-time]');
     const chart = select('[data-ride-chart]');
-    const track = select('[data-ride-route]');
     const axis = select('[data-ride-axis]');
     const reading = select('[data-ride-value]');
     const unit = select('[data-ride-unit]');
@@ -168,8 +108,6 @@
     let frame = 0;
     let previousFrame = 0;
     let playing = false;
-    let posterMode = false;
-    const ready = () => !posterMode && Number.isFinite(film.duration) && film.duration > 0;
 
     function distanceProgress(progress) {
       const position = progress * (speedShape.length - 1);
@@ -223,7 +161,7 @@
       const [minutes, seconds] = time.split(':').map(Number);
       seek.setAttribute('aria-valuetext', `${minutes} 分 ${seconds} 秒`);
       root.style.setProperty('--ride-progress', `${fraction * 100}%`);
-      drawRoute(track, route, distanceProgress(fraction));
+      map.progress = distanceProgress(fraction);
       paintChart();
     }
 
@@ -236,41 +174,20 @@
     function pause() {
       playing = false;
       cancelAnimationFrame(frame);
-      film.pause();
       paintButton();
     }
 
-    function setRate() {
-      if (ready()) film.playbackRate = Math.max(.45, film.duration / 12) * rate;
-    }
-
-    function seekFilm() {
-      if (ready()) film.currentTime = fraction * film.duration;
-    }
-
     function tick(now) {
-      if (posterMode) paint(fraction + Math.min(now - previousFrame, 100) * rate / 12000);
-      else if (ready() && !film.seeking) paint(film.currentTime / film.duration);
+      paint(fraction + Math.min(now - previousFrame, 100) * rate / 12000);
       previousFrame = now;
       if (fraction >= 1) pause();
       else if (playing) frame = requestAnimationFrame(tick);
     }
 
-    function showPoster() {
-      posterMode = true;
-      film.hidden = true;
-      film.pause();
-      previousFrame = performance.now();
-    }
-
     function play() {
-      if (fraction >= 1) { paint(0); seekFilm(); }
+      if (fraction >= 1) paint(0);
       playing = true;
       paintButton();
-      if (!posterMode) film.play().catch(error => {
-        if (!playing || signal.aborted || error.name === 'AbortError') return;
-        showPoster();
-      });
       previousFrame = performance.now();
       frame = requestAnimationFrame(tick);
     }
@@ -280,19 +197,12 @@
       rate = rate === 1 ? 2 : 1;
       speedButton.textContent = `${rate}×`;
       speedButton.setAttribute('aria-label', `播放速度 ${rate} 倍，点击切换`);
-      setRate();
     }, { signal });
     seek.addEventListener('input', () => {
       paint(Number(seek.value) / 1000);
-      seekFilm();
       if (fraction === 1) pause();
       else paintButton();
     }, { signal });
-    film.addEventListener('loadedmetadata', () => { setRate(); seekFilm(); }, { signal });
-    film.addEventListener('ended', () => { if (!posterMode) { paint(1); pause(); } }, { signal });
-    film.addEventListener('error', showPoster, { signal });
-    if (film.error) showPoster();
-    if (ready()) setRate();
     for (const button of chartOptions) {
       button.addEventListener('click', () => {
         mode = button.dataset.rideSeries;
@@ -307,7 +217,6 @@
     window.addEventListener('pxid-tab-visibility', () => { if (!window.PXIDAppTabs?.foreground?.()) pause(); }, { signal });
     window.addEventListener('pxid-themechange', paintChart, { signal });
     const resize = new ResizeObserver(() => paint(fraction));
-    resize.observe(track);
     resize.observe(chart);
     paint(0);
     return () => { pause(); observe.abort(); resize.disconnect(); };
@@ -316,7 +225,7 @@
   customElements.define('pxid-ride-replay', class extends HTMLElement {
     connectedCallback() {
       const rides = window.PXIDDemoRides;
-      const ride = this.dataset.rideId ? rides.find(item => item.id === this.dataset.rideId) : rides[0];
+      const ride = this.dataset.rideId ? window.PXIDRideData.find(this.dataset.rideId) : rides[0];
       if (ride) this.disconnectReplay = connect(this, ride);
     }
     disconnectedCallback() { this.disconnectReplay?.(); }
