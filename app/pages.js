@@ -84,7 +84,7 @@
     }
     #device[data-page="service"] .section { margin-block-start: var(--pxid-space-section); }
     #device[data-page="service"] :is(.split-status .tile, .link-list),
-    .profile-page :is(.profile-car, .profile-care, .link-list) { border-radius: var(--pxid-radius-control); }
+    .profile-page :is(.profile-car, .profile-care) { border-radius: var(--pxid-radius-control); }
     #device[data-page="service"] :is(.tile, .link-list) { border-color: var(--pxid-color-line); }
     #device[data-page="service"] .split-status .tile,
     .profile-page .profile-car { background: var(--pxid-color-panel); }
@@ -138,6 +138,9 @@
     :host-context(html[data-theme="dark"]) :is(.profile-tools, .profile-stats, .link-list, .page .row) {
       background:var(--pxid-color-surface); border-color:var(--pxid-color-line); color:var(--pxid-color-ink);
     }
+    .profile-page .profile-support .link-list { gap:0; padding:0; border:0; background:transparent; }
+    .profile-page .profile-support .row { border-radius:0; }
+    .profile-page .profile-support .row + .row { border-top-color:var(--pxid-color-line); }
     :host-context(html[data-theme="dark"]) :is(.profile-page .profile-car-label small, .profile-stats button, .profile-page .profile-user small) {
       color:var(--pxid-color-action);
     }
@@ -536,7 +539,7 @@
       return;
     }
     if (control.dataset.action === 'theme') {
-      toggleTheme();
+      changeTheme(theme.isDark() ? 'light' : 'dark');
       return;
     }
     if (control.dataset.action === 'open-full-mode') {
@@ -683,45 +686,59 @@
     }
   }
 
-  function toggleTheme() {
+  async function changeTheme(mode, sync = () => {}) {
     const surface = window.frameElement?.ownerDocument || document;
     const root = surface.documentElement;
     const outerTheme = surface.defaultView.PXIDTheme;
-    if (root.hasAttribute('data-pxid-theme-transition')) return;
+    if (root.hasAttribute('data-pxid-theme-transition')) {
+      sync();
+      return;
+    }
+    const dark = mode === 'dark';
     const apply = () => {
-      theme.toggle();
-      if (outerTheme && outerTheme.isDark() !== theme.isDark()) outerTheme.toggle();
+      if (theme.isDark() !== dark) theme.toggle();
+      if (outerTheme && outerTheme.isDark() !== dark) outerTheme.toggle();
+      sync();
     };
-    if (reducedMotion.matches) {
+    if (reducedMotion.matches || surface.hidden || theme.isDark() === dark) {
       apply();
       return;
     }
 
     const marker = surface.createElement('div');
     marker.className = 'pxid-theme-marker';
-    marker.dataset.themeTarget = theme.isDark() ? 'light' : 'dark';
+    marker.dataset.themeTarget = mode;
     marker.setAttribute('aria-hidden','true');
-    marker.innerHTML = icon(marker.dataset.themeTarget === 'light' ? 'sun' : 'moon');
-    const finish = () => {
+    marker.innerHTML = icon(dark ? 'moon' : 'sun');
+    let fade;
+    try {
+      if (surface.startViewTransition) {
+        root.dataset.pxidThemeTransition = 'snapshot';
+        const transition = surface.startViewTransition(() => {
+          apply();
+          surface.body.append(marker);
+        });
+        transition.ready.catch(() => {});
+        await transition.finished;
+      } else {
+        fade = surface.createElement('div');
+        fade.className = 'pxid-theme-fade';
+        fade.dataset.themeTarget = mode;
+        fade.setAttribute('aria-hidden','true');
+        root.dataset.pxidThemeTransition = 'fallback';
+        surface.body.append(fade,marker);
+        const easing = 'cubic-bezier(.45, 0, .22, 1)';
+        await fade.animate([{opacity:0},{opacity:1}],{duration:190,easing,fill:'forwards'}).finished;
+        apply();
+        await fade.animate([{opacity:1},{opacity:0}],{duration:310,easing,fill:'forwards'}).finished;
+      }
+    } catch {
+      apply();
+    } finally {
+      fade?.remove();
       marker.remove();
       root.removeAttribute('data-pxid-theme-transition');
-    };
-
-    if (!surface.startViewTransition) {
-      root.dataset.pxidThemeTransition = 'fallback';
-      surface.body.append(marker);
-      surface.defaultView.setTimeout(apply,110);
-      surface.defaultView.setTimeout(finish,640);
-      return;
     }
-
-    root.dataset.pxidThemeTransition = 'snapshot';
-    const transition = surface.startViewTransition(() => {
-      apply();
-      surface.body.append(marker);
-    });
-    transition.ready.catch(() => {});
-    transition.finished.then(finish,finish);
   }
 
   function refreshProfile(shadow) {
@@ -814,7 +831,7 @@
         tabs.routeChanged?.();
       });
     } else if (showOrders) mountOrders();
-    else if (showMember) memberPages.mount(page,view,value,item,model,heading,icon,extra);
+    else if (showMember) memberPages.mount(page,view,value,item,model,heading,icon,extra,changeTheme);
     else if (route === 'model') mountV3Screen('detail');
     else if (isRoot) mountV3Screen(route);
     else {

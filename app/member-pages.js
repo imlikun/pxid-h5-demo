@@ -558,7 +558,7 @@
     catch { return {}; }
   }
 
-  function openSettings(page, heading, icon) {
+  function openSettings(page, heading, icon, changeTheme) {
     const tabs = window.PXIDAppTabs;
     const theme = window.PXIDTheme;
     const version = document.querySelector('meta[name="pxid-app-version"]')?.content || '';
@@ -639,8 +639,16 @@
         settingValue('display').textContent = modeLabels[input.value];
       }
       if (input.name === 'theme') {
-        if ((input.value === 'dark') !== theme.isDark()) theme.toggle();
-        settingValue('theme').textContent = themeLabels[input.value];
+        const syncTheme = () => {
+          const current = theme.isDark() ? 'dark' : 'light';
+          root.querySelector(`input[name="theme"][value="${current}"]`).checked = true;
+          settingValue('theme').textContent = themeLabels[current];
+        };
+        if (changeTheme) changeTheme(input.value,syncTheme);
+        else {
+          if ((input.value === 'dark') !== theme.isDark()) theme.toggle();
+          syncTheme();
+        }
       }
       if (input.name === 'message') {
         const status = root.querySelector('[data-message-status]');
@@ -1664,7 +1672,7 @@
     return 'inspect/result';
   }
 
-  function mount(page, view, key, id, model, heading, icon, extra) {
+  function mount(page, view, key, id, model, heading, icon, extra, changeTheme) {
     const back = view === 'profile' ? '#profile' : '#service';
     if (view === 'virtual') return openVirtual(page,model,heading,icon,vehicleSubpage([id,...extra].join('/')));
     if (Object.hasOwn(labels,key)) return openRecords(page,key,id,back,heading);
@@ -1679,7 +1687,7 @@
     if (key === 'address') return openAddress(page,heading);
     if (key === 'favorites') return openFavorites(page,heading);
     if (key === 'ride') return openRide(page,id,back,heading);
-    if (key === 'settings') return openSettings(page,heading,icon);
+    if (key === 'settings') return openSettings(page,heading,icon,changeTheme);
     if (Object.hasOwn(personalTitles,key)) return openPersonal(page,key,id,back,heading,icon);
     if (key === 'care') {
       const step = id === 'renew' || id === 'result' ? id : '';

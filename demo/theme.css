@@ -107,8 +107,13 @@
 :where(html[data-theme="dark"]) :is(.demo-dialog, .post-menu)::backdrop { background:var(--pxid-color-dialog-backdrop); }
 :where(html[data-theme="dark"]) :is(a,button,input,textarea,select):focus-visible { outline-color:var(--night-link); }
 
+.pxid-theme-fade {
+  position: fixed; z-index: 60; inset: 0; pointer-events: none; opacity: 0;
+  background: #fff;
+}
+.pxid-theme-fade[data-theme-target="dark"] { background: #181b1f; }
 .pxid-theme-marker {
-  position: fixed; z-index: 20; inset: 0; width: 84px; height: 84px; margin: auto;
+  position: fixed; z-index: 61; inset: 0; width: 84px; height: 84px; margin: auto;
   display: grid; place-items: center; border-radius: 50%; pointer-events: none;
   color: #ffe1a3; background: #2b3038;
   border: 1px solid #ffffff22; box-shadow: 0 0 0 8px #cdd8f012, 0 10px 28px #080c1340;
@@ -118,19 +123,23 @@
   border-color: #dbb98755; box-shadow: 0 0 0 8px #fff1d928, 0 10px 28px #4d341524;
 }
 .pxid-theme-marker svg { display: block; width: 42px; height: 42px; }
+:root[data-pxid-theme-transition] {
+  --pxid-theme-duration: 500ms;
+  --pxid-theme-easing: cubic-bezier(.45, 0, .22, 1);
+}
 :root[data-pxid-theme-transition="fallback"] .pxid-theme-marker {
-  animation: pxid-theme-icon 620ms cubic-bezier(.22,.65,.25,1) both;
+  animation: pxid-theme-icon var(--pxid-theme-duration) var(--pxid-theme-easing) both;
 }
 :root[data-pxid-theme-transition="snapshot"] .pxid-theme-marker { view-transition-name: pxid-theme-icon; }
-:root[data-pxid-theme-transition]::view-transition-group(root) { animation-duration: 620ms; }
+:root[data-pxid-theme-transition]::view-transition-group(root) { animation-duration: var(--pxid-theme-duration); }
 :root[data-pxid-theme-transition]::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
 :root[data-pxid-theme-transition]::view-transition-new(root) {
-  animation: pxid-theme-expand 380ms 110ms cubic-bezier(.22,.65,.25,1) both;
+  animation: pxid-theme-expand var(--pxid-theme-duration) var(--pxid-theme-easing) both;
   mix-blend-mode: normal;
 }
-:root[data-pxid-theme-transition]::view-transition-group(pxid-theme-icon) { z-index: 1; animation-duration: 620ms; }
+:root[data-pxid-theme-transition]::view-transition-group(pxid-theme-icon) { z-index: 1; animation-duration: var(--pxid-theme-duration); }
 :root[data-pxid-theme-transition]::view-transition-new(pxid-theme-icon) {
-  animation: pxid-theme-icon 620ms cubic-bezier(.22,.65,.25,1) both;
+  animation: pxid-theme-icon var(--pxid-theme-duration) var(--pxid-theme-easing) both;
   mix-blend-mode: normal;
 }
 @keyframes pxid-theme-expand {
