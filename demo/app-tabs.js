@@ -92,7 +92,8 @@
   function finishStartupLogin(mode = 'full') {
     if (new URLSearchParams(location.search).get('from') !== 'opening') return false;
     setStartupMode(mode);
-    if (!returnToShell(history.state?.pxidStartupForm ? 2 : 1)) location.replace(href('models/P5'));
+    if (mode === 'browse' && returnToShell(history.state?.pxidStartupForm ? 2 : 1)) return true;
+    location.replace(href(mode === 'browse' ? 'models/P5' : 'owner'));
     return true;
   }
 
@@ -121,9 +122,9 @@
     }
   }
 
-  function setOwnerLabel(nav, hasVehicle) {
+  function setOwnerLabel(nav, signedIn) {
     const label = nav?.querySelector('[data-tab="vehicle"] span');
-    if (label) label.textContent = hasVehicle ? '爱车' : '车型';
+    if (label) label.textContent = signedIn ? '爱车' : '车型';
   }
 
   function watchHost(callback) {
@@ -137,7 +138,7 @@
     items:routes.map(({id,route,label})=>({id,route,label})),
     openInShell:address=>Boolean(shellHost()?.open(window,address)),
     routeChanged:()=>shellHost()?.routeChanged(window),
-    ownerChanged:vehicleId=>shellHost()?.ownerChanged?.(window,vehicleId),
+    ownerChanged:(signedIn,vehicleId='')=>shellHost()?.ownerChanged?.(window,signedIn,vehicleId),
     modelMode:()=>window.frameElement?.dataset.pxidStartupMode,
     openFullMode:()=>shellHost()?.openFullMode(window),
   };

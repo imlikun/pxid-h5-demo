@@ -596,9 +596,6 @@ body.has-app-navigation .content-frame {
   --store-accent: var(--pxid-color-ink);
   --store-wash: var(--pxid-color-panel);
   --store-edge: var(--pxid-color-line);
-  --store-map: var(--pxid-color-panel);
-  --store-street: var(--pxid-color-surface);
-  --store-lane: color-mix(in srgb, var(--pxid-color-panel), var(--pxid-color-ink) 12%);
 }
 .service-booking-intro, .service-booking-confirm__selection {
   display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:10px;
@@ -625,24 +622,52 @@ body.has-app-navigation .content-frame {
 }
 .service-store__distance svg, .service-store__availability h3 svg { width:16px; height:16px; }
 .service-store__map {
-  --map-pin:61%; --map-road:155deg; --map-street:26deg;
-  position:relative; height:72px; margin:0; overflow:hidden; border-radius:var(--pxid-radius-control);
-  background:
-    repeating-linear-gradient(var(--map-road),transparent 0 28px,var(--store-street) 28px 34px,transparent 34px 57px),
-    repeating-linear-gradient(var(--map-street),transparent 0 39px,var(--store-lane) 39px 46px,transparent 46px 71px),
-    var(--store-map);
+  position:relative; height:120px; margin:0; overflow:hidden; border-radius:var(--pxid-radius-control);
+  background:var(--pxid-color-panel);
 }
-.service-store[data-store="b"] .service-store__map { --map-pin:45%; --map-road:146deg; --map-street:40deg; }
-.service-store[data-store="c"] .service-store__map { --map-pin:70%; --map-road:168deg; --map-street:62deg; }
+.service-store__map .service-store__map-viewport {
+  position:absolute; inset:0; z-index:0; background:var(--pxid-color-panel);
+}
+.service-store .service-store__map-viewport { pointer-events:none; }
+.service-store__map-open, .service-store__map figcaption > *, .service-store__map-state {
+  color:var(--pxid-color-ink); background:var(--pxid-color-surface); border-radius:4px;
+}
+.service-store__map-open {
+  position:absolute; inset:6px 6px auto auto; z-index:1; min-height:44px; padding:0 10px;
+  border:1px solid var(--pxid-color-line); font:inherit; font-size:var(--pxid-font-size-meta); cursor:pointer;
+}
+.service-store__map-state {
+  position:absolute; inset:50% auto auto 50%; z-index:1; width:max-content; max-width:80%; margin:0;
+  padding:4px 8px; transform:translate(-50%,-50%); font-size:var(--pxid-font-size-meta);
+  text-align:center; pointer-events:none;
+}
 .service-store__pin {
-  position:absolute; inset:50% auto auto var(--map-pin); transform:translate(-50%,-50%); display:grid; place-items:center;
-  width:30px; height:30px; color:var(--pxid-color-on-cta,#fff); background:var(--pxid-color-cta);
-  border:2px solid var(--pxid-color-surface); border-radius:50%;
+  display:grid; place-items:center; box-sizing:border-box;
+  color:#fff; background:var(--pxid-color-brand-red); border:2px solid #fff; border-radius:50%;
+  box-shadow:0 1px 5px #0005;
 }
 .service-store__pin svg { width:17px; height:17px; }
 .service-store__map figcaption {
-  position:absolute; inset:auto auto 6px 6px; padding:2px 6px; font-size:11px;
-  background:var(--pxid-color-surface); color:var(--store-accent); border-radius:4px;
+  position:absolute; inset:auto 6px 6px; z-index:1; display:flex; flex-wrap:wrap; justify-content:space-between;
+  gap:4px; font-size:11px; pointer-events:none;
+}
+.service-store__map figcaption > * { padding:2px 5px; }
+.service-store__map figcaption a { pointer-events:auto; }
+.service-store-map-dialog {
+  position:fixed; inset:0; width:min(calc(100% - 24px),var(--pxid-width-home-max)); max-width:none;
+  height:min(72dvh,590px); max-height:none; margin:auto; padding:0; overflow:hidden;
+  color:var(--pxid-color-ink); background:var(--pxid-color-surface);
+  border:1px solid var(--pxid-color-line); border-radius:var(--pxid-radius-sheet);
+}
+.service-store-map-dialog[open] { display:grid; grid-template-rows:auto minmax(0,1fr); }
+.service-store-map-dialog::backdrop { background:var(--pxid-color-dialog-backdrop); }
+.service-store-map-dialog > header {
+  display:flex; justify-content:space-between; align-items:center; gap:8px; padding:5px 12px 5px 16px;
+}
+.service-store-map-dialog h2 { margin:0; font-size:var(--pxid-font-size-tab); }
+.service-store-map-dialog__body .service-store__map { height:100%; border-radius:0; }
+.service-store-map-dialog .leaflet-control-zoom a {
+  width:44px; height:44px; line-height:44px; color:var(--pxid-color-ink); background:var(--pxid-color-surface);
 }
 .service-store__availability h3 { display:flex; align-items:center; gap:5px; margin:0 0 6px; font-size:var(--pxid-font-size-meta); }
 .service-store__slots { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }

@@ -9,14 +9,12 @@
   const world = [[-latitudeLimit,-180],[latitudeLimit,180]];
   const firstZoom = 16;
   const scaleMarks = [1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,100000,200000,500000,1000000,2000000];
-  const leafletDirectory = new URL('./vendor/leaflet/',document.currentScript.src);
   const localBasemap = './media/shenzhen-east-road-geofence.svg';
   const basemap = {
     src:'./media/shenzhen-east-road-basemap.svg',
     location:'淮安市清江浦区深圳东路18号附近',
     width:640,height:400,
   };
-  let mapEngine;
 
   // Preserve the projection used by the earlier road map and its saved pins.
   const latLng = ({x,y})=>({
@@ -29,26 +27,6 @@
   });
   const keyFor = (model,car) => 'pxid-h5-fence:' + (car?.id || model);
   const between = (value,a,b) => value >= Math.min(a,b) && value <= Math.max(a,b);
-
-  function loadMapEngine() {
-    if (mapEngine) return mapEngine;
-    const stylesheet = document.createElement('link');
-    stylesheet.rel = 'stylesheet';
-    stylesheet.href = new URL('leaflet.css',leafletDirectory);
-    const script = document.createElement('script');
-    script.src = new URL('leaflet.js',leafletDirectory);
-    mapEngine = Promise.all([stylesheet,script].map(element=>new Promise((resolve,reject)=>{
-      element.onload = resolve;
-      element.onerror = reject;
-      document.head.append(element);
-    }))).then(()=>window.L).catch(error=>{
-      stylesheet.remove();
-      script.remove();
-      mapEngine = undefined;
-      throw error;
-    });
-    return mapEngine;
-  }
 
   function read(model,car,legacy = false) {
     try {
@@ -163,7 +141,7 @@
     const clear = workspace.querySelector('[data-fence-clear]');
     const cancel = workspace.querySelector('[data-fence-cancel]');
     const feedback = workspace.querySelector('[data-fence-feedback]');
-    const L = await loadMapEngine().catch(()=>null);
+    const L = await window.PXIDMap.load().catch(()=>null);
     if (!viewport.isConnected) return;
     if (!L) {
       mapState.textContent = '地图暂时无法加载，请返回重试。';
@@ -181,10 +159,7 @@
 
     let receivedTile = false;
     let failedTile = false;
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
-      maxNativeZoom:19,maxZoom:20,noWrap:true,keepBuffer:1,
-      updateWhenIdle:true,updateWhenZooming:false,referrerPolicy:'strict-origin-when-cross-origin',
-    }).on('loading',()=>{ receivedTile = false; failedTile = false; })
+    window.PXIDMap.streetTiles(L,20).on('loading',()=>{ receivedTile = false; failedTile = false; })
       .on('tileload',()=>{ receivedTile = true; mapState.hidden = true; })
       .on('tileerror',()=>{ failedTile = true; })
       .on('load',()=>{

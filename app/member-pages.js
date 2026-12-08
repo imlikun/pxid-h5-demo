@@ -296,15 +296,25 @@
       isBooking ? { service } : kind === 'feedback' ? { images } : {});
   }
 
+  function storeMap(label, preview = false) {
+    return `<figure class="service-store__map">
+      <div class="service-store__map-viewport" data-store-map
+        ${preview ? 'aria-hidden="true"' : `role="region" aria-label="${escape(label)}的地图"`}></div>
+      <p class="service-store__map-state" data-store-map-state role="status">正在加载地图</p>
+      ${preview ? `<button type="button" class="service-store__map-open" data-store-map-open
+        aria-label="查看${escape(label)}地图" aria-haspopup="dialog" aria-controls="service-store-map-dialog">查看地图</button>` : ''}
+      <figcaption><span>淮安 · 演示点位</span>
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></figcaption>
+    </figure>`;
+  }
+
   function storeCard(key, icon) {
     const store = stores[key];
     return `<article class="service-store" data-store="${key}" aria-labelledby="service-store-${key}">
       <header class="service-store__header"><div><h2 id="service-store-${key}">${store.label}</h2><p>${store.area}</p></div>
         <span class="service-store__distance" aria-label="示例距离 ${store.distance}">${icon('pin')}${store.distance}</span>
       </header>
-      <figure class="service-store__map" aria-label="${store.label}位置示意">
-        <span class="service-store__pin" aria-hidden="true">${icon('pin')}</span><figcaption>位置示意</figcaption>
-      </figure>
+      ${storeMap(store.label,true)}
       <div class="service-store__availability"><h3>${icon('calendar')}可约时段</h3>
         <div class="service-store__slots">${store.slots.map(slot => {
           const [day, hour] = slot.split(' ');
@@ -313,6 +323,79 @@
         }).join('')}</div>
       </div>
     </article>`;
+  }
+
+  function bindStoreMaps(root, icon) {
+    const dialog = root.querySelector('.service-store-map-dialog');
+    const mapBody = dialog.querySelector('.service-store-map-dialog__body');
+    const maps = new Map();
+    const source = window.PXIDMap;
+
+    async function draw(viewport, store, interactive) {
+      const state = viewport.parentElement.querySelector('[data-store-map-state]');
+      const L = await source.load().catch(()=>null);
+      if (!viewport.isConnected) return;
+      if (!L) {
+        state.textContent = '地图暂时无法加载';
+        return;
+      }
+      const map = L.map(viewport,{
+        zoomControl:false,attributionControl:false,zoomAnimation:false,minZoom:4,maxZoom:19,
+        dragging:interactive,touchZoom:interactive,doubleClickZoom:interactive,
+        scrollWheelZoom:false,boxZoom:interactive,keyboard:interactive,
+      }).setView(store.coordinates,16);
+      maps.set(viewport,map);
+      let loaded = false;
+      let failed = false;
+      source.streetTiles(L).on('loading',()=>{ loaded = failed = false; })
+        .on('tileload',()=>{ loaded = true; state.hidden = true; })
+        .on('tileerror',()=>{ failed = true; })
+        .on('load',()=>{
+          state.textContent = '在线地图暂时无法加载';
+          state.hidden = loaded || !failed;
+        }).addTo(map);
+      const pin = L.divIcon({className:'service-store__pin',html:icon('pin'),iconSize:[30,30]});
+      L.marker(store.coordinates,{icon:pin,interactive:false,keyboard:false}).addTo(map);
+      if (interactive) L.control.zoom({position:'topright',zoomInTitle:'放大地图',zoomOutTitle:'缩小地图'}).addTo(map);
+    }
+
+    const visible = new IntersectionObserver(entries=>{
+      for (const {target,isIntersecting} of entries) {
+        if (!isIntersecting || !target.isConnected) continue;
+        visible.unobserve(target);
+        draw(target,stores[target.closest('[data-store]').dataset.store],false);
+      }
+    });
+    root.querySelectorAll('.service-store [data-store-map]').forEach(viewport=>visible.observe(viewport));
+
+    function clearDialogMap() {
+      const viewport = mapBody.querySelector('[data-store-map]');
+      maps.get(viewport)?.remove();
+      maps.delete(viewport);
+      mapBody.replaceChildren();
+    }
+
+    root.addEventListener('click', event=>{
+      const button = event.target.closest('[data-store-map-open]');
+      if (!button || dialog.open) return;
+      const store = stores[button.closest('[data-store]').dataset.store];
+      clearDialogMap();
+      dialog.querySelector('h2').textContent = store.label;
+      mapBody.innerHTML = storeMap(store.label);
+      dialog.showModal();
+      draw(mapBody.querySelector('[data-store-map]'),store,true);
+    });
+    dialog.querySelector('button').onclick = () => dialog.close();
+    dialog.addEventListener('close',()=>{ if (!dialog.open) clearDialogMap(); });
+
+    const removed = new MutationObserver(()=>{
+      if (root.isConnected) return;
+      removed.disconnect();
+      visible.disconnect();
+      maps.forEach(map=>map.remove());
+      maps.clear();
+    });
+    removed.observe(root.parentNode,{childList:true});
   }
 
   function openStoreBooking(page, key, id, model, extra, heading, icon) {
@@ -346,8 +429,14 @@
           <p class="member-state" role="status"></p>
           <button type="submit" class="action action-dark">确认预约</button>
         </form>
+      </dialog>
+      <dialog id="service-store-map-dialog" class="service-store-map-dialog" aria-labelledby="service-store-map-title">
+        <header><h2 id="service-store-map-title"></h2>
+          <button type="button" class="service-booking-cancel" autofocus>关闭地图</button></header>
+        <div class="service-store-map-dialog__body"></div>
       </dialog>`);
-    const dialog = root.querySelector('dialog');
+    bindStoreMaps(root,icon);
+    const dialog = root.querySelector('.service-booking-confirm');
     const form = dialog.querySelector('form');
     form.elements.model.value = models.includes(vehicle) ? vehicle : 'P5';
     const close = dialog.querySelector('.service-booking-cancel');
@@ -1136,12 +1225,16 @@
     }
   }
 
-  function mountOwnerTab(page, heading, icon, onVehicle) {
+  function mountOwnerTab(page, heading, icon, onSession) {
     const root = outer(page,'爱车','',heading,'');
     loadMember(root,data => {
-      const car = data.account && data.records.find(record => record.kind === 'vehicle');
-      onVehicle(car?.id || '');
+      if (!data.account) return onSession(false);
+      const car = data.records.find(record => record.kind === 'vehicle');
+      onSession(true,car?.id);
       if (car) mountBoundDashboard(root,car,icon,data.welcomeGift);
+      else root.innerHTML = `<section class="member-card"><h2>还没有绑定车辆</h2>
+        <p>绑定后可查看车辆状态和骑行记录。</p></section>
+        ${action('绑定车辆','#profile/bind',true)}${action('查看车型','#models/P5')}`;
     });
   }
 
@@ -1298,7 +1391,7 @@
   function bindLogout(root) {
     bindAction(root.querySelector('[data-profile-logout]'),()=>window.PXIDAccount.submit('logout'),()=>{
       try { localStorage.removeItem('pxid_nick'); } catch {}
-      window.PXIDAppTabs?.ownerChanged?.('');
+      window.PXIDAppTabs?.ownerChanged?.(false);
       location.replace('#profile');
     },'正在退出…');
   }

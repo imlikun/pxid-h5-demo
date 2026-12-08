@@ -735,7 +735,7 @@
       shadow.querySelector('.profile-stats [data-go="vehicles"] strong').textContent = String(vehicles.length);
       const car = shadow.querySelector('.profile-car');
       const boundVehicle = vehicles[0];
-      updateOwnerTab(member.account ? boundVehicle?.id || '' : '');
+      updateOwnerTab(Boolean(member.account),boundVehicle?.id);
       const ownerArt = window.PXIDVehicleDashboard;
       const name = boundVehicle && ownerArt.nameOf(boundVehicle.model);
       car.dataset.go = boundVehicle ? 'vehicle-detail' : 'bind';
@@ -766,9 +766,9 @@
     document.body.classList.toggle('has-app-navigation', !navigation.hidden || Boolean(overlaidServiceTabs));
   }
 
-  function updateOwnerTab(vehicleId) {
-    tabs.setOwnerLabel?.(navigation,Boolean(vehicleId));
-    tabs.ownerChanged?.(vehicleId);
+  function updateOwnerTab(signedIn,vehicleId) {
+    tabs.setOwnerLabel?.(navigation,signedIn);
+    tabs.ownerChanged?.(signedIn,vehicleId);
   }
 
   function syncModelVideo(shadow) {
@@ -806,9 +806,9 @@
     }
     document.body.dataset.view = isRoot ? route : 'detail';
     if (showOwnerTab) {
-      memberPages.mountOwnerTab(page,heading,icon,vehicleId => {
-        updateOwnerTab(vehicleId);
-        if (vehicleId) return;
+      memberPages.mountOwnerTab(page,heading,icon,(signedIn,vehicleId) => {
+        updateOwnerTab(signedIn,vehicleId);
+        if (signedIn) return;
         history.replaceState(history.state,'','#models/' + model);
         render();
         tabs.routeChanged?.();

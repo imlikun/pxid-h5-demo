@@ -18,6 +18,7 @@
   const modelIds = /^(P1|P5|G1|P2|P3|P4|P9)$/;
   let active;
   let searchPane;
+  let ownerSignedIn;
   let boundVehicleId;
   let ownerRevision = 0;
   let startupMode = tabs.startupMode?.();
@@ -90,11 +91,12 @@
     }
   }
 
-  function setBoundVehicle(id, source) {
+  function setOwnerStatus(signedIn,id,source) {
     ownerRevision++;
-    if (id === boundVehicleId) return;
+    if (signedIn === ownerSignedIn && id === boundVehicleId) return;
+    ownerSignedIn = signedIn;
     boundVehicleId = id;
-    tabs.setOwnerLabel?.(nav,Boolean(id));
+    tabs.setOwnerLabel?.(nav,signedIn);
     const pane = panes.get('vehicle');
     const owner = pane?.frame.contentWindow;
     if (pane && owner !== source && frameLocation(pane)?.route === 'owner') {
@@ -107,7 +109,7 @@
     window.PXIDMember.read().then(member => {
       if (revision !== ownerRevision) return;
       const car = member.account && member.records.find(record => record.kind === 'vehicle');
-      setBoundVehicle(car?.id || '');
+      setOwnerStatus(Boolean(member.account),car?.id || '');
     }).catch(() => {});
   }
 
@@ -423,17 +425,42 @@
     video.play().catch(finish);
   }
 
-  async function startWithAccount(destination) {
-    const account = await window.PXIDAccount?.read(startupAccountTimeout).catch(() => undefined);
+  function ownerAddress() {
+    const url = new URL('app/#owner',base);
+    url.search = location.search;
+    return url;
+  }
+
+  async function readStartupAccount() {
+    return window.PXIDAccount?.read(startupAccountTimeout).catch(() => undefined);
+  }
+
+  async function startWithAccount(destination,playing) {
+    const account = await readStartupAccount();
     if (active) return;
-    if (account === null) showOpening(false);
-    else setStartupMode('full');
-    show(destination.tab,destination);
+    if (account === null) {
+      if (playing) showOpening(false);
+      show(destination.tab,destination);
+      if (!playing && startupMode === 'choice') showStartupDialog();
+      return;
+    }
+    setStartupMode('full');
+    show('vehicle',rootDestination(ownerAddress()));
   }
 
   function start(target, {opening=false, replay=false} = {}) {
     const destination = rootDestination(opening && startupTemplate ? tabs.href('models/P5') : target);
-    if (tabs.isNative() || !destination) return false;
+    const accountStartup = opening && startupTemplate && !replay && !navigationBack();
+    if (tabs.isNative()) {
+      if (!accountStartup) return false;
+      readStartupAccount().then(account=>{
+        if (account === null) return location.replace(target);
+        tabs.setStartupMode?.('full');
+        location.replace(ownerAddress());
+      });
+      return true;
+    }
+    if (!destination) return false;
     tabs.fill(nav,destination.tab);
     refreshOwnerStatus();
     nav.addEventListener('click', event => {
@@ -466,8 +493,8 @@
       notifyVisibility(active.frame);
     });
     const playing = opening && shouldPlayOpening(replay);
-    if (playing && startupTemplate && !replay) {
-      startWithAccount(destination);
+    if (accountStartup) {
+      startWithAccount(destination,playing);
       return true;
     }
     if (playing) showOpening(replay);
@@ -485,8 +512,8 @@
 
   window.PXIDTabShell = {
     start, open, topInsetHeight, closeSearch,
-    ownerChanged(source,vehicleId) {
-      if ([...panes.values()].some(pane => pane.frame.contentWindow === source)) setBoundVehicle(vehicleId,source);
+    ownerChanged(source,signedIn,vehicleId) {
+      if ([...panes.values()].some(pane => pane.frame.contentWindow === source)) setOwnerStatus(signedIn,vehicleId,source);
     },
     routeChanged(source) {
       if (source === searchPane?.frame.contentWindow && history.state?.pxidSearch) {
