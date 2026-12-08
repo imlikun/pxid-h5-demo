@@ -44,6 +44,15 @@ window.PXIDCatalog = {
       specs: [['车架', '铝合金'], ['悬挂', '液压'], ['电池', '可拆卸']],
     },
   },
+  // Additional specifications from the model references used by the garage.
+  vehicleSpecs: {
+    P1: [['电池容量','36 V 7.8 Ah']],
+    P2: [['轮胎规格','16 × 2.125 英寸']],
+    P3: [['轮胎规格','10 × 2.5 英寸真空胎']],
+    P4: [['电池容量','36 V 7.65 Ah'],['轮胎规格','20 × 2.125 英寸'],['车架材质','镁合金'],['折叠尺寸','830 × 500 × 680 mm']],
+    P5: [['车架材质','镁合金'],['传动系统','Shimano 7 速'],['制动','前后液压碟刹'],['整车尺寸','1850 × 700 × 1070 mm']],
+    P6: [['电池容量','48 V 20 Ah / 48 V 35 Ah 可选'],['轮胎规格','20 × 4.0 英寸'],['电机功率','1200 W']],
+  },
   guides: {
     P2: {
       manual: 'https://www.pxid.com/uploads/Light-P2-.pdf',

@@ -671,7 +671,7 @@
               <summary><span>${label}</span>${icon('down')}</summary>
               <div class="settings-panel">${content}</div>
             </details>`).join('')}</div>` + logoutForm();
-        bindGarage(root,data.records.filter(record=>record.kind === 'vehicle'),icon);
+        bindGarage(root,data.records.filter(record=>record.kind === 'vehicle'));
         bindNickname();
         bindLogout(root);
         return;
@@ -1025,24 +1025,28 @@
 
   function vehicleList(vehicles, icon) {
     const { configurationOf, cutout, nameOf, photo } = window.PXIDVehicleDashboard;
-    const cards = vehicles.map(car=>`
+    const cards = vehicles.map(car=>{
+      const configured = configurationOf(car);
+      return `
       <li><details class="vehicle-garage-item" name="garage-vehicles">
         <summary class="vehicle-garage-card">
           <span class="vehicle-garage-card__media">
             <img src="${escape(cutout(car.model) || photo(car.model))}" data-garage-fallback="${escape(photo(car.model))}"
               alt="" loading="lazy" decoding="async">
+            <small class="vehicle-garage-card__reference" data-garage-reference${configured ? '' : ' hidden'}>车型示意</small>
           </span>
           <span class="vehicle-garage-card__name"><strong>${escape(nameOf(car.model))}</strong>
-            <small data-garage-configuration>${configurationOf(car) ? '已关联定制方案' : '演示车辆'}</small></span>
+            <small data-garage-configuration>${configured ? '已关联定制方案' : '演示车辆'}</small></span>
           ${icon('next','vehicle-garage-card__arrow')}
         </summary>
         <div class="vehicle-garage-details" data-garage-details></div>
-      </details></li>`).join('');
+      </details></li>`;
+    }).join('');
     return (cards ? `<ul class="vehicle-garage-list" aria-label="已绑定车辆">${cards}</ul>`
       : '<p>当前没有已绑定车辆。</p>') + action('添加车辆','./configurator/?from=garage#config-models',true);
   }
 
-  function bindGarage(root,vehicles,icon) {
+  function bindGarage(root,vehicles) {
     for (const image of root.querySelectorAll('[data-garage-fallback]')) {
       image.addEventListener('error',()=>{
         if (image.getAttribute('src') !== image.dataset.garageFallback) image.src = image.dataset.garageFallback;
@@ -1057,9 +1061,12 @@
         if (!entry.open) return;
         entries.forEach(other=>{ if (other !== entry) other.open = false; });
         if (details.childElementCount) return;
-        vehicleUI.mountVehicleDetails(details,car.model,car,icon,{
+        vehicleUI.mountVehicleDetails(details,car.model,car,{
           embedded:true,
-          onChange:()=>{ entry.querySelector('[data-garage-configuration]').textContent = '已关联定制方案'; },
+          onChange:()=>{
+            entry.querySelector('[data-garage-configuration]').textContent = '已关联定制方案';
+            entry.querySelector('[data-garage-reference]').hidden = false;
+          },
         });
       });
     });
@@ -1092,7 +1099,7 @@
         return;
       }
       root.innerHTML = vehicleList(vehicles,icon);
-      bindGarage(root,vehicles,icon);
+      bindGarage(root,vehicles);
     });
   }
 

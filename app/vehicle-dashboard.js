@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const { models } = window.PXIDCatalog;
+  const { models, vehicleSpecs = {} } = window.PXIDCatalog;
   const productPhotos = {
     P1: './configurator/media/p1-chooser-wide.webp',
     P5: './configurator/media/legacy-35.jpg',
@@ -384,16 +384,43 @@
   const vehicleLink = (href,label,primary=false) => `<a class="action vehicle-action${primary ? ' action-dark' : ''}" href="${href}">${label}</a>`;
   const readings = items => `<dl class="member-record">${items.map(([name,value])=>`<div><dt>${escape(name)}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>`;
   const configurationDate = new Intl.DateTimeFormat('zh-CN',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Shanghai'});
+  const specificationNames = new Map([
+    ['标准电池','电池容量'],['电池规格','电池容量'],['电池容量参考','电池容量'],['电池','电池形式'],
+    ['轮径','车轮尺寸'],['宽胎规格','车轮尺寸'],['轮胎规格','车轮尺寸'],['轮圈尺寸','车轮尺寸'],['轮毂尺寸','车轮尺寸'],
+    ['标准电机','电机功率'],['电机','电机功率'],
+  ]);
+  const specificationName = label => specificationNames.get(label) ?? label;
+
+  function vehicleSpecifications(model,configuration) {
+    const specs = new Map([['电池容量',null],['车轮尺寸',null],['电机功率',null]]);
+    const reference = model === 'G1' ? [] : models[model]?.specs ?? [];
+    for (const [label,value] of [...reference,...(vehicleSpecs[model] ?? [])]) {
+      const name = specificationName(label);
+      specs.set(name,name === '车轮尺寸' ? value.replace('″',' 英寸') : value);
+    }
+    const options = [];
+    for (const [label,value] of configuration?.lines ?? []) {
+      const name = specificationName(label);
+      if (specs.has(name)) specs.set(name,value);
+      else options.push([label,value]);
+    }
+    if (options.some(([label,value])=>label==='电池方案' && value==='容量定制') &&
+        !configuration.lines.some(([label])=>specificationName(label)==='电池容量')) {
+      specs.set('电池容量','待确认');
+    }
+    return { specs:[...specs].filter(([,value])=>value),options };
+  }
 
   function mountVehicleConfiguration(section,model,car,status,onChange) {
     const configuration = configurationOf(car);
-    const specs = models[model]?.specs ?? [];
+    const {specs,options} = vehicleSpecifications(model,configuration);
     section.innerHTML = `
       <div class="vehicle-detail__section-head">
         <h2 tabindex="-1">${configuration ? '定制配置' : '车辆配置'}</h2>
         ${configuration ? '<span class="vehicle-detail__custom">已关联方案</span>' : specs.length ? '<span>车型参考规格</span>' : ''}
       </div>
-      ${configuration ? readings(configuration.lines) : specs.length ? readings(specs) : '<p>暂无配置资料</p>'}
+      ${specs.length ? readings(specs) : '<p>暂无规格资料</p>'}
+      ${options.length ? `<div class="vehicle-detail__equipment"><h3>外观与配件</h3>${readings(options)}</div>` : ''}
       ${car && Object.hasOwn(models,model) ? `<details class="vehicle-detail__configuration-picker">
         <summary>${configuration ? '更换定制方案' : '关联定制方案'}<span aria-hidden="true">⌄</span></summary>
         <div data-vehicle-plan-picker></div>
@@ -458,48 +485,25 @@
     });
   }
 
-  function mountVehicleDetails(root,model,car,icon,{embedded=false,onChange}={}) {
-    const base = address(model,car);
-    const active = stateFor(model,car);
+  function mountVehicleDetails(root,model,car,{embedded=false,onChange}={}) {
     const catalogModel = models[model];
     const art = cutout(model);
-    const links = [
-      ['diagnostics','车辆检测',base+'/inspect/result'],
-      ['pin','车辆位置',base+'/position'],
-      ['book','车辆说明书','#service/manual/'+encodeURIComponent(model)],
-    ];
-    if (catalogModel) links.push(['info','车型介绍','#model/'+encodeURIComponent(model)]);
     root.classList.add('vehicle-detail');
     root.innerHTML = `
-      <section class="vehicle-detail__overview" aria-label="车辆详情">
-        ${embedded ? '<h2>车辆详情</h2>' : `<div class="vehicle-detail__intro">
-          <div><h2 id="vehicle-detail-name">${escape(nameOf(model))}</h2>
-            <p>${[catalogModel?.category, car ? '已绑定演示车辆' : '虚拟车辆'].filter(Boolean).map(escape).join(' · ')}</p></div>
-          ${car ? `<a href="${base}" class="action vehicle-detail__open">进入爱车${icon('next')}</a>` : ''}
+      ${embedded ? '' : `<section class="vehicle-detail__overview" aria-labelledby="vehicle-detail-name">
+        <div class="vehicle-detail__intro">
+          <h2 id="vehicle-detail-name">${escape(nameOf(model))}</h2>
+          ${catalogModel?.category ? `<p>${escape(catalogModel.category)}</p>` : ''}
         </div>
         <figure class="vehicle-detail__image">
           <img src="${escape(art || photo(model))}" alt="${escape(nameOf(model))}" decoding="async">
           <figcaption>车型示意</figcaption>
-        </figure>`}
-        <dl class="vehicle-detail__stats" aria-label="演示用车数据">
-          <div><dt>预计续航</dt><dd>${demo.range}<small>km</small></dd></div>
-          <div><dt>剩余电量</dt><dd>${demo.charge}<small>%</small></dd></div>
-          <div><dt>总里程</dt><dd>${car ? number(demo.odometer)+'<small>km</small>' : '待同步'}</dd></div>
-          <div><dt>车锁状态</dt><dd>${active.locked ? '已锁车' : '已解锁'}</dd></div>
-        </dl>
-      </section>
+        </figure>
+      </section>`}
       <section class="vehicle-detail__section" data-vehicle-configuration></section>
       <p class="vehicle-detail__notice member-state" data-vehicle-configuration-status role="status"></p>
-      ${car ? `<section class="vehicle-detail__section"><h2>车辆资料</h2>
-        ${readings([['车辆识别码',car.vin || '待同步']])}</section>` : ''}
-      ${embedded ? `<section class="vehicle-detail__section" data-due="${isDue}">
-        <div class="vehicle-detail__section-head"><h2>保养周期</h2>${maintenanceReading.status}</div>
-        ${maintenanceReading.timing}</section>` : `<section class="vehicle-detail__section"><h2>用车与服务</h2>
-        <ul class="vehicle-detail__links">${links.map(([glyph,title,href])=>`<li><a href="${href}">
-          ${icon(glyph)}<span>${title}</span>${icon('next')}</a></li>`).join('')}</ul>
-      </section>
-      ${car ? maintenanceCycle(model,car,icon) : `<section class="vehicle-detail__section"><h2>保养周期</h2>
-        <p>绑定车辆资料后可查看里程与时间提醒。</p>${vehicleLink('#service/booking','预约保养',true)}</section>`}`}`;
+      <section class="vehicle-detail__section"><h2>车辆资料</h2>
+        ${readings([['车型型号',model],...(car ? [['车辆识别码',car.vin || '待同步']] : [])])}</section>`;
     if (art && !embedded) root.querySelector('.vehicle-detail__image img').addEventListener('error',event=>{
       event.target.src = photo(model);
     },{once:true});
@@ -1061,7 +1065,7 @@
     const base = address(model,car);
     root.classList.add('vehicle-auxiliary');
     if (key === 'details') {
-      return mountVehicleDetails(root,model,car,icon);
+      return mountVehicleDetails(root,model,car);
     }
     if (key === 'position') {
       return mountPosition(root,icon,base+'/fence');
