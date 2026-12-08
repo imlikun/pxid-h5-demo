@@ -83,9 +83,9 @@
       font-size: var(--pxid-font-size-section); font-weight: var(--pxid-font-weight-semibold); letter-spacing:0;
     }
     #device[data-page="service"] .section { margin-block-start: var(--pxid-space-section); }
-    #device[data-page="service"] :is(.split-status .tile, .link-list),
+    #device[data-page="service"] .split-status .tile,
     .profile-page :is(.profile-car, .profile-care) { border-radius: var(--pxid-radius-control); }
-    #device[data-page="service"] :is(.tile, .link-list) { border-color: var(--pxid-color-line); }
+    #device[data-page="service"] .tile { border-color: var(--pxid-color-line); }
     #device[data-page="service"] .split-status .tile,
     .profile-page .profile-car { background: var(--pxid-color-panel); }
     :is(#device[data-page="service"], .profile-page) :is(.tool, .row, .tile) {
@@ -138,10 +138,14 @@
     :host-context(html[data-theme="dark"]) :is(.profile-tools, .profile-stats, .link-list, .page .row) {
       background:var(--pxid-color-surface); border-color:var(--pxid-color-line); color:var(--pxid-color-ink);
     }
-    .profile-page .profile-support .link-list { gap:0; padding:0; border:0; background:transparent; }
-    .profile-page .profile-support .row { padding-inline:0; border-radius:0; }
-    .profile-page .profile-support .row + .row { border-top-color:var(--pxid-color-line); }
-    .profile-page .profile-support .row-label strong { font-weight:var(--pxid-font-weight-normal); }
+    #device:is([data-page="service"], [data-page="profile"]) .link-list {
+      gap:0; padding:0; border:0; border-radius:0; background:transparent;
+    }
+    #device:is([data-page="service"], [data-page="profile"]) .link-list .row {
+      min-height:49px; padding-inline:0; border-radius:0;
+    }
+    #device:is([data-page="service"], [data-page="profile"]) .link-list .row + .row { border-top-color:var(--pxid-color-line); }
+    #device:is([data-page="service"], [data-page="profile"]) .link-list .row-label strong { font-weight:var(--pxid-font-weight-normal); }
     :host-context(html[data-theme="dark"]) :is(.profile-page .profile-car-label small, .profile-stats button, .profile-page .profile-user small) {
       color:var(--pxid-color-action);
     }
