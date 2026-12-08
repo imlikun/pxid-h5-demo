@@ -16,6 +16,8 @@
   --pxid-color-field: #EEEEF2;
   --pxid-color-link: #3C61D4;
   --pxid-color-badge: #BE2321;
+  --pxid-color-brand-red: #BC1E21;
+  --pxid-color-brand-ink: var(--pxid-color-brand-red);
   --pxid-color-cta: #16171A;
   --pxid-color-cta-quiet: #EEEEF1;
   --pxid-color-cta-quiet-text: #18191B;
@@ -71,6 +73,10 @@
   --pxid-color-native-tab-active-reference: #587CF7;
   --pxid-color-native-tab-idle-reference: #7F7F7F;
   --pxid-height-native-tab-h5-reserve: 59px;
+}
+
+:root[data-theme="dark"] {
+  --pxid-color-brand-ink: #F4787B;
 }
 
 @media (max-width: 359px) {

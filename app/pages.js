@@ -102,11 +102,12 @@
     #device[data-page="service"] .tool-grid {
       width:100%; margin-inline:0; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px;
     }
-    #device[data-page="service"] .tool { min-width:0; }
-    #device[data-page="service"] .tool .tool-glyph {
-      width:48px; height:48px; background-color:var(--pxid-color-panel); color:var(--pxid-color-ink);
+    #device[data-page="service"] .tool {
+      min-width:0; min-height:66px; padding-block:8px; gap:4px; align-content:center;
     }
-    #device[data-page="service"] .tool-glyph .icon { width:27px; height:27px; }
+    #device[data-page="service"] .tool .tool-glyph {
+      width:30px; height:30px; background:transparent; color:inherit;
+    }
     #device[data-page="profile"] .tool .tool-glyph { background-color: transparent; }
     #device:is([data-page="service"],[data-page="profile"]) .row:hover { background-color: var(--pxid-color-surface); }
     #device:is([data-page="service"],[data-page="profile"]) .row .chevron { color: var(--pxid-color-action); }
@@ -751,7 +752,7 @@
       image.src = cutout || fallback;
       image.alt = name || image.dataset.placeholderAlt;
       const identity = shadow.querySelector('.profile-identity');
-      identity.querySelector('strong').textContent = member.nickname || member.account || '登录 / 注册';
+      identity.querySelector('strong').textContent = member.nickname || member.account || '登录';
       identity.querySelector('small').textContent = member.account ? '个人资料与账号' : '登录后同步个人记录';
       identity.dataset.go = member.account ? 'account' : 'login';
     }).catch(() => {});

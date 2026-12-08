@@ -139,7 +139,10 @@
       <div class="vehicle-panel">
         <dl class="vehicle-readings">
           <div><dt>预计续航</dt><dd>${demo.range}<small>km</small></dd></div>
-          <div><dt>剩余电量</dt><dd>${demo.charge}<small>%</small></dd></div>
+          <div><dt>剩余电量</dt><dd class="vehicle-charge">
+            <span>${demo.charge}<small>%</small></span>
+            <span class="vehicle-battery" aria-hidden="true"><i style="width:${demo.charge}%"></i></span>
+          </dd></div>
         </dl>
         <div class="vehicle-controls">
           <button type="button" data-vehicle-find>${icon('sound')}<span>寻车</span></button>
@@ -169,11 +172,7 @@
           return `<a href="${target}">${icon(glyph)}<strong>${label}</strong><small>${caption}</small></a>`;
         }).join('')}</div>
       </section>
-      ${car ? maintenanceCycle(model,car) + `<section class="vehicle-tool-section vehicle-records">
-        <div class="vehicle-section-heading"><h2>车辆资料</h2><a href="${base}/details">完整资料${next}</a></div>
-        ${readings([['车辆识别码',car.vin],['品向 Care',care]])}
-      </section>` : ''}
-      <section class="vehicle-tool-section">
+      ${car ? maintenanceCycle(model,car) : `<section class="vehicle-tool-section">
         <h2>车辆养护</h2>
         <ul class="item-list">
           <li><a class="item-row" href="${maintenancePage}"><span>用车保养</span>${next}</a></li>
@@ -182,7 +181,7 @@
           <li><a class="item-row" href="${carePage}"><span>品向 Care</span>${next}</a></li>
         </ul>
       </section>
-      <a class="action vehicle-exit" href="${car ? '#profile/vehicles' : '#models/' + model}">${car ? '我的车库' : '退出虚拟体验'}</a>
+      <a class="action vehicle-exit" href="#models/${model}">退出虚拟体验</a>`}
       <p class="vehicle-toast" role="status"></p>`;
     const art = root.querySelector('.vehicle-stage img');
     art.addEventListener('error',()=>{
@@ -199,13 +198,18 @@
     const lockOptions = root.querySelector('.vehicle-lock-options');
     const lockStatus = root.querySelector('.vehicle-lock-state');
     const alternate = root.querySelector('.vehicle-lock-button');
+    const find = root.querySelector('[data-vehicle-find]');
     const feedback = root.querySelector('[role=status]');
     const stateLabel = () => active.locked ? '已锁车' : '已解锁';
 
-    function showFeedback(message) {
+    function showFeedback(message, finding = false) {
       clearTimeout(feedbackTimer);
+      find.toggleAttribute('data-finding',finding);
       feedback.textContent = message;
-      feedbackTimer = setTimeout(() => { feedback.textContent = ''; }, 2300);
+      feedbackTimer = setTimeout(() => {
+        find.removeAttribute('data-finding');
+        feedback.textContent = '';
+      },2300);
     }
 
     function syncSlider() {
@@ -230,7 +234,7 @@
       showFeedback(`演示车辆${stateLabel()}`);
     }
 
-    root.querySelector('[data-vehicle-find]').onclick = () => showFeedback('已触发演示寻车');
+    find.onclick = () => showFeedback('已触发演示寻车',true);
     if (car) {
       const maintenance = root.querySelector('#owner-vehicle-data');
       root.querySelector('.vehicle-mileage button').onclick = () => {

@@ -2,6 +2,9 @@
 :root[data-theme="dark"] { --vehicle-art-surface: color-mix(in srgb,var(--pxid-color-panel),var(--pxid-color-ink) 10%); }
 
 .member-content.vehicle-dashboard { display: block; background: var(--pxid-color-surface); color: var(--pxid-color-ink); }
+.vehicle-dashboard {
+  --vehicle-unlocked-surface: color-mix(in srgb,var(--pxid-color-brand-red) 12%,var(--pxid-color-surface));
+}
 .vehicle-headline { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
 .vehicle-headline h2 { margin-bottom: 0; font-size: var(--pxid-font-size-hero); }
 .vehicle-headline h2 a, .vehicle-headline__actions { display: flex; align-items: center; gap: 6px; }
@@ -50,10 +53,23 @@
 .vehicle-readings dt { font-size: 13px; color: var(--pxid-color-action); }
 .vehicle-readings dd { font-size: 37px; font-weight: 650; line-height: 1.08; font-variant-numeric: tabular-nums; }
 .vehicle-readings dd small { margin-inline-start: 3px; font-size: 14px; }
+.vehicle-readings .vehicle-charge { display:flex; flex-wrap:wrap; align-items:center; gap:4px 9px; }
+.vehicle-battery {
+  position:relative; flex:none; width:clamp(28px,9vw,38px); height:16px; margin-inline-end:3px;
+  padding:2px; border:1px solid currentColor; border-radius:4px;
+}
+.vehicle-battery::after {
+  content:""; position:absolute; inset-inline-start:calc(100% + 1px); inset-block-start:4px;
+  width:3px; height:6px; border-radius:0 2px 2px 0; background:currentColor;
+}
+.vehicle-battery > i { display:block; height:100%; border-radius:1.5px; background:var(--pxid-color-brand-ink); }
 .vehicle-controls { display: grid; grid-template-columns: 43px minmax(0,1fr); align-items: center; gap: 8px; margin: 14px 0 10px; }
 .vehicle-controls [data-vehicle-find] {
-  display: grid; place-items: center; gap: 2px; min-height: 49px; padding: 0; border: 0;
+  display: grid; place-items: center; gap: 2px; min-height: 49px; padding: 3px 0; border: 0; border-radius:var(--pxid-radius-control);
   background: transparent; color: inherit; font-size: 11px; font-weight: 600; cursor: pointer;
+}
+.vehicle-controls [data-vehicle-find]:is([data-finding],:active) {
+  background-color:rgba(188,30,33,.14); color:var(--pxid-color-brand-ink);
 }
 .vehicle-lock-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
 .vehicle-lock-options[data-locked="false"] .vehicle-lock-state { order: 1; }
@@ -63,20 +79,24 @@
   background-color: var(--pxid-color-panel); color: var(--pxid-color-ink);
 }
 .vehicle-lock-button {
-  background-color: var(--pxid-color-cta); color: var(--pxid-color-on-cta, #fff);
+  background-color: #202020; color: #fff;
   cursor: pointer; touch-action: manipulation; user-select: none;
 }
+.vehicle-lock-options[data-locked="false"] :is(.vehicle-lock-button,.vehicle-lock-state) {
+  background-color:var(--vehicle-unlocked-surface); color:var(--pxid-color-brand-ink);
+}
+.vehicle-lock-options[data-locked="false"] .vehicle-lock-button { background-color:var(--pxid-color-brand-red); color:#fff; }
 .vehicle-lock-button.is-holding { background-image: var(--pxid-press-feedback); }
 .vehicle-lock-state svg, .vehicle-lock-button svg { width: 17px; height: 17px; }
 .vehicle-lock {
   --lock-progress: 0%;
-  --lock-thumb-bg: #f7f8fb; --lock-thumb-ink: #232938;
+  --lock-thumb-bg: #fafafa; --lock-thumb-ink: #202020;
   position: relative; min-width: 0; height: 50px; border-radius: var(--pxid-radius-control);
-  overflow: hidden; background-color: #262c37; color: #fff;
+  overflow: hidden; background-color: #202020; color: #fff;
 }
 .vehicle-lock[data-locked="false"] {
-  --lock-thumb-bg: #3158c3; --lock-thumb-ink: #fff;
-  background-color: #e8efff; color: #183474;
+  --lock-thumb-bg: var(--pxid-color-brand-red); --lock-thumb-ink: #fff;
+  background-color: var(--vehicle-unlocked-surface); color: var(--pxid-color-brand-ink);
 }
 .vehicle-lock__thumb {
   position: absolute; z-index: 1; inset-block-start: 5px;
@@ -94,7 +114,7 @@
 .vehicle-lock__copy strong { font-size: 14px; }
 .vehicle-lock__copy small { font-size: 11px; opacity: .83; }
 .vehicle-lock input { position: absolute; inset: 0; width: 100%; height: 100%; margin:0; cursor: grab; opacity: 0; }
-.vehicle-lock:has(input:focus-visible) { outline: 2px solid var(--pxid-color-link); outline-offset: 3px; }
+.vehicle-lock:has(input:focus-visible) { outline: 2px solid var(--pxid-color-brand-ink); outline-offset: 3px; }
 .vehicle-detail-link {
   display: grid; grid-template-columns: 24px minmax(0,1fr) 18px; align-items: center; gap: 10px; width: 100%;
   padding: 11px 4px 12px; border: 0; border-top: 1px solid var(--pxid-color-line); background: transparent;
@@ -131,7 +151,6 @@
 .vehicle-cycle-metrics dd { font-weight: 650; font-variant-numeric: tabular-nums; }
 .vehicle-maintenance > p { margin-block: 10px; font-size: var(--pxid-font-size-caption); }
 .vehicle-maintenance .vehicle-action { justify-content: center; width: 100%; }
-.vehicle-records .member-record { border-top: 1px solid var(--pxid-color-line); }
 .vehicle-tools { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
 .vehicle-tools :is(a,button) {
   display: grid; justify-items: start; min-height: 90px; padding: 10px 11px;

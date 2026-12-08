@@ -297,10 +297,7 @@
       entry.frame.setAttribute('aria-hidden',String(hidden));
       if (changed) notifyVisibility(entry.frame);
     }
-    for (const link of nav.querySelectorAll('a[data-tab]')) {
-      if (link.dataset.tab === tabId) link.setAttribute('aria-current','page');
-      else link.removeAttribute('aria-current');
-    }
+    tabs.select(nav,tabId);
     updateAddress();
     syncModal();
   }

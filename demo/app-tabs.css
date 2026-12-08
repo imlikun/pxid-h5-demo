@@ -41,7 +41,7 @@
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: var(--pxid-color-native-tab-idle-reference, #7f7f7f);
+  color: var(--pxid-color-action, #535458);
   font: 400 11px/1.2 var(--pxid-font-family, sans-serif);
   text-align: center;
   text-decoration: none;
@@ -51,7 +51,7 @@
 }
 
 .pxid-app-tabs .pxid-app-tab[aria-current="page"] {
-  color: var(--pxid-color-native-tab-active-reference, #587cf7);
+  color: var(--pxid-color-brand-ink, #bc1e21);
   font-weight: 600;
 }
 
@@ -63,8 +63,30 @@
   fill: currentColor;
 }
 
+.pxid-app-tabs:not([data-tab-style="featured"]) .pxid-app-tab svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pxid-app-tabs[data-tab-style="vehicle"] .pxid-app-tab svg {
+  stroke-width: 2;
+  stroke-linejoin: bevel;
+}
+
+.pxid-app-tabs[data-tab-style="service"] .pxid-tab-tone {
+  fill: currentColor;
+  fill-opacity: .18;
+}
+
+.pxid-app-tabs[data-tab-style="profile"] .pxid-app-tab svg {
+  stroke-width: 1.5;
+}
+
 .pxid-app-tabs .pxid-app-tab:focus-visible {
-  outline: 2px solid var(--pxid-color-link, #3c61d4);
+  outline: 2px solid var(--pxid-color-brand-ink, #bc1e21);
   outline-offset: -4px;
   border-radius: 6px;
 }

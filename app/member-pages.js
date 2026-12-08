@@ -516,7 +516,7 @@
       if (!event.currentTarget.open || account.firstChild) return;
       loadMember(account,data=>{
         account.innerHTML = (data.account ? `<p>当前账号 ${escape(data.account)}</p>
-          ${action('个人资料与账号','#profile/account')}` + logoutForm() : action('登录 / 注册','#profile/login',true)) +
+          ${action('个人资料与账号','#profile/account')}` + logoutForm() : action('登录','#profile/login',true)) +
           links([['账号问题咨询','#service/customer-service']]);
         if (data.account) bindLogout(account);
       });
@@ -650,8 +650,8 @@
         bindLogout(root);
         return;
       }
-      root.innerHTML = key === 'account' ? action('登录 / 注册','#profile/login',true) :
-        links([['登录 / 注册','#profile/login'],...(key === 'account-security'
+      root.innerHTML = key === 'account' ? action('登录','#profile/login',true) :
+        links([['登录','#profile/login'],...(key === 'account-security'
           ? [['账号问题咨询','#service/customer-service']] : profileSettings)]);
     }
     loadMember(root,show);
@@ -1124,39 +1124,89 @@
     syncPlayback();
   }
 
-  function showAccountWelcome(page, welcome) {
+  function showAccountWelcome(page, { expanded, back, onBrowse, onLogin }) {
     const tabs = window.PXIDAppTabs;
     document.title = '欢迎来到品向智行';
+    const methods = [['sms','手机短信'],['email','邮箱'],['password','账号密码']];
     page.innerHTML = `<section class="account-welcome" aria-labelledby="account-welcome-title">
       <img class="account-welcome__photo" src="./media/login-ride-poster.webp" alt="" fetchpriority="high">
       <video class="account-welcome__film" aria-hidden="true" muted playsinline loop preload="none" disablepictureinpicture disableremoteplayback></video>
       <header class="account-welcome__header">
         <img src="./media/logo-white.svg" alt="PXID" width="76" height="19">
+        ${expanded ? `<a href="${back}" class="account-welcome__back">返回</a>` : ''}
       </header>
       <div class="account-welcome__entry">
         <div class="account-welcome__intro"><h1 id="account-welcome-title" tabindex="-1">欢迎来到<br>品向智行</h1>
           <p>登录后查看车辆、预约及订单。</p></div>
-        <a class="account-welcome__primary" href="${welcome}/form">账号登录 / 注册</a>
+        <button type="button" class="account-welcome__primary" aria-expanded="false" aria-controls="account-login-methods">登录</button>
+        <section class="account-login__entry" id="account-login-methods" aria-label="账号登录" hidden>
+          <div class="account-login__methods" role="tablist" aria-label="登录方式">${methods.map(([id,text])=>`
+            <button type="button" id="login-tab-${id}" role="tab" data-login-method="${id}" aria-controls="login-panel-${id}">${text}</button>`).join('')}</div>
+          <section id="login-panel-sms" role="tabpanel" aria-labelledby="login-tab-sms" hidden>
+            <p class="account-login__note">短信验证码暂未开通，请使用账号密码。</p>
+          </section>
+          <section id="login-panel-email" role="tabpanel" aria-labelledby="login-tab-email" hidden>
+            <p class="account-login__note">邮箱验证码暂未开通，请使用账号密码。</p>
+          </section>
+          <section id="login-panel-password" role="tabpanel" aria-labelledby="login-tab-password" hidden>
+            <form class="member-form" data-password-form>
+              <div class="account-login__fields">
+                <label><span>账号</span><input name="username" autocomplete="username"
+                  autocapitalize="none" spellcheck="false" minlength="4" maxlength="24" required></label>
+                <label><span>密码</span><input name="password" type="password" autocomplete="current-password"
+                  maxlength="72" required></label>
+              </div>
+              <p class="member-state" role="status"></p>
+              <button class="action account-login__submit" type="submit">登录</button>
+            </form>
+          </section>
+        </section>
         ${quickSignIn()}
         <button type="button" class="account-welcome__browse">先看看车型</button>
       </div>
     </section>`;
-    if (new URLSearchParams(location.search).get('from') === 'opening') {
-      page.querySelector('.account-welcome__primary').onclick = event => {
-        if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-        event.preventDefault();
-        const oldURL = location.href;
-        history.pushState({ pxidAppPage:true, pxidAppBack:true, pxidStartupForm:true },'',event.currentTarget.href);
-        window.dispatchEvent(new HashChangeEvent('hashchange',{oldURL,newURL:location.href}));
-      };
+    const welcome = page.querySelector('.account-welcome');
+    const start = welcome.querySelector('.account-welcome__primary');
+    const formPanel = welcome.querySelector('.account-login__entry');
+    const buttons = [...formPanel.querySelectorAll('[data-login-method]')];
+    function select(id, focus = false) {
+      for (const button of buttons) {
+        const current = button.dataset.loginMethod === id;
+        button.setAttribute('aria-selected',String(current));
+        button.tabIndex = current ? 0 : -1;
+        formPanel.querySelector('#' + button.getAttribute('aria-controls')).hidden = !current;
+        if (current && focus) button.focus();
+      }
     }
-    bindQuickSignIn(page);
-    page.querySelector('.account-welcome__browse').onclick = () => {
-      if (welcome.endsWith('/bind')) setVehicleDraft(null);
+    function expand(focus = false) {
+      start.setAttribute('aria-expanded','true');
+      start.hidden = true;
+      formPanel.hidden = false;
+      welcome.dataset.loginExpanded = '';
+      select('password',focus);
+    }
+    buttons.forEach((button,index)=>{
+      button.onclick = () => select(button.dataset.loginMethod);
+      button.onkeydown = event => {
+        const movement = {ArrowLeft:-1,ArrowRight:1};
+        if (!Object.hasOwn(movement,event.key)) return;
+        event.preventDefault();
+        select(buttons[(index+buttons.length+movement[event.key])%buttons.length].dataset.loginMethod,true);
+      };
+    });
+    start.onclick = () => expand(true);
+    if (expanded) expand();
+    bindAction(formPanel.querySelector('[data-password-form]'),async fields=>{
+      await window.PXIDCart.read();
+      return window.PXIDAccount.submit('login',fields);
+    },onLogin,'正在登录…');
+    bindQuickSignIn(welcome);
+    welcome.querySelector('.account-welcome__browse').onclick = () => {
+      onBrowse();
       if (!tabs.finishStartupLogin('browse')) location.assign(tabs.href('models/P5'));
     };
-    startWelcomeVideo(page.querySelector('.account-welcome'));
-    page.querySelector('h1').focus({preventScroll:true});
+    startWelcomeVideo(welcome);
+    welcome.querySelector('h1').focus({preventScroll:true});
   }
 
   function logoutForm() {
@@ -1186,11 +1236,8 @@
       checkout.searchParams.set('configuration',String(configurationId));
     }
     const back = checkout ? './configurator/?from=profile#config-done' : draft ? vehicleBindEntry(draft) : '#profile';
-    const welcome = next === 'bind' ? '#profile/login/bind' : '#profile/login';
     const showForm = next === 'form' || ((next === 'bind' || checkout) && extra[0] === 'form');
     page.innerHTML = '<section class="detail-body member-content"></section>';
-    let creating = false;
-    let method = 'password';
     function resumeAction() {
       if (checkout) location.replace(checkout.href);
       else if (draft) location.replace(vehicleConfirmation(draft));
@@ -1205,78 +1252,14 @@
         bindLogout(root);
         return;
       }
-      if (!showForm) {
-        showAccountWelcome(page,welcome);
-        return;
-      }
-      const title = '账号登录 / 注册';
-      const modes = [['sms','手机短信'],['email','邮箱'],['password','账号密码']];
-      const unavailable = (label,type) => `<fieldset class="member-form account-login__preview" disabled>
-        <div class="account-login__fields">
-          <label><span>${label}</span><input type="${type}"${type==='tel'?' placeholder="+86"':''}></label>
-          <div class="account-login__code">
-            <label><span>验证码</span><input type="text" inputmode="numeric"></label>
-            <button type="button">发送验证码</button>
-          </div>
-        </div>
-        <button type="button" class="action">登录</button>
-      </fieldset>
-      <p class="account-login__note">${label === '邮箱' ? '邮箱' : '短信'}验证码暂未开通，请使用账号密码。</p>`;
-      document.title = title + ' · 品向智行';
-      page.innerHTML = `<section class="account-login">
-        <img class="account-login__photo" src="./media/p1-first-frame.webp" alt="" fetchpriority="high">
-        ${heading(title,checkout ? back : welcome)}
-        <div class="account-login__entry">
-          <div class="account-login__methods" role="tablist" aria-label="登录方式">${modes.map(([id,text])=>`
-            <button type="button" id="login-tab-${id}" role="tab" data-login-method="${id}" aria-controls="login-panel-${id}">${text}</button>`).join('')}</div>
-          <section id="login-panel-sms" role="tabpanel" aria-labelledby="login-tab-sms" hidden>${unavailable('手机号','tel')}</section>
-          <section id="login-panel-email" role="tabpanel" aria-labelledby="login-tab-email" hidden>${unavailable('邮箱','email')}</section>
-          <section id="login-panel-password" role="tabpanel" aria-labelledby="login-tab-password" hidden>
-            <form class="member-form" data-password-form>
-              <div class="account-login__fields">
-                <label><span>账号</span><input name="username" autocomplete="username"
-                  autocapitalize="none" spellcheck="false" minlength="4" maxlength="24" required></label>
-                <label><span>密码</span><input name="password" type="password" autocomplete="${creating ? 'new-password' : 'current-password'}"
-                  ${creating ? 'minlength="8"' : ''} maxlength="72" required></label>
-              </div>
-              <p class="member-state" role="status"></p><button class="action account-login__submit" type="submit">${creating ? '注册并登录' : '登录'}</button>
-              <button class="account-login__register" type="button" data-account-mode>${creating ? '返回登录' : '创建账号'}</button></form>
-            ${creating ? '<p class="account-login__note">使用 4 至 24 位英文账号和至少 8 位密码。注册后会保留本机访客记录。</p>' : ''}
-          </section>
-          ${quickSignIn()}
-        </div>
-      </section>`;
-      const root = page.querySelector('.account-login__entry');
-      if (!history.state?.pxidStartupForm) page.querySelector('.page-back').setAttribute('data-local-back','');
-      const buttons = [...root.querySelectorAll('[data-login-method]')];
-      function select(id, focus = false) {
-        method = id;
-        for (const button of buttons) {
-          const current = button.dataset.loginMethod === id;
-          button.setAttribute('aria-selected',String(current));
-          button.tabIndex = current ? 0 : -1;
-          root.querySelector('#' + button.getAttribute('aria-controls')).hidden = !current;
-          if (current && focus) button.focus();
-        }
-      }
-      buttons.forEach((button,index)=>{
-        button.onclick = () => select(button.dataset.loginMethod);
-        button.onkeydown = event => {
-          const movement = {ArrowLeft:-1,ArrowRight:1};
-          if (!Object.hasOwn(movement,event.key)) return;
-          event.preventDefault();
-          select(buttons[(index+buttons.length+movement[event.key])%buttons.length].dataset.loginMethod,true);
-        };
-      });
-      select(method);
-      bindQuickSignIn(root);
-      root.querySelector('[data-account-mode]').onclick = () => { creating = !creating; render(data); };
-      bindAction(root.querySelector('[data-password-form]'),async fields=>{
-        await window.PXIDCart.read();
-        return window.PXIDAccount.submit(creating ? 'register' : 'login',fields);
-      },()=>{
-        try { localStorage.removeItem('pxid_nick'); } catch {}
-        if (!resumeAction() && !window.PXIDAppTabs?.finishStartupLogin?.()) location.hash = 'profile';
+      showAccountWelcome(page,{
+        expanded:showForm,
+        back,
+        onBrowse:()=>{ if (next === 'bind') setVehicleDraft(null); },
+        onLogin:()=>{
+          try { localStorage.removeItem('pxid_nick'); } catch {}
+          if (!resumeAction() && !window.PXIDAppTabs?.finishStartupLogin?.()) location.hash = 'profile';
+        },
       });
     }
     loadMember(page.querySelector('.member-content'),render);
