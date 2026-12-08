@@ -141,6 +141,7 @@
     .profile-page .profile-support .link-list { gap:0; padding:0; border:0; background:transparent; }
     .profile-page .profile-support .row { padding-inline:0; border-radius:0; }
     .profile-page .profile-support .row + .row { border-top-color:var(--pxid-color-line); }
+    .profile-page .profile-support .row-label strong { font-weight:var(--pxid-font-weight-normal); }
     :host-context(html[data-theme="dark"]) :is(.profile-page .profile-car-label small, .profile-stats button, .profile-page .profile-user small) {
       color:var(--pxid-color-action);
     }
