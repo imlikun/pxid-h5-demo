@@ -5,7 +5,6 @@
   const mapWidth = 640;
   const mapHeight = 400;
   const metersPerUnit = 4.3;
-  const viewWidth = mapHeight * 4 / 3;
   const vehiclePoint = {x:320,y:200};
   const basemap = {
     src:'./media/shenzhen-east-road-basemap.svg',
@@ -77,45 +76,60 @@
     let moved = false;
     const pointers = new Map();
     root.innerHTML = `
-      <figure class="vehicle-map vehicle-fence-map">
-        <svg class="vehicle-fence-map__viewport" tabindex="0" aria-label="${basemap.location}的电子围栏地图" aria-describedby="fence-map-guide">
-          <image href="${basemap.src}" width="${mapWidth}" height="${mapHeight}"/>
-          <circle class="vehicle-fence-map__region" data-fence-legacy cx="${vehiclePoint.x}" cy="${vehiclePoint.y}" r="${500/metersPerUnit}" hidden/>
-          <polygon class="vehicle-fence-map__region" data-fence-zone hidden/>
-          <polyline class="vehicle-fence-map__line" data-fence-line hidden/>
-          <defs><g id="fence-pin-shape"><path d="M0 0c-3-4-9-9-9-15a9 9 0 1 1 18 0c0 6-6 11-9 15Z"/><circle cx="0" cy="-15" r="2.7"/></g></defs>
-          <g class="vehicle-fence-map__position" data-fence-location>
-            <circle r="8"/><circle r="3" class="vehicle-fence-map__location-core"/><text x="12" y="4">演示车位</text>
-          </g>
-          <g class="vehicle-fence-map__pins" data-fence-pins></g>
-        </svg>
-        <div class="vehicle-fence-map__controls" role="group" aria-label="地图视图">
-          <button type="button" data-map-zoom="in" aria-label="放大地图">${icon('plus')}</button>
-          <button type="button" data-map-zoom="out" aria-label="缩小地图"><span aria-hidden="true">−</span></button>
-          <button type="button" data-map-reset aria-label="回到演示车位">${icon('pin')}</button>
+      <div class="vehicle-fence-inline">
+        <div class="vehicle-fence-workspace">
+          <figure class="vehicle-map vehicle-fence-map">
+            <svg class="vehicle-fence-map__viewport" tabindex="0" aria-label="${basemap.location}的电子围栏地图" aria-describedby="fence-map-guide">
+              <image href="${basemap.src}" width="${mapWidth}" height="${mapHeight}"/>
+              <circle class="vehicle-fence-map__region" data-fence-legacy cx="${vehiclePoint.x}" cy="${vehiclePoint.y}" r="${500/metersPerUnit}" hidden/>
+              <polygon class="vehicle-fence-map__region" data-fence-zone hidden/>
+              <polyline class="vehicle-fence-map__line" data-fence-line hidden/>
+              <defs><g id="fence-pin-shape"><path d="M0 0c-3-4-9-9-9-15a9 9 0 1 1 18 0c0 6-6 11-9 15Z"/><circle cx="0" cy="-15" r="2.7"/></g></defs>
+              <g class="vehicle-fence-map__position" data-fence-location>
+                <circle r="8"/><circle r="3" class="vehicle-fence-map__location-core"/><text x="12" y="4">演示车位</text>
+              </g>
+              <g class="vehicle-fence-map__pins" data-fence-pins></g>
+            </svg>
+            <div class="vehicle-fence-map__controls" role="group" aria-label="地图视图">
+              <button type="button" data-map-zoom="in" aria-label="放大地图">${icon('plus')}</button>
+              <button type="button" data-map-zoom="out" aria-label="缩小地图"><span aria-hidden="true">−</span></button>
+              <button type="button" data-map-reset aria-label="回到演示车位">${icon('pin')}</button>
+              <button type="button" data-map-expand aria-haspopup="dialog" aria-controls="vehicle-fence-fullscreen">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>全屏
+              </button>
+            </div>
+            <figcaption><span class="vehicle-map__scale"></span><a href="https://www.openstreetmap.org/copyright"
+              target="_blank" rel="noopener">© OpenStreetMap</a></figcaption>
+          </figure>
+          <section class="member-card vehicle-fence-panel">
+            <header><h2>车辆电子围栏</h2><span data-fence-state></span></header>
+            <p class="vehicle-fence-panel__hint" data-fence-address>${basemap.location}</p>
+            <p id="fence-map-guide">点击地图添加红色图钉。拖动平移，双指缩放。
+              <span class="vehicle-map__keyboard">键盘可用方向键移动地图、回车添加图钉。</span></p>
+            <p class="vehicle-fence-panel__hint" data-fence-hint aria-live="polite"></p>
+            <div class="vehicle-fence-panel__tools" data-fence-tools>
+              <button type="button" class="action" data-fence-undo>撤销一处</button>
+              <button type="button" class="action" data-fence-clear>清空图钉</button>
+              <button type="button" class="action" data-fence-cancel>取消编辑</button>
+            </div>
+            <div class="vehicle-fence-panel__actions">
+              <button type="button" class="action" data-fence-edit>编辑围栏</button>
+              <button type="button" class="action action-dark" data-fence-submit></button>
+            </div>
+            <p class="member-state" data-fence-feedback role="status"></p>
+          </section>
         </div>
-        <figcaption><span class="vehicle-map__scale"></span><a href="https://www.openstreetmap.org/copyright"
-          target="_blank" rel="noopener">© OpenStreetMap</a></figcaption>
-      </figure>
-      <section class="member-card vehicle-fence-panel">
-        <header><h2>车辆电子围栏</h2><span data-fence-state></span></header>
-        <p class="vehicle-fence-panel__hint">${basemap.location}</p>
-        <p id="fence-map-guide">点击地图添加红色图钉。拖动平移，双指缩放。
-          <span class="vehicle-map__keyboard">键盘可用方向键移动地图、回车添加图钉。</span></p>
-        <p class="vehicle-fence-panel__hint" data-fence-hint aria-live="polite"></p>
-        <div class="vehicle-fence-panel__tools" data-fence-tools>
-          <button type="button" class="action" data-fence-undo>撤销一处</button>
-          <button type="button" class="action" data-fence-clear>清空图钉</button>
-          <button type="button" class="action" data-fence-cancel>取消编辑</button>
-        </div>
-        <div class="vehicle-fence-panel__actions">
-          <button type="button" class="action" data-fence-edit>编辑围栏</button>
-          <button type="button" class="action action-dark" data-fence-submit></button>
-        </div>
-        <p class="member-state" data-fence-feedback role="status"></p>
-      </section>`;
+      </div>
+      <dialog id="vehicle-fence-fullscreen" class="vehicle-fence-fullscreen" aria-label="全屏电子围栏地图">
+        <button type="button" class="vehicle-fence-map__exit" data-map-exit autofocus>${icon('back')}退出全屏</button>
+      </dialog>`;
+    const inline = root.querySelector('.vehicle-fence-inline');
+    const workspace = inline.firstElementChild;
+    const fullscreen = root.querySelector('.vehicle-fence-fullscreen');
+    const expand = workspace.querySelector('[data-map-expand]');
     const map = root.querySelector('.vehicle-fence-map');
-    const viewport = map.querySelector('svg');
+    const viewport = map.querySelector('.vehicle-fence-map__viewport');
     const pinLayer = map.querySelector('[data-fence-pins]');
     const zone = map.querySelector('[data-fence-zone]');
     const line = map.querySelector('[data-fence-line]');
@@ -129,14 +143,20 @@
     const cancel = root.querySelector('[data-fence-cancel]');
     const feedback = root.querySelector('[data-fence-feedback]');
 
+    function viewSize(rect) {
+      const ratio = rect.width && rect.height ? rect.width/rect.height : 4/3;
+      const width = Math.min(mapWidth,mapHeight*ratio)/zoom;
+      return {width,height:width/ratio};
+    }
+
     function renderView() {
-      const width = viewWidth/zoom;
-      const height = mapHeight/zoom;
-      center.x = clamp(center.x,width/2,mapWidth-width/2);
-      center.y = clamp(center.y,height/2,mapHeight-height/2);
-      view = {left:center.x-width/2,top:center.y-height/2,width,height};
+      const rect = viewport.getBoundingClientRect();
+      const {width,height} = viewSize(rect);
+      const x = clamp(center.x,width/2,mapWidth-width/2);
+      const y = clamp(center.y,height/2,mapHeight-height/2);
+      view = {left:x-width/2,top:y-height/2,width,height};
       viewport.setAttribute('viewBox',`${view.left} ${view.top} ${width} ${height}`);
-      const unitsPerPixel = width / (viewport.clientWidth || 320);
+      const unitsPerPixel = width / (rect.width || 320);
       const metersPerPixel = unitsPerPixel * metersPerUnit;
       const scaleMeters = [25,50,100,200,500,1000].findLast(meters=>meters/metersPerPixel <= 82) || 25;
       scale.textContent = scaleMeters + ' 米';
@@ -148,6 +168,21 @@
       zoomIn.disabled = zoom >= 4;
       zoomOut.disabled = zoom <= 1;
     }
+
+    expand.onclick = () => {
+      inline.style.minHeight = inline.getBoundingClientRect().height + 'px';
+      fullscreen.append(workspace);
+      fullscreen.showModal();
+      renderView();
+    };
+    fullscreen.querySelector('[data-map-exit]').onclick = () => fullscreen.close();
+    fullscreen.addEventListener('close',()=>{
+      if (!root.isConnected) return;
+      inline.append(workspace);
+      inline.style.removeProperty('min-height');
+      renderView();
+      expand.focus({preventScroll:true});
+    });
 
     function sync() {
       const coordinates = points.map(({x,y})=>`${x},${y}`).join(' ');
@@ -197,9 +232,10 @@
       const rect = viewport.getBoundingClientRect();
       const anchor = pointAt(before,rect);
       zoom = clamp(zoom*factor,1,4);
+      const {width,height} = viewSize(rect);
       center = {
-        x:anchor.x - ((after.x-rect.left)/rect.width-.5)*viewWidth/zoom,
-        y:anchor.y - ((after.y-rect.top)/rect.height-.5)*mapHeight/zoom,
+        x:anchor.x - ((after.x-rect.left)/rect.width-.5)*width,
+        y:anchor.y - ((after.y-rect.top)/rect.height-.5)*height,
       };
       renderView();
     }
