@@ -5,6 +5,38 @@
   const { find, pointAt } = window.PXIDRideData;
   const { trackSlice, speedSections } = window.PXIDRideAnalysis;
   const media = new URL('./media/', document.currentScript.src);
+  const previewBasemap = new URL('ride-preview-basemap.svg?v=1', media).href;
+  // Geographic extent of the route-list basemap, from its SVG metadata.
+  const previewBounds = {west:119.039,south:33.544,east:119.170,north:33.654};
+
+  customElements.define('pxid-ride-preview', class extends HTMLElement {
+    connectedCallback() {
+      const ride = find(this.dataset.rideId);
+      if (!ride) return;
+      const width = 134;
+      const height = 100;
+      const {west,south,east,north} = previewBounds;
+      const points = ride.track.coordinates.map(([lat,lon])=>[(lon - west) / (east - west),(north - lat) / (north - south)]);
+      const xs = points.map(([x])=>x);
+      const ys = points.map(([,y])=>y);
+      const [left,right] = [Math.min(...xs),Math.max(...xs)];
+      const [top,bottom] = [Math.min(...ys),Math.max(...ys)];
+      const scale = Math.min((width - 46) / Math.max(.06,right - left),(height - 30) / Math.max(.06,bottom - top));
+      const offsetX = width / 2 - (left + right) / 2 * scale;
+      const offsetY = height / 2 - (top + bottom) / 2 * scale;
+      const route = points.map(([x,y])=>[(x * scale + offsetX).toFixed(2),(y * scale + offsetY).toFixed(2)]);
+      const line = route.map(point=>point.join(',')).join(' ');
+      const start = route[0];
+      const finish = route.at(-1);
+      const marker = ([x,y],type)=>`<circle class="ride-preview__${type}" cx="${x}" cy="${y}" r="3.4"/>`;
+      this.innerHTML = `<svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <image href="${previewBasemap}" x="${offsetX}" y="${offsetY}" width="${scale}" height="${scale}"/>
+        <polyline class="ride-preview__casing" points="${line}"/>
+        <polyline class="ride-preview__route" points="${line}"/>
+        ${start.some((value,axis)=>value !== finish[axis]) ? marker(finish,'finish') : ''}${marker(start,'start')}
+      </svg>`;
+    }
+  });
 
   function bearingAt(track, position) {
     const span = 18 / track.meters.at(-1);
@@ -18,35 +50,24 @@
     connectedCallback() {
       this.ride = find(this.dataset.rideId);
       if (!this.ride) return;
-      const interactive = this.hasAttribute('data-interactive');
       this.innerHTML = `
         <div class="ride-map__plane">
-          <div class="ride-map__view"${interactive ? ' role="region" aria-label="骑行轨迹地图"' : ' aria-hidden="true"'}></div>
+          <div class="ride-map__view" role="region" aria-label="骑行轨迹地图"></div>
         </div>
         <span class="ride-map__status" role="status">正在加载地图</span>
         <a class="ride-map__credit" href="https://www.openstreetmap.org/copyright"
           target="_blank" rel="noopener" aria-label="OpenStreetMap 地图来源">© OpenStreetMap</a>
-        ${interactive ? `<div class="ride-map__controls" role="group" aria-label="地图操作">
+        <div class="ride-map__controls" role="group" aria-label="地图操作">
           <div class="ride-map__zoom">
             <button type="button" data-map-zoom="1" aria-label="放大地图" disabled>+</button>
             <button type="button" data-map-zoom="-1" aria-label="缩小地图" disabled>−</button>
           </div>
           <button type="button" data-map-camera aria-label="2.5D 跟车视角" aria-pressed="false" disabled>2.5D</button>
-        </div>` : ''}`;
-      const view = this.querySelector('.ride-map__view');
-      if (interactive) {
-        this.draw(view,true);
-        return;
-      }
-      this.visible = new IntersectionObserver(([entry])=>{
-        if (!entry.isIntersecting) return;
-        this.visible.disconnect();
-        this.draw(view,false);
-      });
-      this.visible.observe(view);
+        </div>`;
+      this.draw(this.querySelector('.ride-map__view'));
     }
 
-    async draw(view, interactive) {
+    async draw(view) {
       const status = this.querySelector('.ride-map__status');
       const L = await source.load().catch(()=>null);
       if (!view.isConnected) return;
@@ -56,12 +77,12 @@
       }
       const map = L.map(view,{
         zoomControl:false,attributionControl:false,zoomAnimation:false,zoomSnap:.25,
-        dragging:interactive,doubleClickZoom:interactive,touchZoom:interactive,boxZoom:interactive,
-        keyboard:interactive,scrollWheelZoom:false,minZoom:4,maxZoom:19,
+        dragging:true,doubleClickZoom:true,touchZoom:true,boxZoom:true,keyboard:true,
+        scrollWheelZoom:false,minZoom:4,maxZoom:19,
       });
       this.map = map;
       const track = this.ride.track.coordinates;
-      const width = interactive ? 4.5 : 3;
+      const width = 4.5;
       const red = getComputedStyle(this).getPropertyValue('--pxid-color-brand-red').trim();
       const casing = {interactive:false,color:'#fff',weight:width + 2,opacity:.94};
       const line = L.polyline(track,{interactive:false,className:'ride-map__track',color:red,weight:width,opacity:1});
@@ -81,31 +102,26 @@
       if (start.some((coordinate,index)=>coordinate !== finish[index])) marker(finish,'finish');
       this.bounds = line.getBounds();
       this.overview();
-      if (interactive) {
-        this.speedLines = speedSections(this.ride.motion).map(section=>{
-          const points = trackSlice(this.ride.track,section.start,section.end);
-          const layer = L.polyline(points,{interactive:false,className:'ride-map__pace ride-map__pace--' + section.band.key,color:red,weight:width}).addTo(map);
-          return {...section,points,layer,rendered:section.end};
-        });
-        const model = this.ride.vehicle === 'Light P4' ? 'p4' : 'p5';
-        const sprite = new URL(model + '-ride-marker.webp',media).href;
-        this.current = L.marker(start,{
-          icon:L.divIcon({className:'ride-map__vehicle',iconSize:[50,50],
-            html:`<span class="ride-map__vehicle-heading" aria-hidden="true"><img src="${sprite}" alt="" decoding="async"></span>`}),
-          interactive:false,keyboard:false,zIndexOffset:1000,
-        }).addTo(map);
-        this.vehicleHeading = this.current.getElement().firstElementChild;
-        this.setupControls();
-        this.showFollow(this.following ?? false);
-      }
+      this.speedLines = speedSections(this.ride.motion).map(section=>{
+        const points = trackSlice(this.ride.track,section.start,section.end);
+        const layer = L.polyline(points,{interactive:false,className:'ride-map__pace ride-map__pace--' + section.band.key,color:red,weight:width}).addTo(map);
+        return {...section,points,layer,rendered:section.end};
+      });
+      const model = this.ride.vehicle === 'Light P4' ? 'p4' : 'p5';
+      const sprite = new URL(model + '-ride-marker.webp',media).href;
+      this.current = L.marker(start,{
+        icon:L.divIcon({className:'ride-map__vehicle',iconSize:[50,50],
+          html:`<span class="ride-map__vehicle-heading" aria-hidden="true"><img src="${sprite}" alt="" decoding="async"></span>`}),
+        interactive:false,keyboard:false,zIndexOffset:1000,
+      }).addTo(map);
+      this.vehicleHeading = this.current.getElement().firstElementChild;
+      this.setupControls();
+      this.showFollow(this.following ?? false);
     }
 
     overview() {
-      const interactive = this.hasAttribute('data-interactive');
-      const padding = interactive ?
-        {paddingTopLeft:[24,24],paddingBottomRight:[60,69]} : {padding:[10,10]};
-      this.map.fitBounds(this.bounds,{...padding,maxZoom:17,animate:false});
-      if (interactive && !this.hasStreetTiles) this.map.panInsideBounds(this.fallbackBounds,{animate:false});
+      this.map.fitBounds(this.bounds,{paddingTopLeft:[24,24],paddingBottomRight:[60,69],maxZoom:17,animate:false});
+      if (!this.hasStreetTiles) this.map.panInsideBounds(this.fallbackBounds,{animate:false});
     }
 
     setupControls() {
@@ -189,7 +205,6 @@
     }
 
     disconnectedCallback() {
-      this.visible?.disconnect();
       this.map?.remove();
       this.camera = this.current = this.speedLines = this.map = null;
     }

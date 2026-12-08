@@ -1610,7 +1610,7 @@
     const card = ride => {
       const date = `${Number(ride.day.slice(5, 7))} 月 ${Number(ride.day.slice(8))} 日`;
       return `<li class="ride-history-card">
-        <pxid-ride-map data-ride-id="${ride.id}" aria-label="${escape(ride.title)}路线预览"></pxid-ride-map>
+        <pxid-ride-preview data-ride-id="${ride.id}" aria-hidden="true"></pxid-ride-preview>
         <div class="ride-history-card__copy">
           <div class="ride-history-card__heading">
             <a href="#profile/ride/${ride.id}" title="${escape(ride.title)}">${escape(ride.title)}</a>
@@ -1628,17 +1628,21 @@
     };
     const root = outer(page,'骑行记录',back,heading,`
       <pxid-ride-stats></pxid-ride-stats>
-      <ul class="ride-history" aria-label="骑行记录列表"></ul>
+      <div class="ride-history-wrap">
+        <ul class="ride-history" aria-label="骑行记录列表"></ul>
+        <p class="ride-history-credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></p>
+      </div>
       <p class="ride-history__empty" hidden>这段时间没有骑行记录</p>
       <pxid-ride-achievements></pxid-ride-achievements>`);
     const stats = root.querySelector('pxid-ride-stats');
-    const list = root.querySelector('.ride-history');
+    const historyList = root.querySelector('.ride-history-wrap');
+    const list = historyList.querySelector('.ride-history');
     const empty = root.querySelector('.ride-history__empty');
     function showPeriod() {
       const {periodStart,periodEnd} = stats.dataset;
       const visible = rides.filter(ride=>periodStart <= ride.day && ride.day < periodEnd);
       list.innerHTML = visible.map(card).join('');
-      list.hidden = !visible.length;
+      historyList.hidden = !visible.length;
       empty.hidden = Boolean(visible.length);
     }
     stats.addEventListener('pxid-ride-period',showPeriod);

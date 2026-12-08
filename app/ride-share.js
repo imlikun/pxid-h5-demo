@@ -272,8 +272,10 @@
     const trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.className = 'ride-share-trigger';
-    trigger.textContent = '分享';
+    trigger.setAttribute('aria-label','分享');
     trigger.setAttribute('aria-haspopup','dialog');
+    trigger.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-4 4 4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>';
+    heading.classList.add('ride-page-heading');
     heading.append(trigger);
     const dialog = document.createElement('dialog');
     dialog.className = 'ride-share';
@@ -383,6 +385,7 @@
     }
     return ()=>{
       trigger.remove();
+      heading.classList.remove('ride-page-heading');
       if (dialog.open) dialog.close();
       for (const pending of files.values()) pending.then(({url})=>URL.revokeObjectURL(url)).catch(()=>{});
       dialog.remove();

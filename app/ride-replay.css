@@ -18,7 +18,7 @@
   list-style: none;
 }
 
-.ride-history[hidden], .ride-history__empty[hidden] { display: none; }
+.ride-history__empty[hidden] { display: none; }
 .ride-history__empty { padding: 14px; text-align: center; }
 .ride-history-card {
   position: relative;
@@ -31,6 +31,24 @@
   border-radius: 10px;
   background: var(--pxid-color-surface);
 }
+.ride-history-card pxid-ride-preview {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  margin: 7px 0 7px 7px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #edf0ef;
+}
+.ride-history-card pxid-ride-preview > svg { width: 100%; height: 100%; }
+pxid-ride-preview polyline { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ride-preview__casing { stroke: var(--pxid-color-surface); stroke-width: 4.7; }
+.ride-preview__route { stroke: var(--pxid-color-brand-ink); stroke-width: 2.8; }
+.ride-preview__start { fill: var(--pxid-color-surface); stroke: var(--pxid-color-brand-ink); stroke-width: 1.5; }
+.ride-preview__finish { fill: var(--pxid-color-ink); stroke: var(--pxid-color-surface); stroke-width: 1.45; }
+:root[data-theme="dark"] pxid-ride-preview { background: #272a2c; }
+:root[data-theme="dark"] pxid-ride-preview image { filter: invert(.9) hue-rotate(180deg) brightness(.84) saturate(.72); }
+.ride-history-credit { margin: 5px 1px 0; text-align: end; font-size: 11px; }
 .ride-history-card__copy { display: grid; align-content: center; gap: 5px; min-width: 0; padding: 6px 9px 7px 10px; }
 .ride-history-card__heading { display: grid; gap: 2px; min-width: 0; padding-inline-end: 15px; }
 .ride-history-card__heading a {
@@ -65,7 +83,6 @@ pxid-ride-map {
   background: var(--pxid-color-panel);
 }
 .ride-map__plane, .ride-map__view { position: absolute; inset: 0; z-index: 0; }
-.ride-history-card .ride-map__view { pointer-events: none; }
 .ride-map__status, .ride-map__credit {
   position: absolute; padding: 2px 4px; border-radius: 3px;
   color: #25272a; background: #fffffff0; font-size: 10px; line-height: 1.2;
@@ -379,19 +396,23 @@ pxid-ride-achievements[data-ride-id] .ride-achievements__label span { font-size:
   --medal-ink: var(--pxid-color-action);
 }
 
+.ride-page-heading > .page-back { inset-inline-start: max(0px, calc(var(--pxid-space-page) - 18px)); }
 .ride-share-trigger {
   position: absolute;
-  inset: auto 8px 0 auto;
-  min-width: 46px;
+  inset-block-end: 0;
+  inset-inline-end: calc(var(--pxid-space-page) - 15px);
+  display: grid;
+  width: 44px;
   height: 49px;
+  padding: 0;
+  place-items: center;
+  border-radius: var(--pxid-radius-control);
   border: 0;
   background: transparent;
   color: var(--pxid-color-ink);
-  font-size: var(--pxid-font-size-meta);
-  font-weight: var(--pxid-font-weight-semibold);
   cursor: pointer;
 }
-.ride-share-trigger:active { color: var(--pxid-color-brand-ink); }
+.ride-share-trigger:active { color: var(--pxid-color-brand-ink); background-image: var(--pxid-press-feedback); }
 html:has(.ride-share[open]) { overflow: hidden; }
 .ride-share[open] {
   position: fixed;
