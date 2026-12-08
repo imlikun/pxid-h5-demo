@@ -804,10 +804,15 @@
       ]],
     ];
 
+    const artwork = cutout(model);
     root.classList.add('vehicle-settings');
     root.innerHTML = `
-      <header class="vehicle-settings-overview">${icon('settings')}
-        <div><h2>${escape(nameOf(model))}</h2><p>演示设置 · 更改保存在本机</p></div>
+      <header class="vehicle-settings-overview">
+        <div>
+          <h2>${escape(nameOf(model))}</h2>
+          <p><span>演示</span>设置保存在本机</p>
+        </div>
+        <img src="${artwork || photo(model)}" alt="" width="90" height="48" decoding="async">
       </header>
       ${groups.map(([title,items])=>`<section class="vehicle-settings-group"><h2>${title}</h2>
         <div class="settings-list">${items.map(([id,label,description,content])=>`
@@ -817,6 +822,10 @@
           </details>`).join('')}</div></section>`).join('')}
       <p class="member-state" role="status" data-settings-status></p>`;
 
+    if (artwork) {
+      const thumbnail = root.querySelector('.vehicle-settings-overview img');
+      thumbnail.addEventListener('error',()=>{ thumbnail.src = photo(model); },{once:true});
+    }
     const controls = [...root.querySelectorAll('[data-vehicle-setting]')];
     const shareForm = root.querySelector('[data-vehicle-share]');
     const shareList = root.querySelector('.vehicle-shares');
