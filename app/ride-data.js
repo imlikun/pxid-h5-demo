@@ -188,6 +188,30 @@
     return track.coordinates[index-1].map((coordinate,axis)=>coordinate + (track.coordinates[index][axis] - coordinate) * amount);
   }
 
+  function motionProfile(shape, average) {
+    const subdivisions = 9;
+    const intervals = (shape.length - 1) * subdivisions;
+    const samples = Array.from({length:intervals + 1},(_, i)=>{
+      const step = Math.min(Math.floor(i / subdivisions),shape.length - 2);
+      const part = i / subdivisions - step;
+      const speed = shape[step] + (shape[step + 1] - shape[step]) * part;
+      // Small variations in the simulated telemetry, with zero speed at the ends.
+      return speed * (1 + .048 * Math.sin(i * 1.21) + .032 * Math.sin(i * .49));
+    });
+    const distance = [0];
+    for (let i=1;i<samples.length;i++) distance.push(distance.at(-1) + (samples[i - 1] + samples[i]) / 2);
+    const scale = average * intervals / distance.at(-1);
+    return {
+      speeds:samples.map(value=>value * scale),
+      distanceAtTime(fraction) {
+        const index = Math.min(Math.floor(fraction * intervals),intervals - 1);
+        const part = fraction * intervals - index;
+        const traveled = distance[index] + part * (samples[index] + (samples[index + 1] - samples[index]) * part / 2);
+        return traveled / distance.at(-1);
+      },
+    };
+  }
+
   const rides = [
     ['2026-12-04','18:36','river','沿河绿道骑行',63],
     ['2026-12-04','07:48','park','公园晨骑',44],
@@ -205,10 +229,11 @@
   ].map(([day,time,route,title,minutes,vehicle='Antelope P5'])=>{
     const track = tracks[route];
     const km = track.meters.at(-1) / 1000;
+    const average = km * 60 / minutes;
     return {
       id:day + '-' + route,day,time,title,minutes,vehicle,track,km,
-      average:km * 60 / minutes,wh:Math.round(km * energyRate[route]),
-      speedShape:shapes[route],elevations:elevations[route],
+      average,wh:Math.round(km * energyRate[route]),
+      motion:motionProfile(shapes[route],average),elevations:elevations[route],
     };
   });
   window.PXIDDemoRides = rides;

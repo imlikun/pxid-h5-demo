@@ -42,17 +42,13 @@
     const date = `${Number(ride.day.slice(5, 7))}月${Number(ride.day.slice(8))}日`;
     return `
     <div class="ride-replay-stage">
-      <header class="ride-track-heading">
-        <h2>${ride.title}</h2>
-        <p><time datetime="${ride.day}T${ride.time}:00+08:00">${date} ${ride.time}</time>
-          <span>${ride.vehicle}</span><span class="ride-track-heading__source">IoT 演示</span></p>
-      </header>
-      <pxid-ride-map data-ride-id="${ride.id}" data-interactive></pxid-ride-map>
-      <div class="ride-route-toolbar">
-        <p class="ride-route-legend"><span>起点</span><span>终点</span></p>
-        <button type="button" data-ride-toggle aria-controls="ride-transport">
-          ${controlIcon(controls.play[1])}<span>${controls.play[0]}</span>
-        </button>
+      <div class="ride-map-hero">
+        <pxid-ride-map data-ride-id="${ride.id}" data-interactive></pxid-ride-map>
+        <div class="ride-map-hero__actions">
+          <button type="button" data-ride-toggle aria-controls="ride-transport">
+            ${controlIcon(controls.play[1])}<span>${controls.play[0]}</span>
+          </button>
+        </div>
       </div>
       <div id="ride-transport" class="ride-transport" role="group" aria-label="回放控制" hidden>
         <div class="ride-transport__timeline">
@@ -63,9 +59,20 @@
       </div>
     </div>
     <section class="ride-summary" aria-labelledby="ride-summary-title">
-      <h2 id="ride-summary-title">行程概况</h2>
+      <header class="ride-track-heading">
+        <h2 id="ride-summary-title">${ride.title}</h2>
+        <p><time datetime="${ride.day}T${ride.time}:00+08:00">${date} ${ride.time}</time>
+          <span>${ride.vehicle}</span><span class="ride-track-heading__source">IoT 演示</span></p>
+      </header>
+      <div class="ride-summary__lead">
+        <dl class="ride-summary__distance">
+          <dt>行程里程</dt><dd>${ride.km.toFixed(1)} <small>km</small></dd>
+        </dl>
+        <div class="ride-speed-key">
+          <span>轨迹速度</span><i aria-hidden="true"></i><div><span>慢</span><span>快</span></div>
+        </div>
+      </div>
       <dl class="ride-replay__metrics">
-        <div><dt>行程里程</dt><dd>${ride.km.toFixed(1)} <small>km</small></dd></div>
         <div><dt>骑行用时</dt><dd>${ride.minutes} <small>分钟</small></dd></div>
         <div><dt>平均速度</dt><dd>${ride.average.toFixed(1)} <small>km/h</small></dd></div>
         <div><dt>行程耗电</dt><dd>${ride.wh} <small>Wh</small></dd></div>
@@ -95,19 +102,13 @@
   }
 
   function connect(root, ride) {
-    const { speedShape, elevations } = ride;
+    const { elevations, motion:{speeds,distanceAtTime} } = ride;
     const duration = ride.minutes * 60;
-    const travel = [0];
-    for (let i = 1; i < speedShape.length; i++) {
-      travel.push(travel.at(-1) + (speedShape[i - 1] + speedShape[i]) / 2);
-    }
-    const speedScale = ride.average * (speedShape.length - 1) / travel.at(-1);
-    const speeds = speedShape.map(value => value * speedScale);
     const peak = Math.max(...speeds);
     const climb = elevations.reduce((total, value, i) => total + Math.max(0, value - (elevations[i - 1] ?? value)), 0);
     const elevationMin = Math.floor(Math.min(...elevations) / 5) * 5;
     const elevationMax = Math.max(elevationMin + 10, Math.ceil(Math.max(...elevations) / 5) * 5);
-    const elevationByTime = Array.from({length:121}, (_, i) => sample(elevations, distanceProgress(i / 120)));
+    const elevationByTime = Array.from({length:121}, (_, i) => sample(elevations, distanceAtTime(i / 120)));
     const series = {
       speed: { label: '当前速度', summary: '最高速度', summaryValue: peak, unit: 'km/h', values: speeds, digits: 1, min: 0, max: Math.ceil(peak / 10) * 10 },
       elevation: { label: '当前海拔', summary: '累计爬升', summaryValue: climb, unit: 'm', values: elevationByTime, digits: 0, min: elevationMin, max: elevationMax },
@@ -138,20 +139,13 @@
     let playing = false;
     let previewing = false;
 
-    function distanceProgress(progress) {
-      const position = progress * (speedShape.length - 1);
-      const i = Math.min(Math.floor(position), speedShape.length - 2);
-      const part = position - i;
-      const distance = travel[i] + part * (speedShape[i] + (speedShape[i + 1] - speedShape[i]) * part / 2);
-      return distance / travel.at(-1);
-    }
-
     function paintChart() {
       const { values, min, max, digits, label, summary, summaryValue } = series[mode];
       const current = sample(values, fraction);
       axis.textContent = previewing ? label : summary;
       reading.textContent = (previewing ? current : summaryValue).toFixed(digits);
       const colors = getComputedStyle(root);
+      const red = colors.getPropertyValue('--ride-graph').trim();
       plot(chart, (ctx, width, height) => {
         const bottom = height - 7;
         const top = 7;
@@ -162,17 +156,28 @@
         ctx.beginPath();
         for (const y of [top, (top + bottom) / 2, bottom]) { ctx.moveTo(0, y); ctx.lineTo(width, y); }
         ctx.stroke();
+        if (mode === 'speed') {
+          ctx.setLineDash([3,3]);
+          ctx.strokeStyle = colors.getPropertyValue('--pxid-color-muted').trim();
+          ctx.beginPath();
+          ctx.moveTo(0,yFor(ride.average));
+          ctx.lineTo(width,yFor(ride.average));
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
         const points = values.map((value, j) => [inset + (width - 2 * inset) * j / (values.length - 1), yFor(value)]);
         ctx.beginPath();
         points.forEach(([x, y], j) => j === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
         ctx.lineTo(width - inset, bottom);
         ctx.lineTo(inset, bottom);
         ctx.closePath();
-        ctx.fillStyle = colors.getPropertyValue('--ride-graph-fill').trim();
+        const fill = ctx.createLinearGradient(0,top,0,bottom);
+        fill.addColorStop(0,red + '36');
+        fill.addColorStop(1,'transparent');
+        ctx.fillStyle = fill;
         ctx.fill();
         ctx.beginPath();
         points.forEach(([x, y], j) => j === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
-        const red = colors.getPropertyValue('--ride-graph').trim();
         ctx.strokeStyle = red;
         ctx.lineWidth = 2;
         ctx.lineJoin = 'round';
@@ -210,7 +215,7 @@
       elapsed.textContent = time;
       chartTime.textContent = previewing ? time : '拖动查看路线位置';
       root.style.setProperty('--ride-progress', `${fraction * 100}%`);
-      map.progress = previewing ? distanceProgress(fraction) : null;
+      map.progress = previewing ? distanceAtTime(fraction) : null;
       paintChart();
     }
 
@@ -237,6 +242,7 @@
       previewing = true;
       transport.hidden = false;
       paint(fraction >= 1 ? 0 : fraction);
+      map.startPlayback();
       playing = true;
       paintButton();
       previousFrame = performance.now();
