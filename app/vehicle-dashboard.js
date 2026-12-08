@@ -396,18 +396,18 @@
     {key:'battery', name:'电池', state:'normal',
       lines:'<path d="M8 8h13l4 4v13l-4 4H8l-3-3V11zM10 8V5h9v3m2 0v21M8 12h10M8 25h10"/><path d="m14 14-4 6h4l-1 3 4-6h-4z"/>',
       readings:[['剩余电量',demo.charge + '%'],['电池管理系统通信','正常'],['充电状态','未充电']]},
-    {key:'headlamp', name:'大灯', state:'normal',
-      lines:'<rect x="3.5" y="6" width="17" height="16" rx="4"/><rect x="6.5" y="9" width="11" height="10" rx="2"/><path d="M9 22v5h6v-5m6-11 7-3m-7 6h8m-8 3 7 3"/>'
-    },
+    {key:'display', name:'仪表', state:'review',
+      lines:'<rect x="7" y="3.5" width="18" height="22" rx="3"/><rect x="9.8" y="7" width="12.4" height="13" rx="1"/><path d="M12 25.5v3h8v-3m-7-11 3-3 3 3m-4 8h2"/>',
+      readings:[['仪表通信','间歇中断'],['显示状态','需检查连接'],['处理建议','预约门店检查']]},
     {key:'brake', name:'刹车', state:'normal',
       lines:'<path d="M11 5a4 4 0 0 1 10 0 4 4 0 0 1 6 6 4 4 0 0 1 0 10 4 4 0 0 1-6 6 4 4 0 0 1-10 0 4 4 0 0 1-6-6 4 4 0 0 1 0-10 4 4 0 0 1 6-6Z"/><circle cx="16" cy="16" r="7"/><circle cx="16" cy="16" r="2.5"/><path d="M16 6v3m0 14v3M6 16h3m14 0h3m-17-7 2 2m10 10 2 2m0-14-2 2m-10 10-2 2"/>'
+    },
+    {key:'headlamp', name:'大灯', state:'normal',
+      lines:'<rect x="3.5" y="6" width="17" height="16" rx="4"/><rect x="6.5" y="9" width="11" height="10" rx="2"/><path d="M9 22v5h6v-5m6-11 7-3m-7 6h8m-8 3 7 3"/>'
     },
     {key:'taillight', name:'尾灯', state:'fault',
       lines:'<path d="M6 9h20l-1.6 8a3.5 3.5 0 0 1-3.4 3H11a3.5 3.5 0 0 1-3.4-3zM6 12h20m-14 3h8m-9 5-2 4h14l-2-4m-16-3-2 2m24-2 2 2"/>'
     },
-    {key:'display', name:'仪表', state:'review',
-      lines:'<rect x="7" y="3.5" width="18" height="22" rx="3"/><rect x="9.8" y="7" width="12.4" height="13" rx="1"/><path d="M12 25.5v3h8v-3m-7-11 3-3 3 3m-4 8h2"/>',
-      readings:[['仪表通信','间歇中断'],['显示状态','需检查连接'],['处理建议','预约门店检查']]},
   ];
   const inspectionStates = {
     normal:{label:'正常',mark:'<path d="m6 12 4 4 8-8"/>'},
@@ -431,59 +431,86 @@
 
   function inspectionPartRow({name,lines,state,key,readings:details},icon) {
     const row = `<span class="vehicle-inspection__part">
-      <svg class="vehicle-inspection__part-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor"
-        stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${lines}</svg>${name}
-    </span><span class="vehicle-inspection__outcome">${inspectionStates[state].label}
-      <span class="vehicle-inspection__mark">${inspectionMark(state)}</span>
-      ${details ? icon('down','vehicle-inspection__expand') : ''}</span>`;
-    const attributes = `data-part="${key}" data-status="${state}" hidden`;
-    return details ? `<details ${attributes}><summary class="vehicle-inspection__item">${row}</summary>
-      ${readings(details)}</details>` : `<div ${attributes}><div class="vehicle-inspection__item">${row}</div></div>`;
+      <span class="vehicle-inspection__part-symbol">
+        <svg class="vehicle-inspection__part-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor"
+          stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${lines}</svg>
+      </span>
+      <span class="vehicle-inspection__part-name"><strong>${name}</strong>
+        ${details ? `<small data-part-caption>${escape(details[0].join(' · '))}</small>` : ''}
+      </span>
+    </span>
+    <span class="vehicle-inspection__outcome">
+      <span class="vehicle-inspection__waiting" data-part-waiting>待检测</span>
+      <span class="vehicle-inspection__badge" data-part-result>${inspectionMark(state)}${inspectionStates[state].label}</span>
+      ${details ? icon('down','vehicle-inspection__expand') : ''}
+    </span>`;
+    const attrs = `data-part="${key}" data-status="pending"`;
+    return details ? `<details ${attrs}><summary class="vehicle-inspection__item" aria-disabled="true">${row}</summary>
+      ${readings(details)}</details>` : `<div ${attrs}><div class="vehicle-inspection__item" tabindex="-1">${row}</div></div>`;
   }
 
   function mountInspection(root, model, icon) {
     const diagramModel = Object.hasOwn(inspectionLayouts,model) ? model : 'P5';
     const layout = inspectionLayouts[diagramModel];
-    const imageLabel = diagramModel === model ? '示例检测' : 'P5 示例检测';
     const [width,height] = layout.size;
     const items = inspectionParts.map(part=>{
       const [x,y] = layout[part.key];
       return {...part,x,y};
-    }).sort((first,second)=>first.x-second.x || first.y-second.y);
-    const sweepOrder = items.map(({key,name,x,y})=>({
-      key,name, angle:(Math.atan2((x-50)*width,(50-y)*height)*180/Math.PI + 360)%360,
+    });
+    const sweepOrder = items.map(({key,name,state,x,y})=>({
+      key,name,state, angle:(Math.atan2((x-50)*width,(50-y)*height)*180/Math.PI + 360)%360,
     })).sort((first,second)=>first.angle-second.angle);
     const total = items.length;
     const duration = 3100;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    const counts = Object.entries(inspectionStates).map(([state,{label}])=>
-      `${items.filter(item=>item.state===state).length} 项${label}`);
-    const summary = counts.join(' · ');
-    const summaryMarkup = [imageLabel,...counts].map(label=>`<span>${label}</span>`).join(' ');
-    root.innerHTML = `<section class="member-card vehicle-inspection" aria-labelledby="inspection-title">
-      <header class="vehicle-inspection__header">
-        <h2 id="inspection-title" tabindex="-1">正在自检</h2>
-        <span class="vehicle-inspection__number" aria-hidden="true"><b>0</b><span>%</span></span>
-      </header>
-      <p class="vehicle-inspection__note" data-inspection-note>${imageLabel}</p>
-      <div class="vehicle-inspection__stage">
-        <div class="vehicle-inspection__radar" aria-hidden="true"></div>
-        <div class="vehicle-inspection__diagram" style="--vehicle-max:${Math.round(184*width/height)}px">
-          <img class="vehicle-inspection__vehicle" width="${width}" height="${height}" src="${cutout(diagramModel)}" alt="${escape(nameOf(diagramModel))} 整车">
-          ${items.map(({name,state,x,y,key})=>`<span class="vehicle-inspection__pin" data-part="${key}" data-status="${state}"
-            style="--part-x:${x}%;--part-y:${y}%" title="${name} · ${inspectionStates[state].label}" aria-hidden="true" hidden>${inspectionMark(state)}</span>`).join('')}
+    const states = Object.entries(inspectionStates);
+    const finishedSummary = states.map(([state,{label}])=>`${items.filter(item=>item.state===state).length} 项${label}`).join(' · ');
+    root.innerHTML = `<section class="vehicle-inspection" aria-labelledby="inspection-title" data-scanning="true">
+      <div class="vehicle-inspection__hero">
+        <header class="vehicle-inspection__header">
+          <div>
+            <p class="vehicle-inspection__model">${escape(diagramModel)} <span>演示自检</span></p>
+            <h2 id="inspection-title" tabindex="-1">正在自检</h2>
+          </div>
+          <span class="vehicle-inspection__number" aria-hidden="true"><b>0</b><span>%</span></span>
+        </header>
+        <div class="vehicle-inspection__stage">
+          <div class="vehicle-inspection__radar" aria-hidden="true"></div>
+          <div class="vehicle-inspection__diagram" style="--vehicle-max:${Math.round(192*width/height)}px">
+            <img class="vehicle-inspection__vehicle" width="${width}" height="${height}" src="${cutout(diagramModel)}" alt="${escape(nameOf(diagramModel))} 整车">
+            ${items.map(({name,state,x,y,key})=>`<span class="vehicle-inspection__pin" data-part="${key}" data-status="${state}"
+              style="--part-x:${x}%;--part-y:${y}%" title="${name} · ${inspectionStates[state].label}" aria-hidden="true" hidden>${inspectionMark(state)}</span>`).join('')}
+          </div>
+        </div>
+        <div class="vehicle-inspection__progress">
+          <p class="vehicle-inspection__note" data-inspection-note>正在扫描整车</p>
+          <div class="vehicle-inspection__track" role="progressbar" aria-label="车辆自检进度" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="0"><span></span></div>
         </div>
       </div>
-      <div class="vehicle-inspection__track" role="progressbar" aria-label="车辆自检进度" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="0"><span></span></div>
-      <div class="vehicle-inspection__items" role="group" aria-label="检测项目">
-        ${items.map(part=>inspectionPartRow(part,icon)).join('')}
+      <div class="vehicle-inspection__totals" role="group" aria-label="结果概览">
+        ${states.map(([state,{label}])=>{
+          const canInspect = state !== 'normal' && items.some(item=>item.state === state);
+          const content = `<span class="vehicle-inspection__total-label">${inspectionMark(state)}${label}</span>
+            <b data-inspection-count="${state}">0</b>${canInspect ? icon('next','vehicle-inspection__jump') : ''}`;
+          const attrs = `class="vehicle-inspection__total" data-status="${state}"`;
+          return canInspect ? `<button ${attrs} type="button" aria-label="查看${label}项目" disabled>${content}</button>`
+            : `<div ${attrs}>${content}</div>`;
+        }).join('')}
       </div>
-    </section>
-    <div class="vehicle-inspection__actions" hidden>
-      ${vehicleLink('#service/repair','登记车辆问题',true)}
-      <button class="action vehicle-action" type="button">重新检测</button>
-    </div>
-    <p class="vehicle-inspection__announcement" role="status"></p>`;
+      <section class="vehicle-inspection__results">
+        <h3>检测项目</h3>
+        <div class="vehicle-inspection__items" role="group" aria-label="检测项目">
+          ${[true,false].map(core=>`<div class="vehicle-inspection__list" data-core="${core}">
+            ${items.filter(part=>Boolean(part.readings)===core).map(part=>inspectionPartRow(part,icon)).join('')}
+          </div>`).join('')}
+        </div>
+      </section>
+      <div class="vehicle-inspection__actions" hidden>
+        ${vehicleLink('#service/repair','登记车辆问题',true)}
+        <button class="action vehicle-action" type="button">重新检测</button>
+      </div>
+      <p class="vehicle-inspection__announcement" role="status"></p>
+    </section>`;
     const title = root.querySelector('#inspection-title');
     const note = root.querySelector('[data-inspection-note]');
     const percentage = root.querySelector('.vehicle-inspection__number b');
@@ -492,21 +519,45 @@
     const inspection = root.querySelector('.vehicle-inspection');
     const track = root.querySelector('.vehicle-inspection__track');
     const pins = new Map([...diagram.querySelectorAll('[data-part]')].map(pin=>[pin.dataset.part,pin]));
-    const rows = new Map([...root.querySelector('.vehicle-inspection__items').children].map(row=>[row.dataset.part,row]));
+    const rows = new Map([...root.querySelectorAll('.vehicle-inspection__items [data-part]')].map(row=>[row.dataset.part,row]));
+    const counts = new Map([...root.querySelectorAll('[data-inspection-count]')].map(count=>[count.dataset.inspectionCount,count]));
+    const jumps = [...root.querySelectorAll('button.vehicle-inspection__total')];
     const actions = root.querySelector('.vehicle-inspection__actions');
     const announcement = root.querySelector('[role=status]');
+
+    for (const row of rows.values()) {
+      row.querySelector('summary')?.addEventListener('click',event=>{
+        if (row.dataset.status === 'pending') event.preventDefault();
+      });
+    }
+
+    for (const jump of jumps) {
+      jump.onclick = () => {
+        const row = rows.get(items.find(item=>item.state === jump.dataset.status).key);
+        const item = row.querySelector('.vehicle-inspection__item');
+        if (row.matches('details')) row.open = true;
+        item.focus({preventScroll:true});
+        item.scrollIntoView({block:'nearest',behavior:reduced.matches ? 'instant' : 'smooth'});
+      };
+    }
 
     function start() {
       if (!root.isConnected) return;
       title.textContent = '正在自检';
-      note.textContent = imageLabel + ' · 正在扫描整车';
+      note.textContent = '正在扫描整车';
       announcement.textContent = '';
       actions.hidden = true;
       inspection.dataset.scanning = String(!reduced.matches);
       track.setAttribute('aria-valuenow','0');
       track.setAttribute('aria-valuetext',`0 / ${total} 项`);
-      rows.forEach(row=>{ row.hidden = true; row.removeAttribute('open'); });
+      rows.forEach(row=>{
+        row.dataset.status = 'pending';
+        row.removeAttribute('open');
+        row.querySelector('summary')?.setAttribute('aria-disabled','true');
+      });
       pins.forEach(pin=>{ pin.hidden = true; });
+      counts.forEach(count=>{ count.textContent = '0'; });
+      jumps.forEach(button=>{ button.disabled = true; });
       let completed = 0;
       const started = performance.now();
 
@@ -517,13 +568,17 @@
         const angle = progress*360;
         const previousCount = completed;
         while (completed < total && angle >= sweepOrder[completed].angle) {
-          const { key } = sweepOrder[completed];
-          rows.get(key).hidden = false;
+          const { key, state } = sweepOrder[completed];
+          const row = rows.get(key);
+          const count = counts.get(state);
+          count.textContent = String(Number(count.textContent)+1);
+          row.dataset.status = state;
+          row.querySelector('summary')?.removeAttribute('aria-disabled');
           pins.get(key).hidden = false;
           completed++;
         }
         if (completed !== previousCount) {
-          note.textContent = completed < total ? imageLabel + ' · 扫描' + sweepOrder[completed].name : imageLabel;
+          note.textContent = `${completed} / ${total} 项 · ${completed < total ? '正在扫描' + sweepOrder[completed].name : '扫描结束'}`;
           track.setAttribute('aria-valuenow',String(completed));
           track.setAttribute('aria-valuetext',`${completed} / ${total} 项`);
         }
@@ -536,9 +591,10 @@
           return;
         }
         title.textContent = '自检已完成';
-        note.innerHTML = summaryMarkup;
-        announcement.textContent = '自检已完成。' + summary;
+        note.textContent = `已检测 ${total} 项`;
+        announcement.textContent = '自检已完成。' + finishedSummary;
         inspection.dataset.scanning = 'false';
+        jumps.forEach(button=>{ button.disabled = false; });
         actions.hidden = false;
       }
 
@@ -548,6 +604,7 @@
     actions.querySelector('button').onclick = () => {
       start();
       title.focus({preventScroll:true});
+      title.scrollIntoView({block:'nearest',behavior:reduced.matches ? 'instant' : 'smooth'});
     };
     diagram.querySelector('img').decode().then(start,start);
   }
