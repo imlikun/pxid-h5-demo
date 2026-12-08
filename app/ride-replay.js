@@ -108,12 +108,6 @@
         <div><dt>平均速度</dt><dd>${ride.average.toFixed(1)} <small>km/h</small></dd></div>
         <div><dt>行程耗电</dt><dd>${ride.wh} <small>Wh</small></dd></div>
       </dl>
-      <nav class="ride-detail-sections" aria-label="骑行详情目录">
-        <button type="button" data-ride-jump="map">路线</button>
-        <button type="button" data-ride-jump="splits">分段</button>
-        <button type="button" data-ride-jump="speed">图表</button>
-        <button type="button" data-ride-jump="energy">用电</button>
-      </nav>
     </section>
     <div class="ride-report">
       <pxid-ride-achievements data-ride-id="${ride.id}"></pxid-ride-achievements>
@@ -252,13 +246,6 @@
     }
 
     toggle.addEventListener('click', () => playing ? pause() : play(), { signal });
-    const sections = {map:'.ride-map-hero',splits:'[aria-labelledby="ride-splits-title"]',speed:'[data-ride-metric="speed"]',energy:'[data-ride-metric="energy"]'};
-    for (const button of root.querySelectorAll('[data-ride-jump]')) {
-      button.addEventListener('click',()=>{
-        const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
-        root.querySelector(sections[button.dataset.rideJump]).scrollIntoView({block:'start',behavior});
-      },{signal});
-    }
     const unbindShare = window.PXIDRideShare.mount(root,ride,report,pause);
     for (const {input} of charts) {
       input.addEventListener('input', () => {

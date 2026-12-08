@@ -223,18 +223,6 @@ pxid-ride-replay :is(button,input):focus-visible { outline: 2px solid var(--ride
 .ride-replay__metrics > div + div { padding-inline-start: 10px; border-inline-start: 1px solid var(--pxid-color-line); }
 .ride-replay__metrics dd { margin: 0; font-size: var(--pxid-font-size-section); font-weight: var(--pxid-font-weight-semibold); line-height: 1.1; white-space: nowrap; }
 .ride-replay__metrics small { color: var(--pxid-color-action); font-size: 11px; font-weight: var(--pxid-font-weight-medium); }
-.ride-detail-sections { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 5px; margin-top: 15px; }
-.ride-detail-sections button {
-  min-height: 40px;
-  border: 0;
-  border-radius: var(--pxid-radius-control);
-  background: var(--pxid-color-panel);
-  color: var(--pxid-color-ink);
-  font-size: var(--pxid-font-size-meta);
-  cursor: pointer;
-}
-.ride-detail-sections button:active { background: var(--pxid-color-field); }
-.ride-report__card, .ride-map-hero { scroll-margin-block-start: max(10px,var(--page-top-inset,0px)); }
 
 .ride-report {
   display: grid;
