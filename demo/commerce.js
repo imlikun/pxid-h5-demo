@@ -92,6 +92,10 @@
       await ensureSession();
       return (await request('member')).member;
     },
+    async checkins() {
+      await ensureSession();
+      return (await request('member/checkins')).checkins;
+    },
     async submit(kind, fields, key = checkoutKey()) {
       await ensureSession();
       return request('member', { ...fields, kind, key });

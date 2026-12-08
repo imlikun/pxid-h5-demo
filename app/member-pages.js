@@ -54,10 +54,10 @@
     root.innerHTML = `<p class="member-state" role="status">${message}</p>`;
   }
 
-  async function loadMember(root, onLoad) {
+  async function loadMember(root, onLoad, read = api.read) {
     showState(root, '正在读取记录…');
     try {
-      const data = await api.read();
+      const data = await read();
       if (root.isConnected) onLoad(data);
     } catch {
       if (!root.isConnected) return;
@@ -66,7 +66,7 @@
       retry.type = 'button';
       retry.className = 'action';
       retry.textContent = '重试';
-      retry.onclick = () => loadMember(root, onLoad);
+      retry.onclick = () => loadMember(root, onLoad, read);
       root.append(retry);
     }
   }
@@ -655,11 +655,140 @@
     });
   }
 
+  function shiftMonth(month, step) {
+    const [year, number] = month.split('-').map(Number);
+    return new Date(Date.UTC(year,number - 1 + step,1)).toISOString().slice(0,7);
+  }
+
+  function checkinCalendarRows(month, {today,days,welcomeGift}) {
+    const [year, number] = month.split('-').map(Number);
+    const leading = (new Date(Date.UTC(year,number - 1,1)).getUTCDay() + 6) % 7;
+    const length = new Date(Date.UTC(year,number,0)).getUTCDate();
+    const signed = new Set(days);
+    const cells = Array.from({length:Math.ceil((leading + length) / 7) * 7}, (_, index)=>{
+      const day = index - leading + 1;
+      if (day < 1 || day > length) return '<td></td>';
+      const date = month + '-' + String(day).padStart(2,'0');
+      const state = signed.has(date) ? 'signed' : date === welcomeGift.makeupDay ? 'makeup' : date > today ? 'future' : '';
+      const label = {signed:'已签到',makeup:'可补签',future:'未到'}[state] || '未签到';
+      return `<td><time class="checkin-calendar__day" datetime="${date}" data-checkin-state="${state}"
+        aria-label="${number}月${day}日，${label}"${date === today ? ' aria-current="date"' : ''}>${day}</time></td>`;
+    });
+    const rows = [];
+    for (let index = 0; index < cells.length; index += 7) rows.push('<tr>' + cells.slice(index,index + 7).join('') + '</tr>');
+    return rows.join('');
+  }
+
+  function mountCheckins(root, checkins, icon) {
+    let data = checkins;
+    let month = data.today.slice(0,7);
+    let saving = false;
+    root.classList.add('checkin-page');
+    root.innerHTML = `
+      <section class="member-card points-summary">
+        <div><h2>当前积分</h2><strong data-checkin-points></strong><p>每日签到得 1 积分</p></div>
+        <button type="button" class="action" data-daily-checkin>今日签到</button>
+        <p class="member-state" data-checkin-status role="status"></p>
+      </section>
+      <section class="member-card checkin-calendar" aria-labelledby="checkin-calendar-title">
+        <header class="checkin-calendar__header"><h2 id="checkin-calendar-title">签到日历</h2><span data-checkin-count></span></header>
+        <div class="checkin-calendar__navigation">
+          <button type="button" data-checkin-month-prev aria-label="上个月">${icon('back')}</button>
+          <strong id="checkin-calendar-month" aria-live="polite"></strong>
+          <button type="button" data-checkin-month-next aria-label="下个月">${icon('next')}</button>
+        </div>
+        <table class="checkin-calendar__table" aria-labelledby="checkin-calendar-month">
+          <thead><tr>${[...'一二三四五六日'].map(day=>`<th scope="col" aria-label="星期${day}">${day}</th>`).join('')}</tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="checkin-calendar__legend">
+          <span><i data-checkin-state="signed" aria-hidden="true"></i>已签到</span>
+          <span><i class="checkin-calendar__today" aria-hidden="true"></i>今天</span>
+          <span data-checkin-makeup-key><i data-checkin-state="makeup" aria-hidden="true"></i>可补签</span>
+        </div>
+      </section>
+      <section class="member-card checkin-cards">
+        <h2>补签卡 <span data-checkin-cards></span></h2>
+        <p data-checkin-rule></p>
+        <button type="button" class="action" data-makeup-checkin>补签昨天</button>
+        <p class="member-state" data-checkin-status role="status"></p>
+      </section>`;
+    const daily = root.querySelector('[data-daily-checkin]');
+    const makeup = root.querySelector('[data-makeup-checkin]');
+    const previous = root.querySelector('[data-checkin-month-prev]');
+    const next = root.querySelector('[data-checkin-month-next]');
+    const monthLabel = root.querySelector('#checkin-calendar-month');
+
+    function renderCalendar() {
+      const current = data.today.slice(0,7);
+      const lastMonth = shiftMonth(current,-1);
+      const firstRecorded = data.days[0]?.slice(0,7) || current;
+      const [year, number] = month.split('-').map(Number);
+      monthLabel.textContent = `${year} 年 ${number} 月`;
+      root.querySelector('[data-checkin-count]').textContent = '已签 ' + data.days.filter(day=>day.startsWith(month)).length + ' 天';
+      root.querySelector('.checkin-calendar tbody').innerHTML = checkinCalendarRows(month,data);
+      root.querySelector('[data-checkin-makeup-key]').hidden = !data.welcomeGift.makeupDay?.startsWith(month);
+      previous.disabled = month <= lastMonth && month <= firstRecorded;
+      next.disabled = month >= current;
+    }
+
+    function renderActions() {
+      const checkedIn = data.days.includes(data.today);
+      const gift = data.welcomeGift;
+      root.querySelector('[data-checkin-points]').textContent = String(data.points);
+      daily.textContent = checkedIn ? '今日已签到' : '今日签到';
+      daily.disabled = saving || checkedIn;
+      root.querySelector('[data-checkin-cards]').textContent = gift.cards + ' 张';
+      root.querySelector('[data-checkin-rule]').textContent = gift.claimed
+        ? '每张可补签昨天一次，获得 1 积分。'
+        : '首次绑车可领 2 张补签卡，补签仅限昨天。';
+      makeup.hidden = !gift.cards;
+      makeup.disabled = saving || !gift.makeupDay;
+      makeup.textContent = gift.makeupDay ? '补签昨天' : '昨天已签到';
+    }
+
+    async function submit(kind, status) {
+      if (saving) return;
+      const isMakeup = kind === 'make-up';
+      const day = isMakeup ? data.welcomeGift.makeupDay : data.today;
+      saving = true;
+      renderActions();
+      status.textContent = isMakeup ? '正在补签…' : '正在签到…';
+      try {
+        const result = await api.submit(kind,isMakeup ? {day} : {});
+        if (!root.isConnected) return;
+        data = result.checkins;
+        month = (isMakeup ? day : result.record.day).slice(0,7);
+        renderCalendar();
+        status.textContent = isMakeup ? '昨天补签成功' : '签到成功';
+      } catch (error) {
+        if (!root.isConnected) return;
+        status.textContent = error.name === 'AbortError' ? '请求超时，请重试' : error.message;
+        const latest = await api.checkins().catch(()=>null);
+        if (latest && root.isConnected) {
+          data = latest;
+          renderCalendar();
+        }
+      } finally {
+        saving = false;
+        if (root.isConnected) renderActions();
+      }
+    }
+
+    previous.onclick = () => { month = shiftMonth(month,-1); renderCalendar(); };
+    next.onclick = () => { month = shiftMonth(month,1); renderCalendar(); };
+    daily.onclick = () => submit('checkin',daily.nextElementSibling);
+    makeup.onclick = () => submit('make-up',makeup.nextElementSibling);
+    renderCalendar();
+    renderActions();
+  }
+
   function openPersonal(page, key, id, back, heading, icon) {
     const accountSection = key === 'account' && id === 'edit' ? 'edit' : key === 'account-security' ? 'security' : '';
     const title = key === 'messages' && id ? '消息详情' : personalTitles[key];
     const previous = key === 'messages' && id ? '#profile/messages' : back;
     const root = outer(page,title,previous,heading,'');
+    if (key === 'points') return loadMember(root,data=>mountCheckins(root,data,icon),api.checkins);
     if (key === 'about') {
       root.innerHTML = '<div class="member-card"><h2>品向智行</h2><p>先行版 · H5 体验</p></div>' +
         links([['联系与帮助','#service/help'],['意见反馈','#service/feedback']]);
@@ -676,7 +805,7 @@
         if (name) name.textContent = result.nickname;
       });
     }
-    function show(data, pointsStatus = '') {
+    function show(data) {
       if (key === 'messages') {
         const routes = { booking:'bookings',feedback:'feedback-log',repair:'work-orders',activity:'activities',vehicle:'vehicles' };
         const records = data.records.filter(record=>Object.hasOwn(routes,record.kind));
@@ -720,26 +849,6 @@
             }
           };
         }
-        return;
-      }
-      if (key === 'points') {
-        const gift = data.welcomeGift || {};
-        root.innerHTML = `<div class="member-card points-summary"><h2>积分 ${data.points}</h2><p>每日签到可得 1 积分。</p>${icon('calendar')}</div>
-          <form class="member-form" data-daily-checkin><p class="member-state" role="status"></p><button class="action action-dark"
-          type="submit" ${data.checkedIn ? 'disabled' : ''}>${data.checkedIn ? '今日已签到' : '今日签到'}</button></form>
-          ${gift.claimed ? `<section class="member-card checkin-cards">
-            <h2 tabindex="-1" data-gift-balance>补签卡 <span>${gift.cards} 张</span></h2>
-            <p>每张可补签昨天一次，获得 1 积分。</p>
-            ${gift.cards ? `<form class="member-form" data-makeup-checkin><p class="member-state" role="status"></p>
-              <button class="action" type="submit" ${gift.makeupDay ? '' : 'disabled'}>${gift.makeupDay ? '补签昨天' : '昨天已签到'}</button></form>` : ''}
-            <p class="member-state" role="status">${pointsStatus}</p>
-          </section>` : ''}`;
-        bindForm(root.querySelector('[data-daily-checkin]'),'checkin',()=>loadMember(root,show));
-        const makeup = root.querySelector('[data-makeup-checkin]');
-        if (makeup) bindForm(makeup,'make-up',result=>{
-          show({...data,welcomeGift:result.welcomeGift,points:result.points},'昨天补签成功，积分 +1');
-          root.querySelector('[data-gift-balance]').focus({preventScroll:true});
-        },()=>({day:gift.makeupDay}));
         return;
       }
       if (data.account && (key === 'account' || accountSection)) {
