@@ -1024,24 +1024,21 @@
   }
 
   function vehicleList(vehicles, icon) {
-    const { configurationOf, cutout, nameOf, photo } = window.PXIDVehicleDashboard;
-    const cards = vehicles.map(car=>{
-      const configured = configurationOf(car);
-      return `
+    const { cutout, nameOf, photo } = window.PXIDVehicleDashboard;
+    const cards = vehicles.map(car=>`
       <li><details class="vehicle-garage-item" name="garage-vehicles">
         <summary class="vehicle-garage-card">
           <span class="vehicle-garage-card__media">
             <img src="${escape(cutout(car.model) || photo(car.model))}" data-garage-fallback="${escape(photo(car.model))}"
               alt="" loading="lazy" decoding="async">
-            <small class="vehicle-garage-card__reference" data-garage-reference${configured ? '' : ' hidden'}>车型示意</small>
+            ${car.vehicleConfiguration?.customOptions?.length ? '<small class="vehicle-garage-card__reference">车型示意</small>' : ''}
           </span>
           <span class="vehicle-garage-card__name"><strong>${escape(nameOf(car.model))}</strong>
             <small class="vehicle-identity-code">车辆识别码 <b>${escape(car.vin || '待同步')}</b></small></span>
           ${icon('next','vehicle-garage-card__arrow')}
         </summary>
         <div class="vehicle-garage-details" data-garage-details></div>
-      </details></li>`;
-    }).join('');
+      </details></li>`).join('');
     return (cards ? `<ul class="vehicle-garage-list" aria-label="已绑定车辆">${cards}</ul>`
       : '<p>当前没有已绑定车辆。</p>') + action('添加车辆','./configurator/?from=garage#config-models',true);
   }
@@ -1061,12 +1058,7 @@
         if (!entry.open) return;
         entries.forEach(other=>{ if (other !== entry) other.open = false; });
         if (details.childElementCount) return;
-        vehicleUI.mountVehicleDetails(details,car.model,car,{
-          embedded:true,
-          onChange:()=>{
-            entry.querySelector('[data-garage-reference]').hidden = false;
-          },
-        });
+        vehicleUI.mountVehicleDetails(details,car.model,car,{embedded:true});
       });
     });
   }

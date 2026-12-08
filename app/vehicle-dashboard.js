@@ -48,8 +48,6 @@
   };
   const nameOf = model => models[model]?.name || (model === 'P6' ? 'Mantis P6' : model);
   const titleOf = key => Object.hasOwn(auxiliaryTitles,key) ? auxiliaryTitles[key] : '';
-  const configurationOf = car => car?.configuration?.model === car?.model && Array.isArray(car?.configuration?.lines)
-    ? car.configuration : null;
   const address = (model,car) => car ? '#profile/vehicles/' + encodeURIComponent(car.id) : '#virtual/' + model;
   const stateKey = (model,car) => 'pxid-h5-demo-control:' + (car?.id || model);
   const number = value => value.toLocaleString('zh-CN');
@@ -383,115 +381,27 @@
 
   const vehicleLink = (href,label,primary=false) => `<a class="action vehicle-action${primary ? ' action-dark' : ''}" href="${href}">${label}</a>`;
   const readings = items => `<dl class="member-record">${items.map(([name,value])=>`<div><dt>${escape(name)}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>`;
-  const configurationDate = new Intl.DateTimeFormat('zh-CN',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Shanghai'});
   const specificationNames = new Map([
     ['标准电池','电池容量'],['电池规格','电池容量'],['电池容量参考','电池容量'],['电池','电池形式'],
     ['轮径','车轮尺寸'],['宽胎规格','车轮尺寸'],['轮胎规格','车轮尺寸'],['轮圈尺寸','车轮尺寸'],['轮毂尺寸','车轮尺寸'],
     ['标准电机','电机功率'],['电机','电机功率'],
   ]);
-  const specificationName = label => specificationNames.get(label) ?? label;
-
-  function vehicleSpecifications(model,configuration) {
+  function vehicleSpecifications(model,installedSpecs=[]) {
     const specs = new Map([['电池容量',null],['车轮尺寸',null],['电机功率',null]]);
     const reference = model === 'G1' ? [] : models[model]?.specs ?? [];
-    for (const [label,value] of [...reference,...(vehicleSpecs[model] ?? [])]) {
-      const name = specificationName(label);
+    for (const [label,value] of [...reference,...(vehicleSpecs[model] ?? []),...installedSpecs]) {
+      const name = specificationNames.get(label) ?? label;
       specs.set(name,name === '车轮尺寸' ? value.replace('″',' 英寸') : value);
     }
-    const options = [];
-    for (const [label,value] of configuration?.lines ?? []) {
-      const name = specificationName(label);
-      if (specs.has(name)) specs.set(name,value);
-      else options.push([label,value]);
-    }
-    if (options.some(([label,value])=>label==='电池方案' && value==='容量定制') &&
-        !configuration.lines.some(([label])=>specificationName(label)==='电池容量')) {
-      specs.set('电池容量','待确认');
-    }
-    return { specs:[...specs].filter(([,value])=>value),options };
+    return [...specs].filter(([,value])=>value);
   }
 
-  function mountVehicleConfiguration(section,model,car,status,onChange,savedPlans) {
-    const configuration = configurationOf(car);
-    const {specs,options} = vehicleSpecifications(model,configuration);
-    section.innerHTML = `
-      <div class="vehicle-detail__section-head">
-        <h2 tabindex="-1">${configuration ? '定制配置' : '车辆配置'}</h2>
-        ${configuration ? '<span class="vehicle-detail__custom">已关联方案</span>' : specs.length ? '<span>车型参考规格</span>' : ''}
-      </div>
-      ${specs.length ? readings(specs) : '<p>暂无规格资料</p>'}
-      ${options.length ? `<div class="vehicle-detail__equipment"><h3>外观与配件</h3>${readings(options)}</div>` : ''}
-      ${car && Object.hasOwn(models,model) ? '<div class="vehicle-detail__configuration-picker" data-vehicle-plan-picker></div>' : ''}`;
-    const area = section.querySelector('[data-vehicle-plan-picker]');
-    if (!area) return;
-
-    function showPlans(plans) {
-      const available = plans.filter(plan=>plan.model===model && Number.isSafeInteger(plan.id) &&
-        plan.id!==configuration?.id && Array.isArray(plan.lines));
-      if (!available.length) {
-        area.hidden = true;
-        return;
-      }
-
-      const planLabel = plan => `${plan.lines[0]?.[1] || nameOf(model)} · ${configurationDate.format(plan.savedAt)}`;
-      const onlyPlan = available.length===1 ? available[0] : null;
-      area.innerHTML = `<form class="member-form" ${onlyPlan ? 'data-single-plan' : ''}>
-        ${onlyPlan ? `<div class="vehicle-detail__plan-label"><span>可关联的定制方案</span>
-          <strong>${escape(planLabel(onlyPlan))}</strong></div>` :
-          `<label class="vehicle-detail__plan-label">选择定制方案
-            <select name="configuration"><option value="" selected disabled>请选择</option>${available.map(plan=>
-              `<option value="${plan.id}">${escape(planLabel(plan))}</option>`).join('')}</select>
-          </label>`}
-        <button type="submit" class="action action-dark"${onlyPlan ? '' : ' disabled'}>${configuration ? '更换方案' : '关联到这辆车'}</button>
-        <p class="member-state" role="status"></p>
-      </form>`;
-      const form = area.querySelector('form');
-      const select = form.elements.configuration;
-      const button = form.querySelector('button');
-      const pending = form.querySelector('[role=status]');
-      if (select) select.onchange = () => { button.disabled = !select.value; };
-      form.onsubmit = async event => {
-        event.preventDefault();
-        if (button.disabled) return;
-        const configurationId = onlyPlan?.id ?? Number(select.value);
-        button.disabled = true;
-        if (select) select.disabled = true;
-        pending.textContent = '正在关联…';
-        try {
-          const result = await window.PXIDMember.submit('vehicle-configuration',{
-            vehicleId:car.id,configurationId,previousConfigurationId:configuration?.id ?? null,
-          });
-          if (!section.isConnected) return;
-          mountVehicleConfiguration(section,model,result.record,status,onChange,plans);
-          onChange?.(result.record);
-          section.querySelector('h2').focus({preventScroll:true});
-          status.textContent = '定制方案已关联到这辆车';
-        } catch (error) {
-          button.disabled = false;
-          if (select) select.disabled = false;
-          pending.textContent = error.message || '暂时无法关联，请重试';
-        }
-      };
-    }
-
-    async function loadPlans() {
-      area.innerHTML = '<p class="member-state" role="status">正在读取定制方案…</p>';
-      try {
-        const plans = await window.PXIDConfigurations.list(model);
-        if (section.isConnected) showPlans(plans);
-      } catch {
-        if (!section.isConnected) return;
-        area.innerHTML = '<button class="action" type="button">重试读取定制方案</button>';
-        area.querySelector('button').onclick = loadPlans;
-      }
-    }
-    if (savedPlans) showPlans(savedPlans);
-    else loadPlans();
-  }
-
-  function mountVehicleDetails(root,model,car,{embedded=false,onChange}={}) {
+  function mountVehicleDetails(root,model,car,{embedded=false}={}) {
     const catalogModel = models[model];
     const art = cutout(model);
+    const configuration = car?.vehicleConfiguration;
+    const specs = vehicleSpecifications(model,configuration?.specs);
+    const customOptions = configuration?.customOptions ?? [];
     root.classList.add('vehicle-detail');
     root.innerHTML = `
       ${embedded ? '' : `<section class="vehicle-detail__overview" aria-labelledby="vehicle-detail-name">
@@ -505,13 +415,18 @@
           <figcaption>车型示意</figcaption>
         </figure>
       </section>`}
-      <section class="vehicle-detail__section" data-vehicle-configuration></section>
-      <p class="vehicle-detail__notice member-state" data-vehicle-configuration-status role="status"></p>`;
+      <section class="vehicle-detail__section">
+        <div class="vehicle-detail__section-head">
+          <h2>车辆配置</h2>
+          ${customOptions.length ? '<span class="vehicle-detail__custom">定制版</span>'
+            : !configuration && specs.length ? '<span>车型参考规格</span>' : ''}
+        </div>
+        ${specs.length ? readings(specs) : '<p>暂无规格资料</p>'}
+        ${customOptions.length ? `<div class="vehicle-detail__equipment"><h3>定制内容</h3>${readings(customOptions)}</div>` : ''}
+      </section>`;
     if (art && !embedded) root.querySelector('.vehicle-detail__image img').addEventListener('error',event=>{
       event.target.src = photo(model);
     },{once:true});
-    mountVehicleConfiguration(root.querySelector('[data-vehicle-configuration]'),model,car,
-      root.querySelector('[data-vehicle-configuration-status]'),onChange);
   }
   const {basemap} = window.PXIDVehicleFence;
   const vehicleMap = icon => `<figure class="vehicle-map">
@@ -1091,7 +1006,7 @@
   }
 
   window.PXIDVehicleDashboard = {
-    mount, mountAuxiliary, mountPosition, mountVehicleDetails, photo, cutout, nameOf, titleOf, address, resetVirtual, configurationOf,
+    mount, mountAuxiliary, mountPosition, mountVehicleDetails, photo, cutout, nameOf, titleOf, address, resetVirtual,
     maintenanceReading, maintenanceNotice, noticePreferences, setNoticeMuted,
   };
 })();

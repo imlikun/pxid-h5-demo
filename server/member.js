@@ -2,7 +2,6 @@ const crypto = require('node:crypto');
 const path = require('node:path');
 const { requireVisitor } = require('./visitor-session');
 const { decodeImage } = require('./image-data');
-const { readOwnedConfiguration } = require('./configurations');
 
 const dataDirectory = process.env.PXID_H5_DATA_DIR || path.join(__dirname, '../demo');
 const { stores, models, bookingServices, feedbackCategories } = require(path.join(dataDirectory, 'member-data.js'));
@@ -14,7 +13,28 @@ const recordPrefixes = { booking:'YY', feedback:'FK', repair:'GD', activity:'HD'
 const mediaPrefix = '/demo-api/member/media/';
 const welcomeGiftCards = 2;
 const yesterday = () => shanghaiDay.format(Date.now() - 86400000);
-const isConfigurationId = id => Number.isSafeInteger(id) && id > 0;
+const demoVehicles = new Map(models.map(model => ['DEMO-PXID-' + model, { model }]));
+demoVehicles.set('DEMO-PXID-P5', {
+  model:'P5',
+  configuration:{
+    specs:[['电池容量','48 V 20 Ah'],['电机功率','750 W']],
+    customOptions:[['车身饰板颜色','自然棕'],['表面工艺','木纹'],['坐垫与握把','焦糖棕'],['轮圈表面','原厂黑']],
+  },
+});
+
+function memberRecord(id, kind, createdAt, payload) {
+  const result = { id, kind, createdAt, ...payload };
+  if (kind === 'vehicle') {
+    // Older records can contain a draft chosen by the account. The VIN registry owns the vehicle configuration.
+    delete result.configuration;
+    const vehicle = demoVehicles.get(result.vin);
+    if (vehicle) {
+      result.model = vehicle.model;
+      if (vehicle.configuration) result.vehicleConfiguration = vehicle.configuration;
+    }
+  }
+  return result;
+}
 
 function normalized(kind, body) {
   const { model, store, slot, service, category, activityId } = body;
@@ -34,8 +54,9 @@ function normalized(kind, body) {
     const event = activities.get(activityId);
     if (event && event.status !== '已结束') return { activityId, title:event.name, venue:event.venue, dates:event.dates };
   }
-  if (kind === 'vehicle' && models.includes(model) && body.vin === 'DEMO-PXID-' + model) {
-    return { model, vin:body.vin };
+  if (kind === 'vehicle') {
+    const vehicle = demoVehicles.get(body.vin);
+    if (vehicle && vehicle.model === model) return { model:vehicle.model, vin:body.vin };
   }
   if (kind === 'checkin') return { day:shanghaiDay.format(Date.now()) };
   return null;
@@ -70,13 +91,11 @@ module.exports = function mountMember(app, db) {
   const setProfile = db.prepare('INSERT INTO member_profiles VALUES (?, ?) ON CONFLICT(visitor) DO UPDATE SET nickname=excluded.nickname');
   const getRecords = db.prepare('SELECT * FROM member_records WHERE visitor=? AND kind<>\'checkin\' ORDER BY created_at DESC, id DESC');
   const find = db.prepare('SELECT * FROM member_records WHERE visitor=? AND kind=? AND record_key=?');
-  const findVehicle = db.prepare("SELECT * FROM member_records WHERE id=? AND visitor=? AND kind='vehicle'");
-  const updateVehicle = db.prepare("UPDATE member_records SET payload=? WHERE id=? AND visitor=? AND kind='vehicle'");
   const points = db.prepare("SELECT COUNT(*) AS count FROM member_records WHERE visitor=? AND kind='checkin'");
   const insert = db.prepare('INSERT INTO member_records VALUES (?, ?, ?, ?, ?, ?, ?)');
   const insertMedia = db.prepare('INSERT INTO member_media VALUES (?, ?, ?, ?)');
   const readMedia = db.prepare('SELECT m.mime, m.bytes FROM member_media m JOIN member_records r ON m.record_id=r.id WHERE m.id=? AND r.visitor=?');
-  const record = row => ({ id:row.id, kind:row.kind, createdAt:row.created_at, ...JSON.parse(row.payload) });
+  const record = row => memberRecord(row.id,row.kind,row.created_at,JSON.parse(row.payload));
   const hasVehicle = db.prepare("SELECT 1 FROM member_records WHERE visitor=? AND kind='vehicle' LIMIT 1");
   const getGift = db.prepare('SELECT cards FROM member_welcome_gifts WHERE visitor=?');
   const addGift = db.prepare(`INSERT INTO member_welcome_gifts (visitor, claimed_at, cards, gender, birth_year)
@@ -105,23 +124,7 @@ module.exports = function mountMember(app, db) {
     const stored = { ...payload, images:images.map((_, index) => mediaPrefix + id + '-' + index) };
     insert.run(id, visitor, kind, key, JSON.stringify(stored), fingerprint, createdAt);
     images.forEach((image, index) => insertMedia.run(id + '-' + index, id, image.mime, image.bytes));
-    return { id, kind, createdAt, ...stored };
-  });
-
-  const attachConfiguration = db.transaction((req, visitor, {vehicleId, configurationId, previousConfigurationId}) => {
-    const row = findVehicle.get(vehicleId,visitor);
-    if (!row) return {status:404,error:'找不到这辆车'};
-    const payload = JSON.parse(row.payload);
-    const currentId = payload.configuration?.id ?? null;
-    if (currentId === configurationId) return {record:record(row)};
-    if (currentId !== previousConfigurationId) return {status:409,error:'这辆车的配置已更新，请重新打开详情'};
-    const plan = readOwnedConfiguration(db,req,visitor,configurationId);
-    if (!plan) return {status:404,error:'找不到这份定制方案'};
-    if (plan.model !== payload.model) return {status:400,error:'定制方案与车辆型号不匹配'};
-    const configuration = {id:plan.id,model:plan.model,savedAt:plan.savedAt,lines:plan.lines};
-    const updated = JSON.stringify({...payload,configuration});
-    updateVehicle.run(updated,vehicleId,visitor);
-    return {record:record({...row,payload:updated})};
+    return memberRecord(id,kind,createdAt,stored);
   });
 
   const makeUpCheckin = db.transaction((visitor, day) => {
@@ -189,15 +192,7 @@ module.exports = function mountMember(app, db) {
       return res.json({ ok:true, nickname });
     }
     if (kind === 'vehicle-configuration') {
-      if (!res.locals.h5Account) return res.status(401).json({ ok:false, error:'登录后才能关联定制方案' });
-      const { vehicleId, configurationId, previousConfigurationId } = body;
-      if (typeof vehicleId !== 'string' || !/^CL-[A-F\d]{14}$/.test(vehicleId) ||
-          !isConfigurationId(configurationId) || (previousConfigurationId !== null && !isConfigurationId(previousConfigurationId))) {
-        return res.status(400).json({ ok:false, error:'请重新选择车辆和定制方案' });
-      }
-      const result = attachConfiguration.immediate(req,visitor,{vehicleId,configurationId,previousConfigurationId});
-      if (result.status) return res.status(result.status).json({ ok:false, error:result.error });
-      return res.json({ ok:true, record:result.record });
+      return res.status(410).json({ ok:false, error:'车辆配置由车辆识别码确定' });
     }
     if (kind === 'welcome-gift' || kind === 'make-up') {
       const account = res.locals.h5Account;
