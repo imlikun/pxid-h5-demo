@@ -384,11 +384,14 @@ pxid-ride-achievements[data-ride-id] .ride-achievements__label span { font-size:
   --medal-ink: var(--pxid-color-action);
 }
 
-.ride-page-heading > .page-back { inset-inline-start: max(0px, calc(var(--pxid-space-page) - 18px)); }
-.ride-share-trigger {
-  position: absolute;
-  inset-block-end: 0;
-  inset-inline-end: calc(var(--pxid-space-page) - 15px);
+.page-heading.ride-page-heading {
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  padding: var(--page-top-inset) 0 0;
+}
+.ride-page-heading > :is(.page-back, .ride-share-trigger) {
+  --pxid-hover-feedback: none;
+  --pxid-press-feedback: none;
+  position: static;
   display: grid;
   width: 44px;
   height: 49px;
@@ -400,7 +403,11 @@ pxid-ride-achievements[data-ride-id] .ride-achievements__label span { font-size:
   color: var(--pxid-color-ink);
   cursor: pointer;
 }
-.ride-share-trigger:active { color: var(--pxid-color-brand-ink); background-image: var(--pxid-press-feedback); }
+.ride-page-heading > :is(.page-back, .ride-share-trigger):focus-visible { outline-offset: -2px; }
+.ride-page-heading > :is(.page-back, .ride-share-trigger):active { color: var(--pxid-color-brand-ink); }
+@media (hover: hover) and (pointer: fine) {
+  .ride-page-heading > :is(.page-back, .ride-share-trigger):hover { color: var(--pxid-color-brand-ink); }
+}
 html:has(.ride-share[open]) { overflow: hidden; }
 .ride-share[open] {
   position: fixed;
