@@ -48,6 +48,8 @@
   };
   const nameOf = model => models[model]?.name || (model === 'P6' ? 'Mantis P6' : model);
   const titleOf = key => Object.hasOwn(auxiliaryTitles,key) ? auxiliaryTitles[key] : '';
+  const configurationOf = car => car?.configuration?.model === car?.model && Array.isArray(car?.configuration?.lines)
+    ? car.configuration : null;
   const address = (model,car) => car ? '#profile/vehicles/' + encodeURIComponent(car.id) : '#virtual/' + model;
   const stateKey = (model,car) => 'pxid-h5-demo-control:' + (car?.id || model);
   const number = value => value.toLocaleString('zh-CN');
@@ -380,7 +382,130 @@
   }
 
   const vehicleLink = (href,label,primary=false) => `<a class="action vehicle-action${primary ? ' action-dark' : ''}" href="${href}">${label}</a>`;
-  const readings = items => `<dl class="member-record">${items.map(([name,value])=>`<div><dt>${name}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>`;
+  const readings = items => `<dl class="member-record">${items.map(([name,value])=>`<div><dt>${escape(name)}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>`;
+  const configurationDate = new Intl.DateTimeFormat('zh-CN',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Shanghai'});
+
+  function mountVehicleConfiguration(section,model,car,status,onChange) {
+    const configuration = configurationOf(car);
+    const specs = models[model]?.specs ?? [];
+    section.innerHTML = `
+      <div class="vehicle-detail__section-head">
+        <h2 tabindex="-1">${configuration ? '定制配置' : '车辆配置'}</h2>
+        ${configuration ? '<span class="vehicle-detail__custom">已关联方案</span>' : specs.length ? '<span>车型参考规格</span>' : ''}
+      </div>
+      ${configuration ? readings(configuration.lines) : specs.length ? readings(specs) : '<p>暂无配置资料</p>'}
+      ${car && Object.hasOwn(models,model) ? `<details class="vehicle-detail__configuration-picker">
+        <summary>${configuration ? '更换定制方案' : '关联定制方案'}<span aria-hidden="true">⌄</span></summary>
+        <div data-vehicle-plan-picker></div>
+      </details>` : ''}`;
+    const picker = section.querySelector('details');
+    if (!picker) return;
+    const area = picker.querySelector('[data-vehicle-plan-picker]');
+    async function loadPlans() {
+      area.innerHTML = '<p class="member-state" role="status">正在读取定制方案…</p>';
+      try {
+        const plans = (await window.PXIDConfigurations.list(model))
+          .filter(plan=>plan.model===model && Number.isSafeInteger(plan.id) && plan.id!==configuration?.id && Array.isArray(plan.lines));
+        if (!section.isConnected) return;
+        if (!plans.length) {
+          area.innerHTML = '<p>暂无可关联的同车型方案。</p>';
+          return;
+        }
+        area.innerHTML = `<form class="member-form">
+          <label>选择已保存的方案<select name="configuration">${plans.map(plan=>
+            `<option value="${plan.id}">${escape(configurationDate.format(plan.savedAt))} · ${escape(plan.lines[0]?.[1] || nameOf(model))}</option>`).join('')}</select></label>
+          <div data-vehicle-plan-preview></div>
+          <p class="member-state" role="status"></p>
+          <button type="submit" class="action action-dark">关联到这辆车</button>
+        </form>`;
+        const form = area.querySelector('form');
+        const select = form.elements.configuration;
+        const button = form.querySelector('button');
+        const pending = form.querySelector('[role=status]');
+        const selected = () => plans.find(plan=>plan.id===Number(select.value));
+        const preview = () => { form.querySelector('[data-vehicle-plan-preview]').innerHTML = readings(selected().lines); };
+        select.onchange = preview;
+        preview();
+        form.onsubmit = async event => {
+          event.preventDefault();
+          if (button.disabled) return;
+          button.disabled = select.disabled = true;
+          pending.textContent = '正在关联…';
+          try {
+            const result = await window.PXIDMember.submit('vehicle-configuration',{
+              vehicleId:car.id,configurationId:selected().id,previousConfigurationId:configuration?.id ?? null,
+            });
+            if (!section.isConnected) return;
+            mountVehicleConfiguration(section,model,result.record,status,onChange);
+            onChange?.(result.record);
+            section.querySelector('h2').focus({preventScroll:true});
+            status.textContent = '定制方案已关联到这辆车';
+          } catch (error) {
+            button.disabled = select.disabled = false;
+            pending.textContent = error.message || '暂时无法关联，请重试';
+          }
+        };
+      } catch {
+        if (!section.isConnected) return;
+        area.innerHTML = '<p class="member-state" role="status">暂时无法读取定制方案</p><button class="action" type="button">重试</button>';
+        area.querySelector('button').onclick = loadPlans;
+      }
+    }
+    picker.addEventListener('toggle',function openPicker() {
+      if (!picker.open) return;
+      picker.removeEventListener('toggle',openPicker);
+      loadPlans();
+    });
+  }
+
+  function mountVehicleDetails(root,model,car,icon,{embedded=false,onChange}={}) {
+    const base = address(model,car);
+    const active = stateFor(model,car);
+    const catalogModel = models[model];
+    const art = cutout(model);
+    const links = [
+      ['diagnostics','车辆检测',base+'/inspect/result'],
+      ['pin','车辆位置',base+'/position'],
+      ['book','车辆说明书','#service/manual/'+encodeURIComponent(model)],
+    ];
+    if (catalogModel) links.push(['info','车型介绍','#model/'+encodeURIComponent(model)]);
+    root.classList.add('vehicle-detail');
+    root.innerHTML = `
+      <section class="vehicle-detail__overview" aria-label="车辆详情">
+        ${embedded ? '<h2>车辆详情</h2>' : `<div class="vehicle-detail__intro">
+          <div><h2 id="vehicle-detail-name">${escape(nameOf(model))}</h2>
+            <p>${[catalogModel?.category, car ? '已绑定演示车辆' : '虚拟车辆'].filter(Boolean).map(escape).join(' · ')}</p></div>
+          ${car ? `<a href="${base}" class="action vehicle-detail__open">进入爱车${icon('next')}</a>` : ''}
+        </div>
+        <figure class="vehicle-detail__image">
+          <img src="${escape(art || photo(model))}" alt="${escape(nameOf(model))}" decoding="async">
+          <figcaption>车型示意</figcaption>
+        </figure>`}
+        <dl class="vehicle-detail__stats" aria-label="演示用车数据">
+          <div><dt>预计续航</dt><dd>${demo.range}<small>km</small></dd></div>
+          <div><dt>剩余电量</dt><dd>${demo.charge}<small>%</small></dd></div>
+          <div><dt>总里程</dt><dd>${car ? number(demo.odometer)+'<small>km</small>' : '待同步'}</dd></div>
+          <div><dt>车锁状态</dt><dd>${active.locked ? '已锁车' : '已解锁'}</dd></div>
+        </dl>
+      </section>
+      <section class="vehicle-detail__section" data-vehicle-configuration></section>
+      <p class="vehicle-detail__notice member-state" data-vehicle-configuration-status role="status"></p>
+      ${car ? `<section class="vehicle-detail__section"><h2>车辆资料</h2>
+        ${readings([['车辆识别码',car.vin || '待同步']])}</section>` : ''}
+      ${embedded ? `<section class="vehicle-detail__section" data-due="${isDue}">
+        <div class="vehicle-detail__section-head"><h2>保养周期</h2>${maintenanceReading.status}</div>
+        ${maintenanceReading.timing}</section>` : `<section class="vehicle-detail__section"><h2>用车与服务</h2>
+        <ul class="vehicle-detail__links">${links.map(([glyph,title,href])=>`<li><a href="${href}">
+          ${icon(glyph)}<span>${title}</span>${icon('next')}</a></li>`).join('')}</ul>
+      </section>
+      ${car ? maintenanceCycle(model,car,icon) : `<section class="vehicle-detail__section"><h2>保养周期</h2>
+        <p>绑定车辆资料后可查看里程与时间提醒。</p>${vehicleLink('#service/booking','预约保养',true)}</section>`}`}`;
+    if (art && !embedded) root.querySelector('.vehicle-detail__image img').addEventListener('error',event=>{
+      event.target.src = photo(model);
+    },{once:true});
+    mountVehicleConfiguration(root.querySelector('[data-vehicle-configuration]'),model,car,
+      root.querySelector('[data-vehicle-configuration-status]'),onChange);
+  }
   const {basemap} = window.PXIDVehicleFence;
   const vehicleMap = icon => `<figure class="vehicle-map">
     <img src="${basemap.src}" width="${basemap.width}" height="${basemap.height}" alt="${basemap.location}的真实路网">
@@ -934,24 +1059,15 @@
 
   function mountAuxiliary(root, key, model, car, icon) {
     const base = address(model,car);
-    const active = stateFor(model,car);
-    const name = nameOf(model);
     root.classList.add('vehicle-auxiliary');
     if (key === 'details') {
-      root.innerHTML = `<section class="member-card"><h2>${escape(name)}</h2><p>${car ? '已绑定演示车辆' : '虚拟车辆 · 演示数据'}</p>${readings([
-        ...(car ? [['车辆识别码',car.vin]] : []), ['总里程',car ? number(demo.odometer) + ' km' : '待同步'], ['锁车状态',active.locked ? '已锁车' : '已解锁'],
-        ['预计续航',demo.range + ' km'], ['剩余电量',demo.charge + '%'],
-      ])}</section>
-      ${car ? maintenanceCycle(model,car,icon) : `<section class="member-card"><h2>保养周期</h2><p>绑定车辆资料同步后可查看里程与时间提醒。</p>${vehicleLink('#service/booking','预约保养',true)}</section>`}
-      ${vehicleLink(base+'/inspect/result','车辆检测')}${vehicleLink(base+'/position','车辆位置')}
-      ${Object.hasOwn(models,model) ? vehicleLink('#model/'+model,'查看车型介绍') : ''}${vehicleLink('#service/manual/'+encodeURIComponent(model),'车辆说明书')}`;
-      return;
+      return mountVehicleDetails(root,model,car,icon);
     }
     if (key === 'position') {
       return mountPosition(root,icon,base+'/fence');
     }
     if (key === 'fence') {
-      return window.PXIDVehicleFence.mount(root,model,car,icon,active.fence);
+      return window.PXIDVehicleFence.mount(root,model,car,icon,stateFor(model,car).fence);
     }
     if (key === 'inspect/result') {
       return mountInspection(root,model,icon);
@@ -968,7 +1084,7 @@
   }
 
   window.PXIDVehicleDashboard = {
-    mount, mountAuxiliary, mountPosition, photo, cutout, nameOf, titleOf, address, resetVirtual,
+    mount, mountAuxiliary, mountPosition, mountVehicleDetails, photo, cutout, nameOf, titleOf, address, resetVirtual, configurationOf,
     maintenanceReading, maintenanceNotice, noticePreferences, setNoticeMuted,
   };
 })();

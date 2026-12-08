@@ -671,7 +671,7 @@
               <summary><span>${label}</span>${icon('down')}</summary>
               <div class="settings-panel">${content}</div>
             </details>`).join('')}</div>` + logoutForm();
-        bindGarageImages(root);
+        bindGarage(root,data.records.filter(record=>record.kind === 'vehicle'),icon);
         bindNickname();
         bindLogout(root);
         return;
@@ -1024,26 +1024,45 @@
   }
 
   function vehicleList(vehicles, icon) {
-    const { cutout, nameOf, photo } = window.PXIDVehicleDashboard;
+    const { configurationOf, cutout, nameOf, photo } = window.PXIDVehicleDashboard;
     const cards = vehicles.map(car=>`
-      <li><a class="vehicle-garage-card" href="#profile/vehicles/${encodeURIComponent(car.id)}">
-        <span class="vehicle-garage-card__media">
-          <img src="${escape(cutout(car.model) || photo(car.model))}" data-garage-fallback="${escape(photo(car.model))}"
-            alt="" loading="lazy" decoding="async">
-        </span>
-        <span class="vehicle-garage-card__name"><strong>${escape(nameOf(car.model))}</strong><small>演示车辆</small></span>
-        ${icon('next','vehicle-garage-card__arrow')}
-      </a></li>`).join('');
+      <li><details class="vehicle-garage-item" name="garage-vehicles">
+        <summary class="vehicle-garage-card">
+          <span class="vehicle-garage-card__media">
+            <img src="${escape(cutout(car.model) || photo(car.model))}" data-garage-fallback="${escape(photo(car.model))}"
+              alt="" loading="lazy" decoding="async">
+          </span>
+          <span class="vehicle-garage-card__name"><strong>${escape(nameOf(car.model))}</strong>
+            <small data-garage-configuration>${configurationOf(car) ? '已关联定制方案' : '演示车辆'}</small></span>
+          ${icon('next','vehicle-garage-card__arrow')}
+        </summary>
+        <div class="vehicle-garage-details" data-garage-details></div>
+      </details></li>`).join('');
     return (cards ? `<ul class="vehicle-garage-list" aria-label="已绑定车辆">${cards}</ul>`
       : '<p>当前没有已绑定车辆。</p>') + action('添加车辆','./configurator/?from=garage#config-models',true);
   }
 
-  function bindGarageImages(root) {
+  function bindGarage(root,vehicles,icon) {
     for (const image of root.querySelectorAll('[data-garage-fallback]')) {
       image.addEventListener('error',()=>{
         if (image.getAttribute('src') !== image.dataset.garageFallback) image.src = image.dataset.garageFallback;
       },{once:true});
     }
+    const entries = root.querySelectorAll('.vehicle-garage-item');
+    const vehicleUI = window.PXIDVehicleDashboard;
+    entries.forEach((entry,index)=>{
+      const car = vehicles[index];
+      const details = entry.querySelector('[data-garage-details]');
+      entry.addEventListener('toggle',()=>{
+        if (!entry.open) return;
+        entries.forEach(other=>{ if (other !== entry) other.open = false; });
+        if (details.childElementCount) return;
+        vehicleUI.mountVehicleDetails(details,car.model,car,icon,{
+          embedded:true,
+          onChange:()=>{ entry.querySelector('[data-garage-configuration]').textContent = '已关联定制方案'; },
+        });
+      });
+    });
   }
 
   function mountBoundDashboard(root, car, icon, gift) {
@@ -1057,7 +1076,7 @@
   function openVehicles(page, id, heading, icon, key) {
     const vehicleUI = window.PXIDVehicleDashboard;
     const title = id && vehicleUI.titleOf(key);
-    const back = title ? '#profile/vehicles/' + encodeURIComponent(id)
+    const back = title && key !== 'details' ? '#profile/vehicles/' + encodeURIComponent(id)
       : id ? '#profile/vehicles' : '#profile';
     const root = outer(page,title || (id ? '爱车' : '我的车库'),back,heading,'');
     loadMember(root,data=>{
@@ -1065,7 +1084,7 @@
       if (id) {
         const car = vehicles.find(vehicle=>vehicle.id === id);
         if (!car) {
-          root.innerHTML = '<p>找不到该车辆。</p>' + action('返回我的车库',back,true);
+          root.innerHTML = '<p>找不到该车辆。</p>' + action('返回我的车库','#profile/vehicles',true);
           return;
         }
         if (title) vehicleUI.mountAuxiliary(root,key,car.model,car,icon);
@@ -1073,7 +1092,7 @@
         return;
       }
       root.innerHTML = vehicleList(vehicles,icon);
-      bindGarageImages(root);
+      bindGarage(root,vehicles,icon);
     });
   }
 

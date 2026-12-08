@@ -79,9 +79,10 @@
       await ensureSession();
       return (await request('configurations', { ...fields, saveKey:key })).plan;
     },
-    async list() {
+    async list(model) {
       await ensureSession();
-      return (await request('configurations')).plans;
+      const query = model ? '?model=' + encodeURIComponent(model) : '';
+      return (await request('configurations' + query)).plans;
     },
   };
 

@@ -60,6 +60,10 @@ module.exports = function mountConfigurations(app, db) {
       SELECT MAX(id) FROM configuration_saves WHERE visitor = ? GROUP BY model
     ) ORDER BY id DESC
   `);
+  const readByModel = db.prepare(`
+    SELECT id, payload, created_at FROM configuration_saves
+    WHERE visitor = ? AND model = ? ORDER BY id DESC
+  `);
   const findSave = db.prepare('SELECT id, payload, created_at FROM configuration_saves WHERE visitor=? AND save_key=?');
   const writeSave = db.prepare('INSERT INTO configuration_saves (visitor, model, save_key, payload, created_at) VALUES (?, ?, ?, ?, ?)');
 
@@ -76,6 +80,13 @@ module.exports = function mountConfigurations(app, db) {
 
   app.get('/configurations', (req, res) => {
     const visitor = res.locals.h5Visitor;
+    const { model } = req.query;
+    if (model !== undefined) {
+      if (typeof model !== 'string' || !Object.hasOwn(models,model)) {
+        return res.status(400).json({ ok:false, error:'找不到该定制车型' });
+      }
+      return res.json({ ok:true, plans:readByModel.all(visitor,model).map(record) });
+    }
     res.json({ ok:true, plans:readLatest.all(visitor, visitor).map(record) });
   });
 
