@@ -1617,7 +1617,7 @@
             <time datetime="${ride.day}T${ride.time}:00+08:00">${date} ${ride.time}</time>
           </div>
           <dl class="ride-history-card__metrics">
-            <div><dt>里程</dt><dd>${ride.km.toFixed(1)} <small>km</small></dd></div>
+            <div class="ride-history-card__distance"><dt>里程</dt><dd>${ride.km.toFixed(1)} <small>km</small></dd></div>
             <div><dt>用时</dt><dd>${ride.minutes} <small>分钟</small></dd></div>
             <div><dt>均速</dt><dd>${ride.average.toFixed(1)} <small>km/h</small></dd></div>
             <div><dt>耗电</dt><dd>${ride.wh} <small>Wh</small></dd></div>

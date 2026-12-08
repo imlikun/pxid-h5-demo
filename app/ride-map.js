@@ -3,6 +3,7 @@
 
   const source = window.PXIDMap;
   const { find, pointAt } = window.PXIDRideData;
+  const { trackSlice, speedSections } = window.PXIDRideAnalysis;
   const media = new URL('./media/', document.currentScript.src);
 
   function bearingAt(track, position) {
@@ -11,27 +12,6 @@
     const to = pointAt(track, Math.min(1, position + span));
     const east = (to[1] - from[1]) * Math.cos((from[0] + to[0]) * Math.PI / 360);
     return Math.atan2(east, to[0] - from[0]) * 180 / Math.PI;
-  }
-
-  function trackSlice(track, start, end) {
-    const length = track.meters.at(-1);
-    const startDistance = start * length;
-    const endDistance = end * length;
-    return [pointAt(track,start), ...track.coordinates.filter((_,i)=>track.meters[i] > startDistance && track.meters[i] < endDistance), pointAt(track,end)];
-  }
-
-  function speedSections(motion) {
-    const sections = [];
-    const intervals = motion.speeds.length - 1;
-    for (let i=0;i<intervals;i++) {
-      const speed = (motion.speeds[i] + motion.speeds[i + 1]) / 2;
-      const band = speed >= 22 ? 'fast' : speed >= 13 ? 'cruise' : 'slow';
-      const end = motion.distanceAtTime((i + 1) / intervals);
-      const previous = sections.at(-1);
-      if (previous?.band === band) previous.end = end;
-      else sections.push({band,start:previous?.end ?? 0,end});
-    }
-    return sections;
   }
 
   customElements.define('pxid-ride-map', class extends HTMLElement {
@@ -104,7 +84,7 @@
       if (interactive) {
         this.speedLines = speedSections(this.ride.motion).map(section=>{
           const points = trackSlice(this.ride.track,section.start,section.end);
-          const layer = L.polyline(points,{interactive:false,className:'ride-map__pace ride-map__pace--' + section.band,color:red,weight:width}).addTo(map);
+          const layer = L.polyline(points,{interactive:false,className:'ride-map__pace ride-map__pace--' + section.band.key,color:red,weight:width}).addTo(map);
           return {...section,points,layer,rendered:section.end};
         });
         const model = this.ride.vehicle === 'Light P4' ? 'p4' : 'p5';

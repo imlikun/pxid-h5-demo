@@ -40,5 +40,5 @@
     return L.imageOverlay(huaiAnBasemap,huaiAnBounds,{pane:'street-fallback',alt:''});
   }
 
-  window.PXIDMap = { load, streetTiles, streetFallback };
+  window.PXIDMap = { load, streetTiles, streetFallback, localBasemap:{url:huaiAnBasemap,bounds:huaiAnBounds} };
 })();
