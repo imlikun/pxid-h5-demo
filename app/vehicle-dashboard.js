@@ -450,6 +450,7 @@
   }
 
   function mountInspection(root, model, icon) {
+    root.classList.add('vehicle-inspection-scroll');
     const diagramModel = Object.hasOwn(inspectionLayouts,model) ? model : 'P5';
     const layout = inspectionLayouts[diagramModel];
     const [width,height] = layout.size;

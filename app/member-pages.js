@@ -660,7 +660,7 @@
         document.title = pageTitle + ' · 品向智行';
         const sections = [
           ['edit','编辑基本资料',nicknameForm(data)],
-          ['garage','我的车库',vehicleList(data.records.filter(record=>record.kind === 'vehicle'))],
+          ['garage','我的车库',vehicleList(data.records.filter(record=>record.kind === 'vehicle'),icon)],
           ['security','账号与安全',`<p>当前账号 ${escape(data.account)}</p>` + links([['账号问题咨询','#service/customer-service']])],
           ['settings','设置',links(profileSettings)],
         ];
@@ -671,6 +671,7 @@
               <summary><span>${label}</span>${icon('down')}</summary>
               <div class="settings-panel">${content}</div>
             </details>`).join('')}</div>` + logoutForm();
+        bindGarageImages(root);
         bindNickname();
         bindLogout(root);
         return;
@@ -1022,12 +1023,27 @@
     });
   }
 
-  function vehicleList(vehicles) {
-    const { nameOf } = window.PXIDVehicleDashboard;
-    return (vehicles.length ? links(vehicles.map(car=>[
-      escape(nameOf(car.model) + ' · 演示车辆'),
-      '#profile/vehicles/' + encodeURIComponent(car.id),
-    ])) : '<p>当前没有已绑定车辆。</p>') + action('添加车辆','#profile/bind',true);
+  function vehicleList(vehicles, icon) {
+    const { cutout, nameOf, photo } = window.PXIDVehicleDashboard;
+    const cards = vehicles.map(car=>`
+      <li><a class="vehicle-garage-card" href="#profile/vehicles/${encodeURIComponent(car.id)}">
+        <span class="vehicle-garage-card__media">
+          <img src="${escape(cutout(car.model) || photo(car.model))}" data-garage-fallback="${escape(photo(car.model))}"
+            alt="" loading="lazy" decoding="async">
+        </span>
+        <span class="vehicle-garage-card__name"><strong>${escape(nameOf(car.model))}</strong><small>演示车辆</small></span>
+        ${icon('next','vehicle-garage-card__arrow')}
+      </a></li>`).join('');
+    return (cards ? `<ul class="vehicle-garage-list" aria-label="已绑定车辆">${cards}</ul>`
+      : '<p>当前没有已绑定车辆。</p>') + action('添加车辆','./configurator/?from=garage#config-models',true);
+  }
+
+  function bindGarageImages(root) {
+    for (const image of root.querySelectorAll('[data-garage-fallback]')) {
+      image.addEventListener('error',()=>{
+        if (image.getAttribute('src') !== image.dataset.garageFallback) image.src = image.dataset.garageFallback;
+      },{once:true});
+    }
   }
 
   function mountBoundDashboard(root, car, icon, gift) {
@@ -1056,7 +1072,8 @@
         else mountBoundDashboard(root,car,icon,data.welcomeGift);
         return;
       }
-      root.innerHTML = vehicleList(vehicles);
+      root.innerHTML = vehicleList(vehicles,icon);
+      bindGarageImages(root);
     });
   }
 

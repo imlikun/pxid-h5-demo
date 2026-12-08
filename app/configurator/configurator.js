@@ -15,7 +15,8 @@
   const knownModel = key => Object.hasOwn(V2_MODELS, key);
   const fragmentModel = location.hash.split('/').pop();
   const entryModel = knownModel(entry.get('model')) ? entry.get('model') : knownModel(fragmentModel) ? fragmentModel : 'P5';
-  const state = { model:entryModel, route:'config-models', tab:entry.get('from') === 'profile' ? 'profile' : 'vehicle' };
+  const from = entry.get('from');
+  const state = { model:entryModel, route:'config-models', tab:['profile','garage'].includes(from) ? 'profile' : 'vehicle' };
   const scrollBehavior = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
   const image = key => assets[key] || assets.p9;
   const v2Gallery = (key, caption, format = '') => ({key, caption, format});
@@ -583,8 +584,9 @@
       return;
     }
     if (window.PXIDAppTabs?.returnToShell?.()) return;
-    if (state.tab === 'profile') location.replace('../#profile');
-    else location.replace('../#' + (entry.get('from') === 'detail' ? 'model/' : 'models/') + entryModel);
+    if (from === 'garage') location.replace('../#profile/vehicles');
+    else if (state.tab === 'profile') location.replace('../#profile');
+    else location.replace('../#' + (from === 'detail' ? 'model/' : 'models/') + entryModel);
   }
 
   dialog.addEventListener('close', () => {
