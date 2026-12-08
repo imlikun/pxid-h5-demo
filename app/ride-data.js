@@ -236,6 +236,29 @@
       motion:motionProfile(shapes[route],average),elevations:elevations[route],
     };
   });
+
+  function achievementProgress(history) {
+    const medals = [
+      ['first','首次骑行','rides',1,'次'],
+      ['rides','骑满 10 次','rides',10,'次'],
+      ['single','单次 20 公里','longest',20,'km'],
+      ['distance','累计 100 公里','distance',100,'km'],
+      ['distance','累计 200 公里','distance',200,'km'],
+      ['distance','累计 300 公里','distance',300,'km'],
+    ].map(([shape,title,metric,goal,unit])=>({shape,title,metric,goal,unit,unlocked:null}));
+    const totals = {rides:0,distance:0,longest:0};
+    for (const ride of [...history].sort((a,b)=>a.day.localeCompare(b.day) || a.time.localeCompare(b.time))) {
+      totals.rides += 1;
+      totals.distance += ride.km;
+      totals.longest = Math.max(totals.longest,ride.km);
+      for (const medal of medals) {
+        const value = totals[medal.metric];
+        if (!medal.unlocked && value >= medal.goal) medal.unlocked = {rideId:ride.id,day:ride.day,value};
+      }
+    }
+    return medals.map(medal=>({...medal,current:totals[medal.metric]}));
+  }
+
   window.PXIDDemoRides = rides;
-  window.PXIDRideData = { find:id=>rides.find(ride=>ride.id === id),pointAt };
+  window.PXIDRideData = { find:id=>rides.find(ride=>ride.id === id),pointAt,achievements:achievementProgress(rides) };
 })();

@@ -1629,7 +1629,8 @@
     const root = outer(page,'骑行记录',back,heading,`
       <pxid-ride-stats></pxid-ride-stats>
       <ul class="ride-history" aria-label="骑行记录列表"></ul>
-      <p class="ride-history__empty" hidden>这段时间没有骑行记录</p>`);
+      <p class="ride-history__empty" hidden>这段时间没有骑行记录</p>
+      <pxid-ride-achievements></pxid-ride-achievements>`);
     const stats = root.querySelector('pxid-ride-stats');
     const list = root.querySelector('.ride-history');
     const empty = root.querySelector('.ride-history__empty');
