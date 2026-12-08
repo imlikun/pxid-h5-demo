@@ -1036,7 +1036,7 @@
             <small class="vehicle-garage-card__reference" data-garage-reference${configured ? '' : ' hidden'}>车型示意</small>
           </span>
           <span class="vehicle-garage-card__name"><strong>${escape(nameOf(car.model))}</strong>
-            <small data-garage-configuration>${configured ? '已关联定制方案' : '演示车辆'}</small></span>
+            <small class="vehicle-identity-code">车辆识别码 <b>${escape(car.vin || '待同步')}</b></small></span>
           ${icon('next','vehicle-garage-card__arrow')}
         </summary>
         <div class="vehicle-garage-details" data-garage-details></div>
@@ -1064,7 +1064,6 @@
         vehicleUI.mountVehicleDetails(details,car.model,car,{
           embedded:true,
           onChange:()=>{
-            entry.querySelector('[data-garage-configuration]').textContent = '已关联定制方案';
             entry.querySelector('[data-garage-reference]').hidden = false;
           },
         });

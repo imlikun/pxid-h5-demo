@@ -411,7 +411,7 @@
     return { specs:[...specs].filter(([,value])=>value),options };
   }
 
-  function mountVehicleConfiguration(section,model,car,status,onChange) {
+  function mountVehicleConfiguration(section,model,car,status,onChange,savedPlans) {
     const configuration = configurationOf(car);
     const {specs,options} = vehicleSpecifications(model,configuration);
     section.innerHTML = `
@@ -421,68 +421,72 @@
       </div>
       ${specs.length ? readings(specs) : '<p>暂无规格资料</p>'}
       ${options.length ? `<div class="vehicle-detail__equipment"><h3>外观与配件</h3>${readings(options)}</div>` : ''}
-      ${car && Object.hasOwn(models,model) ? `<details class="vehicle-detail__configuration-picker">
-        <summary>${configuration ? '更换定制方案' : '关联定制方案'}<span aria-hidden="true">⌄</span></summary>
-        <div data-vehicle-plan-picker></div>
-      </details>` : ''}`;
-    const picker = section.querySelector('details');
-    if (!picker) return;
-    const area = picker.querySelector('[data-vehicle-plan-picker]');
+      ${car && Object.hasOwn(models,model) ? '<div class="vehicle-detail__configuration-picker" data-vehicle-plan-picker></div>' : ''}`;
+    const area = section.querySelector('[data-vehicle-plan-picker]');
+    if (!area) return;
+
+    function showPlans(plans) {
+      const available = plans.filter(plan=>plan.model===model && Number.isSafeInteger(plan.id) &&
+        plan.id!==configuration?.id && Array.isArray(plan.lines));
+      if (!available.length) {
+        area.hidden = true;
+        return;
+      }
+
+      const planLabel = plan => `${plan.lines[0]?.[1] || nameOf(model)} · ${configurationDate.format(plan.savedAt)}`;
+      const onlyPlan = available.length===1 ? available[0] : null;
+      area.innerHTML = `<form class="member-form" ${onlyPlan ? 'data-single-plan' : ''}>
+        ${onlyPlan ? `<div class="vehicle-detail__plan-label"><span>可关联的定制方案</span>
+          <strong>${escape(planLabel(onlyPlan))}</strong></div>` :
+          `<label class="vehicle-detail__plan-label">选择定制方案
+            <select name="configuration"><option value="" selected disabled>请选择</option>${available.map(plan=>
+              `<option value="${plan.id}">${escape(planLabel(plan))}</option>`).join('')}</select>
+          </label>`}
+        <button type="submit" class="action action-dark"${onlyPlan ? '' : ' disabled'}>${configuration ? '更换方案' : '关联到这辆车'}</button>
+        <p class="member-state" role="status"></p>
+      </form>`;
+      const form = area.querySelector('form');
+      const select = form.elements.configuration;
+      const button = form.querySelector('button');
+      const pending = form.querySelector('[role=status]');
+      if (select) select.onchange = () => { button.disabled = !select.value; };
+      form.onsubmit = async event => {
+        event.preventDefault();
+        if (button.disabled) return;
+        const configurationId = onlyPlan?.id ?? Number(select.value);
+        button.disabled = true;
+        if (select) select.disabled = true;
+        pending.textContent = '正在关联…';
+        try {
+          const result = await window.PXIDMember.submit('vehicle-configuration',{
+            vehicleId:car.id,configurationId,previousConfigurationId:configuration?.id ?? null,
+          });
+          if (!section.isConnected) return;
+          mountVehicleConfiguration(section,model,result.record,status,onChange,plans);
+          onChange?.(result.record);
+          section.querySelector('h2').focus({preventScroll:true});
+          status.textContent = '定制方案已关联到这辆车';
+        } catch (error) {
+          button.disabled = false;
+          if (select) select.disabled = false;
+          pending.textContent = error.message || '暂时无法关联，请重试';
+        }
+      };
+    }
+
     async function loadPlans() {
       area.innerHTML = '<p class="member-state" role="status">正在读取定制方案…</p>';
       try {
-        const plans = (await window.PXIDConfigurations.list(model))
-          .filter(plan=>plan.model===model && Number.isSafeInteger(plan.id) && plan.id!==configuration?.id && Array.isArray(plan.lines));
-        if (!section.isConnected) return;
-        if (!plans.length) {
-          area.innerHTML = '<p>暂无可关联的同车型方案。</p>';
-          return;
-        }
-        area.innerHTML = `<form class="member-form">
-          <label>选择已保存的方案<select name="configuration">${plans.map(plan=>
-            `<option value="${plan.id}">${escape(configurationDate.format(plan.savedAt))} · ${escape(plan.lines[0]?.[1] || nameOf(model))}</option>`).join('')}</select></label>
-          <div data-vehicle-plan-preview></div>
-          <p class="member-state" role="status"></p>
-          <button type="submit" class="action action-dark">关联到这辆车</button>
-        </form>`;
-        const form = area.querySelector('form');
-        const select = form.elements.configuration;
-        const button = form.querySelector('button');
-        const pending = form.querySelector('[role=status]');
-        const selected = () => plans.find(plan=>plan.id===Number(select.value));
-        const preview = () => { form.querySelector('[data-vehicle-plan-preview]').innerHTML = readings(selected().lines); };
-        select.onchange = preview;
-        preview();
-        form.onsubmit = async event => {
-          event.preventDefault();
-          if (button.disabled) return;
-          button.disabled = select.disabled = true;
-          pending.textContent = '正在关联…';
-          try {
-            const result = await window.PXIDMember.submit('vehicle-configuration',{
-              vehicleId:car.id,configurationId:selected().id,previousConfigurationId:configuration?.id ?? null,
-            });
-            if (!section.isConnected) return;
-            mountVehicleConfiguration(section,model,result.record,status,onChange);
-            onChange?.(result.record);
-            section.querySelector('h2').focus({preventScroll:true});
-            status.textContent = '定制方案已关联到这辆车';
-          } catch (error) {
-            button.disabled = select.disabled = false;
-            pending.textContent = error.message || '暂时无法关联，请重试';
-          }
-        };
+        const plans = await window.PXIDConfigurations.list(model);
+        if (section.isConnected) showPlans(plans);
       } catch {
         if (!section.isConnected) return;
-        area.innerHTML = '<p class="member-state" role="status">暂时无法读取定制方案</p><button class="action" type="button">重试</button>';
+        area.innerHTML = '<button class="action" type="button">重试读取定制方案</button>';
         area.querySelector('button').onclick = loadPlans;
       }
     }
-    picker.addEventListener('toggle',function openPicker() {
-      if (!picker.open) return;
-      picker.removeEventListener('toggle',openPicker);
-      loadPlans();
-    });
+    if (savedPlans) showPlans(savedPlans);
+    else loadPlans();
   }
 
   function mountVehicleDetails(root,model,car,{embedded=false,onChange}={}) {
@@ -493,7 +497,8 @@
       ${embedded ? '' : `<section class="vehicle-detail__overview" aria-labelledby="vehicle-detail-name">
         <div class="vehicle-detail__intro">
           <h2 id="vehicle-detail-name">${escape(nameOf(model))}</h2>
-          ${catalogModel?.category ? `<p>${escape(catalogModel.category)}</p>` : ''}
+          ${car ? `<p class="vehicle-identity-code">车辆识别码 <b>${escape(car.vin || '待同步')}</b></p>`
+            : catalogModel?.category ? `<p>${escape(catalogModel.category)}</p>` : ''}
         </div>
         <figure class="vehicle-detail__image">
           <img src="${escape(art || photo(model))}" alt="${escape(nameOf(model))}" decoding="async">
@@ -501,9 +506,7 @@
         </figure>
       </section>`}
       <section class="vehicle-detail__section" data-vehicle-configuration></section>
-      <p class="vehicle-detail__notice member-state" data-vehicle-configuration-status role="status"></p>
-      <section class="vehicle-detail__section"><h2>车辆资料</h2>
-        ${readings([['车型型号',model],...(car ? [['车辆识别码',car.vin || '待同步']] : [])])}</section>`;
+      <p class="vehicle-detail__notice member-state" data-vehicle-configuration-status role="status"></p>`;
     if (art && !embedded) root.querySelector('.vehicle-detail__image img').addEventListener('error',event=>{
       event.target.src = photo(model);
     },{once:true});

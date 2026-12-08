@@ -327,6 +327,8 @@
 .vehicle-garage-card__name { display:grid; gap:2px; padding-inline:20px; }
 .vehicle-garage-card__name strong { font-size:var(--pxid-font-size-tab); font-weight:650; }
 .vehicle-garage-card__name small { font-size:var(--pxid-font-size-meta); color:var(--pxid-color-action); }
+.vehicle-identity-code { overflow-wrap:anywhere; }
+.vehicle-identity-code b { color:var(--pxid-color-ink); font-weight:550; }
 .vehicle-garage-card__arrow { position:absolute; inset:auto 14px 27px auto; width:15px; height:15px; }
 .vehicle-garage-card:active { background-image:var(--pxid-press-feedback); }
 .vehicle-detail { display:grid; gap:20px; min-width:0; }
@@ -357,19 +359,17 @@
 .vehicle-detail__section .member-record dd { color:var(--pxid-color-ink); font-weight:550; }
 .vehicle-detail__equipment { display:grid; gap:7px; padding-top:4px; }
 .vehicle-detail__equipment h3 { margin:0; color:var(--pxid-color-ink); font-size:var(--pxid-font-size-button); font-weight:650; }
-.vehicle-detail__configuration-picker summary {
-  display:flex; justify-content:space-between; align-items:center; gap:8px; min-height:44px; padding:6px 11px;
-  list-style:none; color:var(--pxid-color-ink); background:var(--pxid-color-panel);
-  border-radius:var(--pxid-radius-control); cursor:pointer;
+.vehicle-detail__configuration-picker .member-form {
+  grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:6px 8px; padding-top:3px;
 }
-.vehicle-detail__configuration-picker summary::-webkit-details-marker { display:none; }
-.vehicle-detail__configuration-picker[open] summary > span { transform:rotate(180deg); }
-.vehicle-detail__configuration-picker [data-vehicle-plan-picker] {
-  display:grid; gap:8px; margin-top:8px; padding:11px; border:1px solid var(--pxid-color-line);
-  border-radius:var(--pxid-radius-control);
+.vehicle-detail__configuration-picker .member-form[data-single-plan] { align-items:center; }
+.vehicle-detail__configuration-picker .member-state { grid-column:1/-1; }
+.vehicle-detail__configuration-picker .action { min-height:44px; padding-inline:10px; white-space:nowrap; font-size:var(--pxid-font-size-meta); }
+.vehicle-detail__plan-label {
+  display:grid; gap:3px; min-width:0; overflow-wrap:anywhere; font-size:var(--pxid-font-size-meta); color:var(--pxid-color-action);
 }
-.vehicle-detail__configuration-picker .member-form { gap:9px; }
-.vehicle-detail__configuration-picker .member-state:empty, .vehicle-detail__notice:empty { display:none; }
+.vehicle-detail__plan-label select, .vehicle-detail__plan-label strong { min-width:0; color:var(--pxid-color-ink); }
+.vehicle-detail__plan-label strong { font-weight:550; }
 .vehicle-detail__notice { margin-top:-13px; }
 .content-frame:has(> .vehicle-inspection-scroll) {
   display:flex; flex-direction:column; height:100vh; height:100dvh; min-height:0; overflow:hidden;
