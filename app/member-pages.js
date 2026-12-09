@@ -1375,22 +1375,16 @@
     const options = {signal:lifecycle.signal};
     video.muted = true;
 
+    const isVisible = () => window.PXIDAppTabs.foreground() && !reduced.matches && !navigator.connection?.saveData;
+
     function syncPlayback() {
-      const automatic = !reduced.matches && !navigator.connection?.saveData;
-      if (!window.PXIDAppTabs.foreground() || !automatic || video.error) {
+      if (!isVisible()) {
         video.pause();
         return;
       }
-      if (!video.hasAttribute('src')) video.src = './media/login-ride-loop.mp4';
-      video.play().catch(()=>{});
+      void window.PXIDPlayCoverVideo(video,isVisible);
     }
 
-    video.addEventListener('playing',()=>{
-      welcome.dataset.videoReady = '';
-    },options);
-    video.addEventListener('error',()=>{
-      delete welcome.dataset.videoReady;
-    },options);
     document.addEventListener('visibilitychange',syncPlayback,options);
     window.addEventListener('pxid-tab-visibility',syncPlayback,options);
     window.addEventListener('pageshow',syncPlayback,options);
@@ -1411,8 +1405,10 @@
     document.title = '欢迎来到品向智行';
     const methods = [['sms','手机短信'],['email','邮箱'],['password','账号密码']];
     page.innerHTML = `<section class="account-welcome" aria-labelledby="account-welcome-title">
-      <img class="account-welcome__photo" src="./media/login-ride-poster.webp" alt="" fetchpriority="high">
-      <video class="account-welcome__film" aria-hidden="true" muted playsinline loop preload="none" disablepictureinpicture disableremoteplayback></video>
+      <img class="account-welcome__photo" src="./media/login-ride-hd-20261209.webp" alt="" fetchpriority="high">
+      <video class="account-welcome__film" data-src="./media/login-ride-hd-20261209.mp4"
+        data-fallback-src="./media/login-ride-loop.mp4" aria-hidden="true" muted playsinline loop preload="none"
+        disablepictureinpicture disableremoteplayback></video>
       <header class="account-welcome__header">
         <img src="./media/logo-white.svg" alt="PXID" width="76" height="19">
         <a href="${back}" class="account-welcome__back">返回</a>

@@ -79,7 +79,8 @@ body.has-app-navigation .content-frame {
 .account-welcome__photo, .account-welcome__film { object-fit: cover; object-position: center; pointer-events: none; }
 .account-welcome__photo { z-index: -3; }
 .account-welcome__film { z-index: -2; opacity: 0; }
-.account-welcome[data-video-ready] .account-welcome__film { opacity: 1; }
+.account-welcome[data-video-ready] .account-welcome__film,
+.account-welcome__film.pxid-video-has-frame { opacity: 1; }
 .account-welcome::before {
   content: ''; z-index: -1;
   background: linear-gradient(180deg,#13151773,#1315170b 26%,#13151780 49%,#131517ed 79%,#131517);
