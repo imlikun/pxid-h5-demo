@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="./demo/fonts.css?v=1">
   <link rel="stylesheet" href="./demo/app-tokens.css?v=4">
   <link rel="stylesheet" href="./demo/app-tabs.css?v=4">
-  <link rel="stylesheet" href="./demo/tab-shell.css?v=4">
+  <link rel="stylesheet" href="./demo/tab-shell.css?v=5">
   <link rel="stylesheet" href="./demo/theme.css?v=4">
 </head>
 <body>
@@ -61,9 +61,21 @@
     </section>
   </dialog>
 </template>
+<template id="tab-android-upgrade" data-version="1.0.2">
+  <dialog class="app-startup" aria-labelledby="android-upgrade-title" aria-describedby="android-upgrade-message">
+    <h2 id="android-upgrade-title">更新到 1.0.2</h2>
+    <p id="android-upgrade-message">新版已启用新的服务地址。请在手机浏览器打开下载地址，下载后覆盖安装。</p>
+    <textarea class="app-startup__download" rows="2" aria-label="下载地址" readonly>https://h5.pxidmold.com/downloads/pxid-1.0.2.apk</textarea>
+    <p data-android-upgrade-status role="status" hidden></p>
+    <div class="app-startup__actions">
+      <button type="button" data-android-upgrade-copy autofocus>复制下载地址</button>
+      <button type="button" data-android-upgrade-dismiss>稍后</button>
+    </div>
+  </dialog>
+</template>
 <script src="./demo/app-tabs.js?v=10"></script>
 <script src="./demo/commerce.js?v=5"></script>
-<script src="./demo/tab-shell.js?v=11"></script>
+<script src="./demo/tab-shell.js?v=12"></script>
 <script>
 (() => {
   'use strict';

@@ -9,6 +9,7 @@
   const boot = document.querySelector('.boot');
   const topInset = shell.querySelector('.tab-shell__top-inset');
   const startupTemplate = document.querySelector('#tab-startup');
+  const androidUpgradeTemplate = document.querySelector('#tab-android-upgrade');
   const startupAccountTimeout = 1_800;
   const searchPath = new URL('search.html',base).pathname;
   const panes = new Map();
@@ -23,6 +24,7 @@
   let ownerRevision = 0;
   let startupMode = tabs.startupMode?.();
   let startupDialog;
+  let androidUpgradeShown = false;
   let saved = {};
   try { saved = JSON.parse(sessionStorage.getItem(storageKey)) || {}; } catch {}
 
@@ -448,7 +450,45 @@
     show('vehicle',rootDestination(ownerAddress()));
   }
 
+  function showAndroidUpgrade(onClose) {
+    if (androidUpgradeShown || !androidUpgradeTemplate || window !== window.top ||
+        location.hostname !== 'appin.site' || !/\bAndroid\b/i.test(navigator.userAgent) ||
+        typeof window.PXIDStatusBar?.postMessage !== 'function') return false;
+    const version = androidUpgradeTemplate.dataset.version;
+    const seenKey = 'pxid-android-upgrade-seen';
+    try { if (sessionStorage.getItem(seenKey) === version) return false; } catch {}
+
+    const dialog = androidUpgradeTemplate.content.firstElementChild.cloneNode(true);
+    const address = dialog.querySelector('.app-startup__download');
+    const status = dialog.querySelector('[data-android-upgrade-status]');
+    const copy = dialog.querySelector('[data-android-upgrade-copy]');
+    copy.addEventListener('click',async ()=>{
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(address.value);
+        copied = true;
+      } catch {
+        address.focus();
+        address.select();
+        try { copied = document.execCommand('copy'); } catch {}
+      }
+      status.textContent = copied ? '已复制。请在手机浏览器粘贴并打开。' : '请长按地址复制，再到手机浏览器打开。';
+      status.hidden = false;
+    });
+    dialog.querySelector('[data-android-upgrade-dismiss]').addEventListener('click',()=>dialog.close());
+    dialog.addEventListener('close',()=>{
+      dialog.remove();
+      onClose();
+    },{once:true});
+    androidUpgradeShown = true;
+    try { sessionStorage.setItem(seenKey,version); } catch {}
+    document.body.append(dialog);
+    dialog.showModal();
+    return true;
+  }
+
   function start(target, {opening=false, replay=false} = {}) {
+    if (showAndroidUpgrade(()=>start(target,{opening,replay}))) return true;
     const destination = rootDestination(opening && startupTemplate ? tabs.href('models/P5') : target);
     const accountStartup = opening && startupTemplate && !replay && !navigationBack();
     if (tabs.isNative()) {
