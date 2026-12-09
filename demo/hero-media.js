@@ -111,8 +111,21 @@
       video.addEventListener('playing', () => {
         if (index === current) warmNext();
       });
-      video.addEventListener('error', () => slide.classList.remove('hero-video--playing'));
+      video.addEventListener('error', () => {
+        slide.classList.remove('hero-video--playing');
+        const fallback = video.dataset.fallbackSrc;
+        const code = video.error?.code;
+        if (!fallback || (code !== 3 && code !== 4) || video.getAttribute('src') === fallback) return;
+        video.src = fallback;
+        if (index === current) updateVideo();
+      });
     });
-    return { show, canAdvance:() => ready && current === requested && isVisible() };
+    function canAdvance() {
+      const video = videoAt(current);
+      return ready && current === requested && isVisible() &&
+        (!video || video.error !== null || slides[current].classList.contains('hero-video--playing'));
+    }
+
+    return { show, canAdvance };
   };
 })();
