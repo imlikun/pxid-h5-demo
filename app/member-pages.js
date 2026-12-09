@@ -613,7 +613,7 @@
 
     const versionButton = root.querySelector('[data-version-check]');
     const versionStatus = root.querySelector('[data-version-status]');
-    versionButton.addEventListener('click',async ()=>{
+    async function checkH5Version() {
       versionButton.disabled = true;
       versionStatus.textContent = '正在检查版本…';
       try {
@@ -626,9 +626,16 @@
       } catch {
         versionStatus.textContent = '暂时无法检查版本，请重试';
       } finally { versionButton.disabled = false; }
+    }
+    versionButton.addEventListener('click',()=>{
+      if (typeof window.PXIDAndroidUpdate?.postMessage === 'function') {
+        window.PXIDAndroidUpdate.postMessage('check');
+      } else {
+        checkH5Version();
+      }
     });
     root.querySelector('[data-setting=version]').addEventListener('toggle',event=>{
-      if (event.currentTarget.open) versionButton.click();
+      if (event.currentTarget.open) checkH5Version();
     });
 
     const settingValue = key => root.querySelector('[data-setting="' + key + '"] [data-setting-value]');

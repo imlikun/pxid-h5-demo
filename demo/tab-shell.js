@@ -452,7 +452,9 @@
 
   function showAndroidUpgrade(onClose) {
     if (androidUpgradeShown || !androidUpgradeTemplate || window !== window.top ||
-        location.hostname !== 'appin.site' || !/\bAndroid\b/i.test(navigator.userAgent) ||
+        !['appin.site','h5.pxidmold.com'].includes(location.hostname) ||
+        typeof window.PXIDAndroidUpdate?.postMessage === 'function' ||
+        !/\bAndroid\b/i.test(navigator.userAgent) ||
         typeof window.PXIDStatusBar?.postMessage !== 'function') return false;
     const version = androidUpgradeTemplate.dataset.version;
     const seenKey = 'pxid-android-upgrade-seen';
