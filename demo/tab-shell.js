@@ -383,16 +383,10 @@
     const opening = document.querySelector('#tab-opening').content.firstElementChild.cloneNode(true);
     const video = opening.querySelector('video');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
-      const poster = new Image();
-      poster.src = video.poster;
-      poster.alt = '';
-      video.replaceWith(poster);
-    }
     document.body.append(opening);
     shell.inert = true;
     opening.showModal();
-    let timer = setTimeout(finish,reduced ? 2800 : 5500);
+    const timer = setTimeout(finish,reduced ? 2800 : 5500);
     function finish() {
       if (!opening.open) return;
       clearTimeout(timer);
@@ -409,13 +403,7 @@
     const paint = seconds => { for (const animation of motion) animation.currentTime = seconds * 1000; };
     for (const animation of motion) animation.pause();
     paint(0);
-    video.addEventListener('playing',()=>clearTimeout(timer));
-    video.addEventListener('waiting',()=>{
-      clearTimeout(timer);
-      timer = setTimeout(finish,5500);
-    });
     video.addEventListener('ended',finish,{once:true});
-    video.addEventListener('error',finish,{once:true});
     if (video.requestVideoFrameCallback) {
       const onFrame = (_,frame) => {
         if (!opening.open) return;
@@ -424,7 +412,8 @@
       };
       video.requestVideoFrameCallback(onFrame);
     } else video.addEventListener('timeupdate',()=>paint(video.currentTime));
-    video.play().catch(finish);
+    if (video.dataset.src && window.PXIDPlayCoverVideo) void window.PXIDPlayCoverVideo(video,() => opening.open,finish);
+    else video.play().catch(finish);
   }
 
   function ownerAddress() {

@@ -103,7 +103,12 @@ html, body {
 }
 
 .app-opening::backdrop { background: var(--pxid-color-surface, #fff); }
-.app-opening > :is(img, video) { width: 100%; height: 100%; object-fit: cover; object-position: center 47%; }
+.app-opening > :is(img, video) {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center 47%;
+}
+.app-opening > video[data-src]:not(.pxid-video-has-frame) { opacity: 0; }
 .app-opening__lockup {
   position: absolute;
   inset: 17% 6% auto;

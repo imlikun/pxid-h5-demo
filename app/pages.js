@@ -30,6 +30,7 @@
       background: var(--pxid-color-surface); font-family: var(--pxid-font-family);
     }
     .v3-experience[data-view="models"] { padding-block-start: 0; }
+    .model-stage video[data-src]:not(.pxid-video-has-frame) { opacity: 0; }
     #device.device, #screen.screen {
       display: block; width: 100%; max-width: none; height: auto; min-height: inherit;
       margin: 0; overflow: visible; border-radius: 0; box-shadow: none;
@@ -796,7 +797,9 @@
   function syncModelVideo(shadow) {
     const player = shadow?.querySelector('.model-stage video');
     if (!player) return;
-    if (reducedMotion.matches || !(tabs.foreground?.() ?? !document.hidden)) player.pause();
+    const isVisible = () => !reducedMotion.matches && (tabs.foreground?.() ?? !document.hidden);
+    if (!isVisible()) player.pause();
+    else if (player.dataset.src) void window.PXIDPlayCoverVideo(player,isVisible);
     else player.play().catch(() => {});
   }
 
