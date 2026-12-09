@@ -1231,6 +1231,7 @@
 
   function vehicleList(vehicles, icon) {
     const { cutout, nameOf, photo, connectionOf } = window.PXIDVehicleDashboard;
+    const connectionText = {online:'在线', offline:'离线', unknown:'待同步'};
     const cards = vehicles.map(car=>{
       const connection = connectionOf?.(car);
       return `
@@ -1239,8 +1240,8 @@
           <span class="vehicle-garage-card__media">
             <img src="${escape(cutout(car.model) || photo(car.model))}" data-garage-fallback="${escape(photo(car.model))}"
               alt="" loading="lazy" decoding="async">
-            ${connection ? `<span class="vehicle-garage-card__status" data-connection="${connection.state}" role="img"
-              aria-label="${connection.label}" title="${connection.label}"></span>` : ''}
+            ${connection ? `<span class="vehicle-garage-card__status" data-connection="${connection.state}"
+              title="${connection.label}">${connectionText[connection.state]}</span>` : ''}
             ${car.vehicleConfiguration?.customOptions?.length ? '<small class="vehicle-garage-card__reference">车型示意</small>' : ''}
           </span>
           <span class="vehicle-garage-card__name"><strong>${escape(nameOf(car.model))}</strong>

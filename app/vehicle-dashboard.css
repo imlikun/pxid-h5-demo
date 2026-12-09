@@ -325,9 +325,12 @@
 }
 .vehicle-garage-card__media img { width:100%; height:100%; object-fit:contain; object-position:center; }
 .vehicle-garage-card__status {
-  position:absolute; inset-block-start:9px; inset-inline-end:9px; width:13px; height:13px;
-  border:1.5px solid var(--pxid-color-surface); border-radius:50%; background:var(--vehicle-connection-color);
+  position:absolute; inset-block-start:9px; inset-inline-end:9px;
+  display:inline-flex; align-items:center; gap:4px; padding:3px 7px;
+  border-radius:var(--pxid-radius-pill); color:var(--pxid-color-ink); background:var(--pxid-color-surface);
+  font-size:12px; font-weight:var(--pxid-font-weight-medium); line-height:1.3; white-space:nowrap;
 }
+.vehicle-garage-card__status::before { content:''; flex:none; width:8px; height:8px; border-radius:50%; background:var(--vehicle-connection-color); }
 .vehicle-garage-card__reference {
   position:absolute; inset:auto auto 5px 6px; padding:2px 4px; background:var(--pxid-color-surface);
   border-radius:3px; color:var(--pxid-color-action); font-size:11px;
