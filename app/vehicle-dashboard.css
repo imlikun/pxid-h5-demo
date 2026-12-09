@@ -11,7 +11,11 @@
 .vehicle-headline h2 a svg { width: 18px; height: 18px; }
 .vehicle-headline__actions a { display: grid; width: 44px; height: 44px; place-items: center; border-radius: var(--pxid-radius-control); }
 .vehicle-connection { display: flex; align-items: center; gap: 7px; margin-top: 3px; color: var(--pxid-color-action); font-size: 13px; }
-.vehicle-connection::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #779166; }
+.vehicle-connection::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--vehicle-connection-color,#779166); }
+:is(.vehicle-connection,.vehicle-garage-card__status)[data-connection="online"] { --vehicle-connection-color:#218249; }
+:root[data-theme="dark"] :is(.vehicle-connection,.vehicle-garage-card__status)[data-connection="online"] { --vehicle-connection-color:#67c88b; }
+:is(.vehicle-connection,.vehicle-garage-card__status)[data-connection="offline"] { --vehicle-connection-color:var(--pxid-color-brand-ink); }
+:is(.vehicle-connection,.vehicle-garage-card__status)[data-connection="unknown"] { --vehicle-connection-color:var(--pxid-color-muted); }
 .vehicle-gift-entry {
   display:inline-flex; align-items:center; gap:4px; max-width:100%; min-height:44px; margin-top:4px; padding:0 6px 0 3px;
   border:0; border-radius:var(--pxid-radius-control); color:var(--pxid-color-ink); background:var(--pxid-color-panel);
@@ -320,6 +324,10 @@
   border-radius:6px; background:var(--pxid-color-panel);
 }
 .vehicle-garage-card__media img { width:100%; height:100%; object-fit:contain; object-position:center; }
+.vehicle-garage-card__status {
+  position:absolute; inset-block-start:9px; inset-inline-end:9px; width:13px; height:13px;
+  border:1.5px solid var(--pxid-color-surface); border-radius:50%; background:var(--vehicle-connection-color);
+}
 .vehicle-garage-card__reference {
   position:absolute; inset:auto auto 5px 6px; padding:2px 4px; background:var(--pxid-color-surface);
   border-radius:3px; color:var(--pxid-color-action); font-size:11px;

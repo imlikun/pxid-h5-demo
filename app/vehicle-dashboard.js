@@ -47,6 +47,18 @@
     return Object.hasOwn(productPhotos,model) ? './media/' + model.toLowerCase() + '-garage-cutout.webp' : '';
   };
   const nameOf = model => models[model]?.name || (model === 'P6' ? 'Mantis P6' : model);
+  const connectionLabels = {online:'车辆在线', offline:'车辆离线', unknown:'连接状态待同步'};
+
+  function connectionOf(car) {
+    const hasOnlineStatus = typeof car.online === 'boolean';
+    const demoVehicle = car.vin === 'DEMO-PXID-' + car.model;
+    let online = car.online;
+    // P4 is the offline example when the demo record has no telemetry.
+    if (!hasOnlineStatus) online = demoVehicle ? car.model !== 'P4' : undefined;
+    const state = online === undefined ? 'unknown' : online ? 'online' : 'offline';
+    return {state,label:connectionLabels[state] + (!hasOnlineStatus && demoVehicle ? ' · 演示' : '')};
+  }
+
   const titleOf = key => Object.hasOwn(auxiliaryTitles,key) ? auxiliaryTitles[key] : '';
   const address = (model,car) => car ? '#profile/vehicles/' + encodeURIComponent(car.id) : '#virtual/' + model;
   const stateKey = (model,car) => 'pxid-h5-demo-control:' + (car?.id || model);
@@ -211,6 +223,7 @@
     const style = preferredLock();
     const next = icon('next');
     const care = car ? (window.PXIDDemoRenewals?.careSummary().title ?? '权益即将到期') : '';
+    const connection = car && connectionOf(car);
     const notice = car && maintenanceNotice(car);
     const fence = window.PXIDVehicleFence.read(model,car,active.fence);
     let feedbackTimer;
@@ -220,7 +233,8 @@
       <header class="vehicle-headline">
         <div>
           <h2${car ? ` aria-label="${escape(name)}"` : ''}>${car ? `<a href="#profile/vehicles" aria-label="${escape(name)}，选择车辆">${escape(model)}${icon('down')}</a>` : escape(name)}</h2>
-          <span class="vehicle-connection">${car ? '车辆在线 · 演示' : '虚拟车辆 · 演示数据'}</span>
+          ${connection ? `<span class="vehicle-connection" data-connection="${connection.state}">${connection.label}</span>`
+            : '<span class="vehicle-connection">虚拟车辆 · 演示数据</span>'}
         </div>
         ${car ? `<div class="vehicle-headline__actions">
           <a href="${inspection}" aria-label="开始自检" title="开始自检">${icon('diagnostics')}</a>
@@ -1006,7 +1020,7 @@
   }
 
   window.PXIDVehicleDashboard = {
-    mount, mountAuxiliary, mountPosition, mountVehicleDetails, photo, cutout, nameOf, titleOf, address, resetVirtual,
+    mount, mountAuxiliary, mountPosition, mountVehicleDetails, photo, cutout, nameOf, connectionOf, titleOf, address, resetVirtual,
     maintenanceReading, maintenanceNotice, noticePreferences, setNoticeMuted,
   };
 })();
